@@ -1,5 +1,5 @@
 <script lang="ts">
-	import AtomicTable from '#lib/play/AtomicTable.svelte';
+	import Table from '#lib/play/Table.svelte';
 	import { discordUrl } from '#lib/site/links.ts';
 	import { en } from '#lib/text/en.ts';
 </script>
@@ -10,7 +10,7 @@
 </svelte:head>
 
 <main>
-	<AtomicTable computer="simple">
+	<Table variant="atomic" computer="simple">
 		{#snippet intro()}
 			<h1>
 				{#each en.home.headline as line (line)}<span>{line} </span>{/each}
@@ -19,12 +19,12 @@
 		{/snippet}
 		{#snippet extra()}
 			<div class="actions">
-				<a class="action main" href="/atomic">{en.home.howItWorks}</a>
+				<a class="action main" href="/atomic">{en.rules.atomic.how}</a>
 				<a class="action" href={discordUrl}>{en.home.discord}</a>
 			</div>
 			<p class="about">{en.home.about}</p>
 		{/snippet}
-	</AtomicTable>
+	</Table>
 
 	<section aria-labelledby="puzzle">
 		<div>

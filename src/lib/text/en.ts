@@ -1,68 +1,41 @@
 import type { EndReason, Side } from '#lib/rules/index.ts';
+import type { PlayableVariant } from '#lib/variants/playable.ts';
 
 const western = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 const sideName: Record<Side, string> = { white: 'White', black: 'Black' };
 const other: Record<Side, Side> = { white: 'black', black: 'white' };
 const numbers = ['zero', 'one', 'two', 'three'];
 
-/** Every word shown to a visitor. English only for now. */
-export const en = {
-	siteName: 'Mixed Chess Arts',
+/** One step on a rules page. `picture` describes the board for people who cannot see it. */
+interface Step {
+	title: string;
+	text: string;
+	picture: string;
+}
 
-	nav: { label: 'Main', puzzle: 'Puzzle', discord: 'Discord' },
+export interface VariantText {
+	how: string;
+	/** For search engines. */
+	description: string;
+	intro: string;
+	/** The title of the video. */
+	video: string;
+	playIntro: string;
+	friendTitle: string;
+	friendIntro: string;
+	steps: Record<string, Step>;
+}
 
-	footer: {
-		title: 'Join the Discord',
-		text: 'Ask about the rules, or find someone to play.',
-		join: 'Open Discord',
-		source: 'Source code',
-		qrAlt: 'QR code that opens the Discord',
-		qrCaption: 'Scan with your phone'
-	},
-
-	notFound: { title: 'Page not found', text: 'There is nothing at this address.' },
-	broken: { title: 'Something went wrong', text: 'This page did not load. Please try again.' },
-	errorActions: { play: 'Play atomic' },
-
-	home: {
-		description: 'Play atomic chess in your browser, free and with no account. Every capture explodes.',
-		headline: ['Seven variants.', 'Two fighters.'],
-		hint: 'This is atomic. You are White. Capture next to the black king to blow him up.',
-		about: 'Pick your best variant, then survive theirs. Mixed Chess Arts puts players from different chess traditions in one match.',
-		howItWorks: 'How atomic works',
-		discord: 'Join the Discord'
-	},
-
-	puzzle: {
-		title: 'Puzzle of the day',
-		description: 'A new chess puzzle every day, from a real game. Find the checkmate.',
-		teaser: 'A real game, and checkmate is one, two or three moves away. There is a new one every day.',
-		solveToday: 'Solve today’s puzzle',
-		goal: (solver: Side, moves: number) => `${sideName[solver]} to move. Checkmate in ${numbers[moves]}.`,
-		watch: (solver: Side) => `Watch ${sideName[other[solver]]}’s move.`,
-		start: (solver: Side) => `Tap a ${solver} piece, then tap where it goes.`,
-		wrong: (moves: number) => `Not that one. Look for checkmate in ${numbers[moves]}.`,
-		right: 'Yes. Keep going.',
-		next: (solver: Side) => `${sideName[other[solver]]} replied. What now?`,
-		hinted: (piece: string, square: string) => `Move the ${piece} on ${square}.`,
-		showing: 'Here is the answer.',
-		solved: (wrong: number, hinted: boolean) => {
-			const how = wrong ? ` after ${wrong} wrong ${wrong === 1 ? 'move' : 'moves'}` : hinted ? ' with a hint' : ' first try';
-			return `Checkmate. Solved${how}. Come back tomorrow for a new one.`;
-		},
-		shown: 'Checkmate. That was the answer. Come back tomorrow for a new one.',
-		hint: 'Hint',
-		answer: 'Show the answer',
-		again: 'Try again',
-		source: 'From a real game on Lichess'
-	},
-
-	atomicRules: {
+/** The words for each variant's own pages. */
+const rules = {
+	atomic: {
+		how: 'How atomic works',
 		description: 'The rules of atomic chess in seven short steps, each with a picture.',
 		intro: 'Same board, same pieces, same moves as Western chess. But now captures explode. Blow up the enemy king to win.',
-		playComputer: 'Play the computer',
-		playFriend: 'Play a friend on one screen',
 		video: 'Video: atomic chess rules in 1 minute',
+		playIntro: 'You against the computer. Capture next to its king to blow him up.',
+		friendTitle: 'Atomic for two',
+		friendIntro: 'Two players, one screen. Every capture explodes.',
 		steps: {
 			blast: {
 				title: 'The blast',
@@ -100,7 +73,67 @@ export const en = {
 				picture: 'A white rook on d8 checkmates the black king on g8, behind his own pawns.'
 			}
 		}
+	}
+} satisfies Record<PlayableVariant, VariantText>;
+
+/** Every word shown to a visitor. English only for now. */
+export const en = {
+	siteName: 'Mixed Chess Arts',
+
+	nav: { label: 'Main', puzzle: 'Puzzle', discord: 'Discord' },
+
+	footer: {
+		title: 'Join the Discord',
+		text: 'Ask about the rules, or find someone to play.',
+		join: 'Open Discord',
+		source: 'Source code',
+		qrAlt: 'QR code that opens the Discord',
+		qrCaption: 'Scan with your phone'
 	},
+
+	notFound: { title: 'Page not found', text: 'There is nothing at this address.' },
+	broken: { title: 'Something went wrong', text: 'This page did not load. Please try again.' },
+	errorActions: { play: 'Play atomic' },
+
+	home: {
+		description: 'Play atomic chess in your browser, free and with no account. Every capture explodes.',
+		headline: ['Seven variants.', 'Two fighters.'],
+		hint: 'This is atomic. You are White. Capture next to the black king to blow him up.',
+		about: 'Pick your best variant, then survive theirs. Mixed Chess Arts puts players from different chess traditions in one match.',
+		discord: 'Join the Discord'
+	},
+
+	puzzle: {
+		title: 'Puzzle of the day',
+		description: 'A new chess puzzle every day, from a real game. Find the checkmate.',
+		teaser: 'A real game, and checkmate is one, two or three moves away. There is a new one every day.',
+		solveToday: 'Solve today’s puzzle',
+		goal: (solver: Side, moves: number) => `${sideName[solver]} to move. Checkmate in ${numbers[moves]}.`,
+		watch: (solver: Side) => `Watch ${sideName[other[solver]]}’s move.`,
+		start: (solver: Side) => `Tap a ${solver} piece, then tap where it goes.`,
+		wrong: (moves: number) => `Not that one. Look for checkmate in ${numbers[moves]}.`,
+		right: 'Yes. Keep going.',
+		next: (solver: Side) => `${sideName[other[solver]]} replied. What now?`,
+		hinted: (piece: string, square: string) => `Move the ${piece} on ${square}.`,
+		showing: 'Here is the answer.',
+		solved: (wrong: number, hinted: boolean) => {
+			const how = wrong ? ` after ${wrong} wrong ${wrong === 1 ? 'move' : 'moves'}` : hinted ? ' with a hint' : ' first try';
+			return `Checkmate. Solved${how}. Come back tomorrow for a new one.`;
+		},
+		shown: 'Checkmate. That was the answer. Come back tomorrow for a new one.',
+		hint: 'Hint',
+		answer: 'Show the answer',
+		again: 'Try again',
+		source: 'From a real game on Lichess'
+	},
+
+	rulesPage: {
+		playComputer: 'Play the computer',
+		playFriend: 'Play a friend on one screen',
+		groups: { pieces: 'The pieces', special: 'Special moves', endings: 'How it ends' }
+	},
+
+	rules,
 
 	variants: {
 		chess: 'Western chess',
@@ -126,9 +159,6 @@ export const en = {
 	},
 
 	play: {
-		atomicIntro: 'You against the computer. Capture next to its king to blow him up.',
-		friendIntro: 'Two players, one screen. Every capture explodes.',
-		friendTitle: 'Atomic for two',
 		loading: 'Setting up the board.',
 		failed: 'The board did not load. Check your connection and try again.',
 		retry: 'Try again',

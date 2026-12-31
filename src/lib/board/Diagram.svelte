@@ -27,6 +27,8 @@
 		const at = (t: number) => `${from.x + (to.x - from.x) * t} ${from.y + (to.y - from.y) * t}`;
 		return `M${at(gap)}L${at(1 - gap)}`;
 	});
+	const dots = (radius: number) =>
+		(marks.dots ?? []).map((square) => circle(middle(square).x, middle(square).y, radius)).join('');
 	const solid = $derived(
 		[
 			...(marks.rings ?? []).map((square) => circle(middle(square).x, middle(square).y, 0.47)),
@@ -51,6 +53,8 @@
 		<path class="edge" d={lines + solid} />
 		<path class="line dashed" d={lines} />
 		<path class="line" d={solid} />
+		<path class="dot-edge" d={dots(0.18)} />
+		<path class="dot" d={dots(0.12)} />
 		{#if marks.blast}
 			<g transform="translate({middle(marks.blast).x} {middle(marks.blast).y})">
 				<path class="edge" d={blastRing + blastBurst} />
@@ -98,6 +102,14 @@
 	.line {
 		stroke: #000;
 		stroke-width: 0.1;
+	}
+
+	.dot-edge {
+		fill: #fff;
+	}
+
+	.dot {
+		fill: #000;
 	}
 
 	.dashed {

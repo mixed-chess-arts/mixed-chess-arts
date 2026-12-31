@@ -16,7 +16,7 @@
 	<!-- A full load, so this still works if the page itself is what broke. -->
 	<div class="actions">
 		<a class="action main" href="/" data-sveltekit-reload>{en.errorActions.play}</a>
-		<a class="action" href="/atomic" data-sveltekit-reload>{en.home.howItWorks}</a>
+		<a class="action" href="/atomic" data-sveltekit-reload>{en.rules.atomic.how}</a>
 	</div>
 </main>
 

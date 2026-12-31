@@ -1,0 +1,47 @@
+<script lang="ts">
+	import Table from '#lib/play/Table.svelte';
+	import { en } from '#lib/text/en.ts';
+	import { symbols } from '#lib/variants/symbols.ts';
+	import type { PageProps } from './$types';
+
+	let { params }: PageProps = $props();
+	// Play pages always arrive by a full load, but $derived keeps this right either way.
+	const variant = $derived(params.variant);
+	const text = $derived(en.rules[variant]);
+</script>
+
+<svelte:head>
+	<title>{text.friendTitle} | {en.siteName}</title>
+	<meta name="description" content={text.friendIntro} />
+</svelte:head>
+
+<main>
+	<Table {variant}>
+		{#snippet intro()}
+			<h1 class="with-symbol"><img src={symbols[variant]} alt="" width="100" height="100" />{text.friendTitle}</h1>
+			<p>{text.friendIntro}</p>
+		{/snippet}
+		{#snippet extra()}
+			<a href="/{variant}">{text.how}</a>
+			<a href="/play/{variant}">{en.rulesPage.playComputer}</a>
+		{/snippet}
+	</Table>
+</main>
+
+<style>
+	h1 {
+		font-size: clamp(28px, 5vw, 56px);
+		letter-spacing: -0.02em;
+	}
+
+	p {
+		margin: 4px 0 0;
+	}
+
+	a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		margin-right: 24px;
+	}
+</style>

@@ -3,6 +3,8 @@ export interface Marks {
 	/** A dashed line between two squares. */
 	line?: [from: string, to: string];
 	rings?: string[];
+	/** Empty squares a piece can move to. */
+	dots?: string[];
 	/** On an empty square, or at the corner of a square with a piece. */
 	crosses?: string[];
 	/** The square where a capture exploded. */

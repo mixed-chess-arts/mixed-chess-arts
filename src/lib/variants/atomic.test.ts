@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { movesIn, statusOf, withGame } from '#lib/rules/testing.ts';
-import { en } from '#lib/text/en.ts';
-import { atomicExamples } from './atomic.ts';
+import { exampleOf } from './testing.ts';
 
-const example = (id: string) => atomicExamples.find((each) => each.id === id)!;
+const example = (id: string) => exampleOf('atomic', id);
 const placement = (fen: string) => fen.split(' ')[0];
 
 function blastAfter(id: string, move: string) {
@@ -14,11 +13,7 @@ function blastAfter(id: string, move: string) {
 }
 
 /** The rules page must agree with ffish. */
-describe('the atomic rules page', () => {
-	it('has a picture for every rule', () => {
-		expect(atomicExamples.map((each) => each.id)).toEqual(Object.keys(en.atomicRules.steps));
-	});
-
+describe('the atomic rules', () => {
 	it('the blast removes exactly the faint pieces', () => {
 		const { marks } = example('blast');
 		const blast = blastAfter('blast', 'd1d5');

@@ -1,9 +1,9 @@
-<!-- An atomic game with its status and buttons, for two people or against the computer. -->
+<!-- A game with its status and buttons, for two people or against the computer. -->
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 	import Board from '#lib/board/Board.svelte';
 	import Diagram from '#lib/board/Diagram.svelte';
-	import { boardPictures } from '#lib/board/shapes.ts';
+	import { boardPictures, type BoardVariant } from '#lib/board/shapes.ts';
 	import { forgetEngine, levels, loadEngine, pickMove } from '#lib/engine/index.ts';
 	import { loadRules, type Game, type Side } from '#lib/rules/index.ts';
 	import { en } from '#lib/text/en.ts';
@@ -11,6 +11,8 @@
 	import { chooseMove } from './opponent.ts';
 
 	interface Props {
+		/** Fixed for the life of the component. Moving to another variant is a full page load. */
+		variant: BoardVariant;
 		/** `engine` works only on pages under /play. Leave out for two people sharing the screen. */
 		computer?: 'simple' | 'engine';
 		// A snippet is a piece of markup passed in by the parent, like a render prop.
@@ -18,7 +20,7 @@
 		extra?: Snippet;
 	}
 
-	let { computer, intro, extra }: Props = $props();
+	let { variant, computer, intro, extra }: Props = $props();
 
 	let match: Match | undefined = $state.raw();
 	let failed = $state(false);
@@ -30,7 +32,7 @@
 
 	/** Shown until ffish has loaded, so the page never has a hole in it. */
 	const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
-	const pictures = Object.entries(boardPictures('atomic')).map(([name, value]) => `${name}:${value}`).join(';');
+	const pictures = $derived(Object.entries(boardPictures(variant)).map(([name, value]) => `${name}:${value}`).join(';'));
 
 	// The page is built ahead of time, but ffish only runs in the browser. onMount is browser-only.
 	onMount(() => {
@@ -45,7 +47,7 @@
 		failed = false;
 		try {
 			const rules = await loadRules();
-			if (!closed) match = new Match(rules, 'atomic', computer && { side: 'black', choose: computer === 'engine' ? askEngine : (game) => chooseMove(game) });
+			if (!closed) match = new Match(rules, variant, computer && { side: 'black', choose: computer === 'engine' ? askEngine : (game) => chooseMove(game) });
 		} catch (error) {
 			console.error(error);
 			failed = true;
@@ -110,7 +112,7 @@
 	<div class="board">
 		{#if match}
 			<Board
-				variant="atomic"
+				{variant}
 				fen={match.now.fen}
 				turn={match.now.turn}
 				moves={match.now.moves}

@@ -305,6 +305,7 @@ const rules = {
 		summary: 'Chinese chess. Cannons need a piece to jump over before they can capture. Kings never leave the palace.',
 		description: 'The rules of xiangqi, or Chinese chess, in short steps with pictures. No need to read Chinese characters.',
 		intro: 'Xiangqi is Chinese chess. Two armies face each other across a river, and cannons capture by jumping.',
+		video: 'Video: xiangqi rules in 2 minutes',
 		playIntro: 'Chinese chess against the computer. Trap its king to win.',
 		friendTitle: 'Xiangqi for two',
 		friendIntro: 'Chinese chess for two players on one screen. Trap the enemy king to win.',

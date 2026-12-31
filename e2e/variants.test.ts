@@ -41,6 +41,7 @@ const variants: Variant[] = [
 		id: 'xiangqi',
 		name: 'Xiangqi',
 		steps: 18,
+		video: 'qcFH-f9Llu4',
 		opening: 'a4a5',
 		// From src/lib/rules/xiangqi.test.ts. It uses rank 10.
 		game: 'h3h5 h8h1 b3e3 b8b7 e3e7 a10a9 h5e5',

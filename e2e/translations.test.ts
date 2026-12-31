@@ -5,7 +5,8 @@ import { overflowing } from './layout.ts';
 /** Update this when a language goes live. */
 const languages = [
 	{ prefix: '/zh-hans', tag: 'zh-Hans', isNew: '这份翻译是新的。' },
-	{ prefix: '/zh-hant', tag: 'zh-Hant', isNew: '這份翻譯是新的。' }
+	{ prefix: '/zh-hant', tag: 'zh-Hant', isNew: '這份翻譯是新的。' },
+	{ prefix: '/ja', tag: 'ja', isNew: 'この翻訳は新しいものです。' }
 ];
 
 const variants = ['atomic', 'antichess', 'chess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'];
@@ -104,5 +105,20 @@ test('Traditional Chinese games use Taiwan’s own names', async ({ page }) => {
 	await open(page, '/zh-hant/play/atomic/friend', true);
 	await press(page, 'g1 f3 a7 a6 f3 e5 a6 a5 e5 f7');
 	await expect(status).toContainText('黑方的國王被炸掉了。');
+	expect(await english(page)).toEqual([]);
+});
+
+test('Japanese games are spoken in Japanese, with shogi’s own word for check', async ({ page }) => {
+	const status = page.getByRole('status');
+	await open(page, '/ja/play/shogi/friend', true);
+	await press(page, 'c3 c4 g7 g6 b2 h8');
+	await expect(page.getByRole('dialog')).toHaveAccessibleName('成りますか？');
+	await page.keyboard.press('Enter');
+	await expect(status).toContainText('馬になりました。');
+
+	await open(page, '/ja/play/chess/friend', true);
+	await press(page, 'f2 f3 e7 e5 g2 g4 d8 h4');
+	await expect(status).toContainText('チェックメイトです。');
+	await expect(status).toContainText('黒の勝ちです。');
 	expect(await english(page)).toEqual([]);
 });

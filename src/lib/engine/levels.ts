@@ -8,15 +8,27 @@ export interface Level extends Strength {
 
 /**
  * Level 1 is first. Tuned by playing 60 games of atomic for each pair. Skill 0 is far stronger
- * than -5, so level 3 gets there gently by mixing in random moves.
+ * than -5, so level 3 gets there gently by mixing in random moves. In Western chess and
+ * chaturanga too, each level clearly beats the one below.
  */
-export const levels: Level[] = [
+const usual: Level[] = [
 	{ randomness: 0.8, skill: -20, depth: 1 },
 	{ randomness: 0.45, skill: -20, depth: 1 },
 	{ randomness: 0.5, skill: 0, depth: 2 },
 	{ randomness: 0, skill: 0, depth: 2 },
 	{ randomness: 0, skill: 20, milliseconds: 1000 }
 ];
+
+/** In antichess skill -20 is hardly better than random, so levels 2 and 3 use skill 0 throughout. */
+const antichess: Level[] = [
+	usual[0],
+	{ randomness: 0.5, skill: 0, depth: 2 },
+	{ randomness: 0.3, skill: 0, depth: 2 },
+	usual[3],
+	usual[4]
+];
+
+export const levelsFor = (variant: VariantId): Level[] => (variant === 'antichess' ? antichess : usual);
 
 export interface Position {
 	variant: VariantId;

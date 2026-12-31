@@ -73,6 +73,53 @@ const rules = {
 				picture: 'A white rook on d8 checkmates the black king on g8, behind his own pawns.'
 			}
 		}
+	},
+
+	antichess: {
+		how: 'How antichess works',
+		description: 'The rules of antichess in seven short steps, each with a picture.',
+		intro: 'Same board, same pieces, same moves as Western chess. But now you try to lose. Get rid of all your pieces to win.',
+		video: 'Video: antichess rules in 1 minute',
+		playIntro: 'You against the computer. Lose all your pieces to win. If you can capture, you must.',
+		friendTitle: 'Antichess for two',
+		friendIntro: 'Two players, one screen. Lose all your pieces to win. If you can capture, you must.',
+		steps: {
+			mustCapture: {
+				title: 'You must capture',
+				text: 'If you can take a piece, you have to. Here White has only one legal move.',
+				picture: 'The white bishop on f1 has to take the pawn on b5.'
+			},
+			choose: {
+				title: 'More than one?',
+				text: 'Then you choose which piece to take.',
+				picture: 'A white rook on d4 can take the knight on d7 or the bishop on g4.'
+			},
+			offer: {
+				title: 'Attack by giving',
+				text: 'Offer a piece, and your opponent has to take it. Each forced capture drags them where you want them.',
+				picture: 'The black pawn on b5 has to take the white rook on a4.'
+			},
+			king: {
+				title: 'The king is just another piece',
+				text: 'He can be taken. There is no check, no checkmate and no castling.',
+				picture: 'The black rook on e7 has to take the white king on e3. The game goes on.'
+			},
+			promotion: {
+				title: 'Reach the far side',
+				text: 'Your pawn becomes another piece. It can even become a king.',
+				picture: 'A white pawn on b7 is one step from the far side.'
+			},
+			win: {
+				title: 'Lose everything, win',
+				text: 'The first player with no pieces left wins.',
+				picture: 'The black rook on e7 has to take the last white piece, the pawn on e4. White wins.'
+			},
+			stuck: {
+				title: 'Stuck? You win too',
+				text: 'It is White’s turn with no legal move, so White wins.',
+				picture: 'The white pawn on c4 is blocked by a black pawn on c5.'
+			}
+		}
 	}
 } satisfies Record<PlayableVariant, VariantText>;
 
@@ -168,6 +215,7 @@ export const en = {
 		confirmNewGame: 'Start a new game? This one will be lost.',
 		toMove: (side: Side) => `${sideName[side]} to move.`,
 		check: 'Check.',
+		mustCapture: 'You must capture.',
 		wins: (side: Side) => `${sideName[side]} wins.`,
 		draw: 'Draw.',
 		yourMove: 'Your move.',

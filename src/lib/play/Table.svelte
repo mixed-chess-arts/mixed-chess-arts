@@ -4,7 +4,7 @@
 	import Board from '#lib/board/Board.svelte';
 	import Diagram from '#lib/board/Diagram.svelte';
 	import { boardPictures, type BoardVariant } from '#lib/board/shapes.ts';
-	import { forgetEngine, levels, loadEngine, pickMove } from '#lib/engine/index.ts';
+	import { forgetEngine, levelsFor, loadEngine, pickMove } from '#lib/engine/index.ts';
 	import { loadRules, type Game, type Side } from '#lib/rules/index.ts';
 	import { en } from '#lib/text/en.ts';
 	import { Match } from './match.svelte.ts';
@@ -25,6 +25,7 @@
 	let match: Match | undefined = $state.raw();
 	let failed = $state(false);
 	let orientation: Side = $state('white');
+	const levels = $derived(levelsFor(variant));
 	/** Counted from 0, as in `levels`. */
 	let level = $state(0);
 	let preparing = $state(false);
@@ -99,8 +100,9 @@
 	});
 	const detail = $derived.by(() => {
 		if (!match) return '';
-		const { status, turn } = match.now;
+		const { status, turn, mustCapture } = match.now;
 		if (status.over) return en.endReason(status.reason, status.winner, turn);
+		if (mustCapture) return en.play.mustCapture;
 		return status.check ? en.play.check : '';
 	});
 	const over = $derived(match?.now.status.over ?? false);

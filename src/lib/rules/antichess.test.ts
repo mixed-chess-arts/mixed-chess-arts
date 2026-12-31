@@ -8,6 +8,21 @@ describe('antichess special rules', () => {
 	it('you must capture if you can', () => {
 		expect(t.movesIn(v, 'rnbqkbnr/p1pppppp/8/1p6/4P3/8/PPPP1PPP/RNBQKBNR w - - 0 1')).toEqual(['f1b5']);
 	});
+	it('says when you must capture, and only then', () => {
+		t.withGame(v, undefined, (game) => {
+			expect(game.mustCapture()).toBe(false);
+			t.playAll(game, 'e2e4 b7b5');
+			expect(game.mustCapture()).toBe(true);
+		});
+		// En passant counts, though nothing stands on the square it lands on.
+		t.withGame(v, '8/3p4/8/4P3/8/8/8/8 b - - 0 1', (game) => {
+			t.playAll(game, 'd7d5');
+			expect(game.legalMoves().map((move) => move.uci)).toEqual(['e5d6']);
+			expect(game.mustCapture()).toBe(true);
+		});
+		t.withGame('chess', '7k/8/8/3p4/4P3/8/8/7K w - - 0 1', (game) => expect(game.mustCapture()).toBe(false));
+	});
+
 	it('with two captures, you choose', () => {
 		const pieces: Piece[] = [['R', 3, 4], ['n', 3, 1], ['b', 6, 4], ['P', 1, 6]];
 		expect(t.reach(v, pieces, 3, 4)).toEqual(t.sorted([[3, 1], [6, 4]]));

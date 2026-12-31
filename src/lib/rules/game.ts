@@ -29,6 +29,13 @@ export class Game {
 		return this.#legalUci().map(parseMove);
 	}
 
+	/** Antichess: whether the side to move can capture, which means it has to. */
+	mustCapture(): boolean {
+		if (this.variant !== 'antichess') return false;
+		const moves = this.#legalUci();
+		return moves.length > 0 && moves.every((uci) => this.#board.isCapture(uci));
+	}
+
 	/** Plays a move. Returns false, and changes nothing, if it is not legal. */
 	play(uci: string): boolean {
 		if (!this.#legalUci().includes(uci)) return false;

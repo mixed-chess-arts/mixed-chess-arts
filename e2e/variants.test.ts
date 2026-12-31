@@ -1,0 +1,122 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** Every variant but atomic, which has its own tests. */
+const variants = [
+	{
+		id: 'antichess',
+		name: 'Antichess',
+		steps: 7,
+		video: 'InpO7-DfApU',
+		// From src/lib/rules/antichess.test.ts.
+		game:
+			'b1a3 a7a5 a3b5 b7b6 b5c7 d8c7 a2a3 c7h2 h1h2 c8b7 h2h7 b7g2 h7g7 g2f1 g7f7 f1e2 f7e7 f8e7 ' +
+			'd1e2 e7a3 a1a3 h8h3 e2e8 h3a3 e8g8 a3b3 c2b3 b8c6 g8a8 c6d4 a8a5 d4b3 a5b6 b3d2 e1d2 d7d6 b6d6',
+		ending: ['Black wins.', 'Black has no pieces left.']
+	}
+];
+
+const status = (page: Page) => page.getByRole('status');
+const pieces = (page: Page) => page.locator('cg-board piece:not(.fading)');
+const square = (page: Page, name: string) => page.locator(`[data-square=${name}]`);
+
+async function tap(page: Page, name: string) {
+	const box = (await page.locator('cg-board').boundingBox())!;
+	const size = box.width / 8;
+	await page.touchscreen.tap(box.x + ('abcdefgh'.indexOf(name[0]) + 0.5) * size, box.y + (8.5 - Number(name[1])) * size);
+}
+
+async function move(page: Page, uci: string) {
+	await tap(page, uci.slice(0, 2));
+	await expect(page.locator('cg-board square.selected')).toHaveCount(1);
+	await tap(page, uci.slice(2, 4));
+}
+
+/** Plays moves for both sides, waiting for each piece to stop sliding. */
+async function playBoth(page: Page, moves: string) {
+	let mover = 'White';
+	for (const uci of moves.split(' ')) {
+		await expect(status(page)).toContainText(`${mover} to move.`);
+		await move(page, uci);
+		await expect(status(page)).not.toContainText(`${mover} to move.`);
+		mover = mover === 'White' ? 'Black' : 'White';
+		await page.waitForTimeout(220);
+		await expect(page.locator('cg-board piece.anim, cg-board piece.fading')).toHaveCount(0);
+	}
+}
+
+async function open(page: Page, path: string) {
+	await page.goto(path);
+	await expect(pieces(page)).toHaveCount(32);
+}
+
+test.beforeEach(async ({ page, context }) => {
+	page.on('pageerror', (error) => {
+		throw error;
+	});
+	await context.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'video' }));
+});
+
+for (const { id, name, steps, video, game, ending } of variants) {
+	test(`${id}: the rules page has its pictures and video, and leads to both boards`, async ({ page }) => {
+		await page.goto(`/${id}`);
+		await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
+		await expect(page.getByRole('img', { name: /./ }).filter({ has: page.locator('svg') })).toHaveCount(steps);
+		await expect(page.locator('iframe')).toHaveAttribute('src', new RegExp(`/embed/${video}`));
+
+		await page.getByRole('link', { name: 'Play a friend on one screen' }).first().tap();
+		await expect(page).toHaveURL(`/play/${id}/friend`);
+		await expect(status(page)).toContainText('White to move.');
+		await page.getByRole('link', { name: 'Play the computer' }).tap();
+		await expect(page).toHaveURL(`/play/${id}`);
+		await expect(status(page)).toContainText('Your move.');
+		await page.getByRole('link', { name: /^How .* works$/ }).tap();
+		await expect(page).toHaveURL(`/${id}`);
+		await expect(page.frameLocator('iframe').getByText('video')).toBeVisible();
+	});
+
+	for (const path of [`/${id}`, `/play/${id}`, `/play/${id}/friend`]) {
+		test(`${path} has its symbol, and fits 320 px and up`, async ({ page }) => {
+			await page.goto(path);
+			const symbol = page.locator('h1 img');
+			await expect(symbol).toBeVisible();
+			await expect.poll(() => symbol.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+			for (const width of [320, 360, 768, 1360]) {
+				await page.setViewportSize({ width, height: 800 });
+				expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+			}
+		});
+	}
+
+	test(`${id}: a full game by touch`, async ({ page }) => {
+		test.setTimeout(60_000);
+		await open(page, `/play/${id}/friend`);
+		await playBoth(page, game);
+		for (const words of ending) await expect(status(page)).toContainText(words);
+	});
+
+	test(`${id}: every level of the computer replies`, async ({ page }) => {
+		await open(page, `/play/${id}`);
+		for (const level of ['1', '2', '3', '4', '5']) {
+			await page.getByRole('radio', { name: level }).check();
+			await page.locator('cg-board').evaluate((board) => board.scrollIntoView({ block: 'center' }));
+			await move(page, 'a2a3');
+			await expect(status(page)).toContainText(/is thinking|Getting the computer ready/);
+			await expect(status(page)).toContainText('Your move.', { timeout: 10_000 });
+			await page.getByRole('button', { name: 'Undo' }).tap();
+			await expect(square(page, 'a2')).toHaveAccessibleName(/^a2, white/);
+			await page.waitForTimeout(300);
+		}
+	});
+}
+
+test('antichess says when you must capture', async ({ page }) => {
+	await open(page, '/play/antichess/friend');
+	await playBoth(page, 'e2e4');
+	await expect(status(page)).not.toContainText('You must capture.');
+	await move(page, 'b7b5');
+	await expect(status(page)).toContainText('White to move. You must capture.');
+	await tap(page, 'd2'); // this pawn may not move
+	await expect(page.locator('cg-board square.selected')).toHaveCount(0);
+	await move(page, 'f1b5');
+	await expect(square(page, 'b5')).toHaveAccessibleName('b5, white bishop');
+});

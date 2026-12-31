@@ -9,7 +9,7 @@ import workerUrl from 'fairy-stockfish-nnue.wasm/stockfish.worker.js?url&no-inli
 import { Engine, type Stockfish } from './engine.ts';
 
 export type { Engine } from './engine.ts';
-export { levels, pickMove, type Level, type Position } from './levels.ts';
+export { levelsFor, pickMove, type Level, type Position } from './levels.ts';
 
 type StartStockfish = (options: {
 	wasmBinary: ArrayBuffer;

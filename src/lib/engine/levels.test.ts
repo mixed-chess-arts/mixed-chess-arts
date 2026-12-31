@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Game } from '#lib/rules/index.ts';
-import { playAll, withGame, rules } from '#lib/rules/testing.ts';
+import type { Game, VariantId } from '#lib/rules/index.ts';
+import { piecesIn } from '#lib/rules/position.ts';
+import { playAll, rules, withGame } from '#lib/rules/testing.ts';
 import { en } from '#lib/text/en.ts';
-import { levels, pickMove, type Level, type Position } from './levels.ts';
+import { playable } from '#lib/variants/index.ts';
+import { levelsFor, pickMove, type Level, type Position } from './levels.ts';
 import { startEngine } from './testing.ts';
 
 const engine = await startEngine();
@@ -26,35 +28,69 @@ function beginner(game: Game): string {
 	return win ?? legal[Math.floor(Math.random() * legal.length)];
 }
 
+/** Someone who has understood antichess: loses as much as possible on the next reply. */
+function giver(game: Game): string {
+	const me = game.turn();
+	const left = () => [...piecesIn(game.fen()).values()].filter((letter) => (letter === letter.toUpperCase()) === (me === 'white')).length;
+	const kept = (uci: string) => {
+		game.play(uci);
+		const status = game.status();
+		let sum = 0;
+		const { legal } = read(game);
+		for (const reply of legal) {
+			game.play(reply);
+			sum += left();
+			game.undo();
+		}
+		game.undo();
+		if (status.over) return status.winner === me ? -1 : 99;
+		return sum / legal.length;
+	};
+	const scored = read(game).legal.map((uci) => ({ uci, kept: kept(uci) }));
+	const best = Math.min(...scored.map((each) => each.kept));
+	const choice = scored.filter((each) => each.kept === best);
+	return choice[Math.floor(Math.random() * choice.length)].uci;
+}
+
+/** Plays level 1, taking turns to go first. Returns how many games `person` won. */
+async function winsAgainstLevel1(variant: VariantId, person: (game: Game) => string, games: number): Promise<number> {
+	let won = 0;
+	for (let n = 0; n < games; n++) {
+		const side = n % 2 === 0 ? 'white' : 'black';
+		const game = rules.newGame(variant);
+		while (!game.status().over && game.history().length < 200) {
+			const uci = game.turn() === side ? person(game) : await pickMove(engine, read(game), levelsFor(variant)[0]);
+			expect(game.play(uci)).toBe(true);
+		}
+		const status = game.status();
+		if (status.over && status.winner === side) won++;
+		game.dispose();
+	}
+	return won;
+}
+
 describe('the five levels', () => {
-	it('each have a description', () => {
-		expect(levels).toHaveLength(5);
+	it.each(playable)('each have a description in %s', (variant) => {
+		expect(levelsFor(variant)).toHaveLength(5);
 		expect(en.play.levels).toHaveLength(5);
 	});
 
 	it('never play a move our rules do not allow', async () => {
 		const wrong = { bestMove: async () => 'e2e5' };
 		const position = { variant: 'atomic' as const, history: [], legal: ['e2e4', 'd2d4'] };
-		for (const level of levels) expect(position.legal).toContain(await pickMove(wrong, position, level));
+		for (const level of levelsFor('atomic')) expect(position.legal).toContain(await pickMove(wrong, position, level));
 	});
 
-	it('level 1 loses most games to a beginner', async () => {
-		let lost = 0;
-		for (let n = 0; n < 20; n++) {
-			const game = rules.newGame('atomic');
-			while (!game.status().over && game.history().length < 200) {
-				const beginnersTurn = (game.turn() === 'white') === (n % 2 === 0);
-				expect(game.play(beginnersTurn ? beginner(game) : await pickMove(engine, read(game), levels[0]))).toBe(true);
-			}
-			const status = game.status();
-			if (status.over && status.winner === (n % 2 === 0 ? 'white' : 'black')) lost++;
-			game.dispose();
-		}
-		expect(lost).toBeGreaterThan(10);
+	it('level 1 of atomic loses most games to a beginner', async () => {
+		expect(await winsAgainstLevel1('atomic', beginner, 20)).toBeGreaterThan(10);
+	}, 30_000);
+
+	it('level 1 of antichess loses most games to someone who gives pieces away', async () => {
+		expect(await winsAgainstLevel1('antichess', giver, 10)).toBeGreaterThan(5);
 	}, 30_000);
 
 	it('levels 4 and 5 take a win when there is one', async () => {
-		for (const level of [levels[3], quick(levels[4])]) {
+		for (const level of [levelsFor('atomic')[3], quick(levelsFor('atomic')[4])]) {
 			const uci = await withGame('atomic', undefined, (game) => {
 				playAll(game, 'g1f3 a7a6 f3e5 b7b6');
 				return pickMove(engine, read(game), level);

@@ -7,6 +7,8 @@ export interface Snapshot {
 	/** What the person at the screen may play. Empty while the computer is thinking. */
 	moves: Move[];
 	lastMove: Move | null;
+	/** Antichess: the person at the screen has to capture. */
+	mustCapture: boolean;
 	/** Set only just after an explosion, so taking a move back does not replay an old one. */
 	blast: Blast | null;
 	/** Whether a person has played a move that can be taken back. */
@@ -91,7 +93,8 @@ export class Match {
 		const waiting = !status.over && status.turn === this.computer;
 		const moves = waiting ? [] : game.legalMoves();
 		const canUndo = game.history().length > (this.computer === 'white' ? 1 : 0);
-		this.now = { fen: game.fen(), turn: game.turn(), status, moves, lastMove, blast, canUndo };
+		const mustCapture = !waiting && game.mustCapture();
+		this.now = { fen: game.fen(), turn: game.turn(), status, moves, lastMove, mustCapture, blast, canUndo };
 
 		this.#change++;
 		this.stuck = false;

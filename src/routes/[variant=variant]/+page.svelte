@@ -2,6 +2,7 @@
 	import Diagram from '#lib/board/Diagram.svelte';
 	import { boardPictures } from '#lib/board/shapes.ts';
 	import Video from '#lib/site/Video.svelte';
+	import Head from '#lib/site/Head.svelte';
 	import { en, type VariantText } from '#lib/text/en.ts';
 	import { rulesPages } from '#lib/variants/index.ts';
 	import { symbols } from '#lib/variants/symbols.ts';
@@ -17,10 +18,7 @@
 	const pictures = $derived(Object.entries(boardPictures(variant)).map(([name, value]) => `${name}:${value}`).join(';'));
 </script>
 
-<svelte:head>
-	<title>{text.how} | {en.siteName}</title>
-	<meta name="description" content={text.description} />
-</svelte:head>
+<Head title={text.how} description={text.description} image={variant} />
 
 {#snippet play()}
 	<div class="actions">

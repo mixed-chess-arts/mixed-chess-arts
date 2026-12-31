@@ -15,6 +15,10 @@ npm test           # rules tests
 npm run test:e2e   # play real games in Chrome
 ```
 
+## Share pictures
+
+The pictures shown when someone shares a link are in `static/share`. If a variant's cover or summary changes, make them again: `npm run build`, `npm run preview`, then `node scripts/share-images.mjs`.
+
 ## Puzzles
 
 The daily puzzles are in [`puzzles/puzzles.json`](puzzles/README.md), a plain data file that other tools can read too.

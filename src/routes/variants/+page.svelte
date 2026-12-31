@@ -2,6 +2,7 @@
 	import Diagram from '#lib/board/Diagram.svelte';
 	import { boards, boardShape } from '#lib/board/boards.ts';
 	import { boardPictures } from '#lib/board/shapes.ts';
+	import Head from '#lib/site/Head.svelte';
 	import { en } from '#lib/text/en.ts';
 	import { playable, rulesPages, type PlayableVariant } from '#lib/variants/index.ts';
 	import { symbols } from '#lib/variants/symbols.ts';
@@ -11,10 +12,7 @@
 		Object.entries(boardPictures(variant)).map(([name, value]) => `${name}:${value}`).join(';');
 </script>
 
-<svelte:head>
-	<title>{text.title} | {en.siteName}</title>
-	<meta name="description" content={text.description} />
-</svelte:head>
+<Head title={text.title} description={text.description} image="variants" />
 
 <main id="main" tabindex="-1">
 	<h1>{text.title}</h1>

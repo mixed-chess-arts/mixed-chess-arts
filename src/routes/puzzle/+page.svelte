@@ -6,6 +6,7 @@
 	import { Attempt } from '#lib/puzzles/attempt.svelte.ts';
 	import { mateIn, puzzleFor, type Puzzle } from '#lib/puzzles/index.ts';
 	import { loadRules } from '#lib/rules/index.ts';
+	import Head from '#lib/site/Head.svelte';
 	import { en } from '#lib/text/en.ts';
 	import { symbols } from '#lib/variants/symbols.ts';
 
@@ -78,10 +79,7 @@
 
 <svelte:document onvisibilitychange={cameBack} />
 
-<svelte:head>
-	<title>{text.title} | {en.siteName}</title>
-	<meta name="description" content={text.description} />
-</svelte:head>
+<Head title={text.title} description={text.description} image="puzzle" />
 
 <main id="main" tabindex="-1">
 	<div class="board">

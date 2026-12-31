@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Table from '#lib/play/Table.svelte';
+	import Head from '#lib/site/Head.svelte';
 	import { en } from '#lib/text/en.ts';
 	import { symbols } from '#lib/variants/symbols.ts';
 	import type { PageProps } from './$types';
@@ -10,10 +11,7 @@
 	const text = $derived(en.rules[variant]);
 </script>
 
-<svelte:head>
-	<title>{en.variants[variant]} | {en.siteName}</title>
-	<meta name="description" content={text.playIntro} />
-</svelte:head>
+<Head title={en.variants[variant]} description={text.playIntro} image={variant} />
 
 <main id="main" tabindex="-1">
 	<Table {variant} computer="engine">

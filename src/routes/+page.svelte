@@ -1,13 +1,11 @@
 <script lang="ts">
 	import Table from '#lib/play/Table.svelte';
 	import { discordUrl } from '#lib/site/links.ts';
+	import Head from '#lib/site/Head.svelte';
 	import { en } from '#lib/text/en.ts';
 </script>
 
-<svelte:head>
-	<title>{en.siteName}</title>
-	<meta name="description" content={en.home.description} />
-</svelte:head>
+<Head description={en.home.description} image="home" />
 
 <main id="main" tabindex="-1">
 	<Table variant="atomic" computer="simple">

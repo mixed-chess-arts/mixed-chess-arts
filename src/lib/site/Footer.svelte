@@ -10,7 +10,10 @@
 			<h2 id="discord">{en.footer.title}</h2>
 			<p>{en.footer.text}</p>
 			<a class="action" href={discordUrl}>{en.footer.join}</a>
-			<a class="source" href={sourceUrl}>{en.footer.source}</a>
+			<span class="links">
+				<a class="source" href={sourceUrl}>{en.footer.source}</a>
+				<a class="source" href="/licences">{en.licences.title}</a>
+			</span>
 		</section>
 		<!-- For someone at a computer who wants Discord on their phone. -->
 		<figure>
@@ -43,6 +46,11 @@
 
 	p {
 		margin: 12px 0 20px;
+	}
+
+	.links {
+		display: flex;
+		gap: 24px;
 	}
 
 	.source {

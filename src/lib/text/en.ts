@@ -232,9 +232,9 @@ const rules = {
 		description: 'The rules of chaturanga, the old Indian game that chess came from, in short steps with pictures.',
 		intro: 'The old Indian game that chess came from. Elephants jump, and a minister stands where the queen would be.',
 		video: 'Video: chaturanga rules in 90 seconds',
-		playIntro: 'You against the computer. Trap its king to win.',
+		playIntro: 'Ancient Indian chess against the computer. Trap its king to win.',
 		friendTitle: 'Chaturanga for two',
-		friendIntro: 'Two players, one screen. Trap the enemy king to win.',
+		friendIntro: 'Ancient Indian chess for two players on one screen. Trap the enemy king to win.',
 		steps: {
 			setup: {
 				title: 'Sixteen pieces each',
@@ -665,6 +665,24 @@ export const en = {
 		source: 'Source code',
 		qrAlt: 'QR code that opens the Discord',
 		qrCaption: 'Scan with your phone'
+	},
+
+	licences: {
+		title: 'Licences',
+		description: 'The free software, puzzles and font behind Mixed Chess Arts, and the licences they come under.',
+		ours: 'The code of this site is free software. You may use, change and share it under the GNU Affero General Public License, version 3.',
+		name: 'The Mixed Chess Arts name and logo are not covered. Please give your own version a different name and logo.',
+		read: 'Read the licence',
+		others: 'Built with other people’s work',
+		under: (licence: string) => `Licence: ${licence}`,
+		uses: {
+			rules: 'Knows the rules of every variant.',
+			board: 'Draws the board and moves the pieces.',
+			engine: 'The computer you play against.',
+			puzzles: 'Real games behind the puzzle of the day.',
+			font: 'The typeface.',
+			pages: 'Puts the pages together.'
+		}
 	},
 
 	notFound: { title: 'Page not found', text: 'There is nothing at this address.' },

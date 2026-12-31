@@ -101,7 +101,7 @@
 	const detail = $derived.by(() => {
 		if (!match) return '';
 		const { status, turn, mustCapture } = match.now;
-		if (status.over) return en.endReason(status.reason, status.winner, turn);
+		if (status.over) return en.endReason(status.reason, status.winner, turn, en.pieces[variant].p);
 		if (mustCapture) return en.play.mustCapture;
 		return status.check ? en.play.check : '';
 	});

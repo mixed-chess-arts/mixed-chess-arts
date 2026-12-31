@@ -71,7 +71,8 @@ async function winsAgainstLevel1(variant: VariantId, person: (game: Game) => str
 
 /** What a beginner thinks each piece is worth, by ffish's letters. */
 const worth: Partial<Record<VariantId, Record<string, number>>> = {
-	chess: { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }
+	chess: { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 },
+	chaturanga: { p: 1, n: 3, b: 1.5, r: 5, q: 1.5, k: 0 }
 };
 
 /**
@@ -129,8 +130,8 @@ describe('the five levels', () => {
 		expect(await winsAgainstLevel1('antichess', giver, 10)).toBeGreaterThan(5);
 	}, 30_000);
 
-	it('level 1 of Western chess falls behind a beginner who takes what is free', async () => {
-		expect(await aheadOfLevel1('chess', 10)).toBeGreaterThan(5);
+	it.each(['chess', 'chaturanga'] as const)('level 1 of %s falls behind a beginner who takes what is free', async (variant) => {
+		expect(await aheadOfLevel1(variant, 10)).toBeGreaterThan(5);
 	}, 30_000);
 
 	it('levels 4 and 5 take a win when there is one', async () => {

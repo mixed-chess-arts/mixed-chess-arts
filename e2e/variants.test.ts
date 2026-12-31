@@ -23,6 +23,15 @@ const variants = [
 			'e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5 f1c4 g8f6 f3b3 d8e7 b1c3 c7c6 c1g5 ' +
 			'b7b5 c3b5 c6b5 c4b5 b8d7 e1c1 a8d8 d1d7 d8d7 h1d1 e7e6 b5d7 f6d7 b3b8 d7b8 d1d8',
 		ending: ['White wins.', 'Checkmate.']
+	},
+	{
+		id: 'chaturanga',
+		name: 'Chaturanga',
+		steps: 12,
+		video: 'eg90yzQbEQQ',
+		// From src/lib/rules/chaturanga.test.ts. An elephant jumps out over its own soldiers.
+		game: 'g1h3 h7h6 h3f4 c8e6 f4e6 g8f6 e6g7',
+		ending: ['White wins.', 'Checkmate.']
 	}
 ];
 
@@ -141,4 +150,15 @@ test('chess: castling moves the rook, and en passant removes the pawn', async ({
 	await expect(square(page, 'd5')).toHaveAccessibleName('d5, empty');
 	await expect(square(page, 'd6')).toHaveAccessibleName('d6, white pawn');
 	await expect(pieces(page)).toHaveCount(31);
+});
+
+test('chaturanga: its own pieces, and no double step', async ({ page }) => {
+	await open(page, '/play/chaturanga/friend');
+	await expect(square(page, 'c1')).toHaveAccessibleName('c1, white elephant');
+	await expect(square(page, 'd8')).toHaveAccessibleName('d8, black minister');
+	await tap(page, 'e2');
+	await expect(square(page, 'e3')).toHaveAccessibleName('e3, empty, can move here');
+	await expect(square(page, 'e4')).toHaveAccessibleName('e4, empty');
+	await tap(page, 'c1');
+	await expect(square(page, 'e3')).toHaveAccessibleName('e3, empty, can move here');
 });

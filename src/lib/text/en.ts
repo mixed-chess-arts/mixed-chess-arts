@@ -212,6 +212,78 @@ const rules = {
 				picture: 'Only a white king, a white bishop and a black king are left, so nobody can win.'
 			}
 		}
+	},
+
+	chaturanga: {
+		how: 'How chaturanga works',
+		description: 'The rules of chaturanga, the old Indian game that chess came from, in short steps with pictures.',
+		intro: 'The old Indian game that chess came from. Elephants jump, and a minister stands where the queen would be.',
+		video: 'Video: chaturanga rules in 90 seconds',
+		playIntro: 'You against the computer. Trap its king to win.',
+		friendTitle: 'Chaturanga for two',
+		friendIntro: 'Two players, one screen. Trap the enemy king to win.',
+		steps: {
+			setup: {
+				title: 'Sixteen pieces each',
+				text: 'White moves first. Trap the enemy king to win. The crosses on the board come from an older game and change nothing.',
+				picture: 'The starting position. From left to right along the back row: rook, horse, elephant, minister, king, elephant, horse, rook. Eight soldiers stand in front.'
+			},
+			king: {
+				title: 'King',
+				text: 'One square in any direction. There is no castling.',
+				picture: 'A white king on e3 can move to all eight squares around him.'
+			},
+			rook: {
+				title: 'Rook',
+				text: 'Any distance in a straight line. By far the strongest piece.',
+				picture: 'A white rook on c3 can move along its row and column, and can take the horse on g3.'
+			},
+			horse: {
+				title: 'Horse',
+				text: 'Two squares straight, then one to the side. It jumps, just like a chess knight.',
+				picture: 'A white horse on d4 is surrounded, but can still jump to eight squares.'
+			},
+			elephant: {
+				title: 'Elephant',
+				text: 'Exactly two squares diagonally. It jumps, so nothing can block it. Each elephant can only ever reach eight squares.',
+				picture: 'A white elephant on e3 can jump to c1, c5, g1 and g5, even over the soldiers beside it.'
+			},
+			minister: {
+				title: 'Minister',
+				text: 'One square diagonally. It grew into the modern queen.',
+				picture: 'A white minister on d3 can move to c2, c4, e2 and e4.'
+			},
+			soldier: {
+				title: 'Soldier',
+				text: 'One square forward, with no double step. It captures one square diagonally forward.',
+				picture: 'A white soldier on e3 can move to e4 or take the soldier on f4.'
+			},
+			promotion: {
+				title: 'Reach the far side',
+				text: 'A soldier becomes a minister. There is no other choice.',
+				picture: 'A white soldier on c7 is one step from the far side.'
+			},
+			checkmate: {
+				title: 'Checkmate wins',
+				text: 'The king is attacked and has no way out.',
+				picture: 'A white rook on h8 attacks the black king on e8, and a rook on a7 guards the row in front of him.'
+			},
+			stalemate: {
+				title: 'Stalemate wins too',
+				text: 'No check here, but Black has no legal move, so Black loses.',
+				picture: 'The black king on a8 is not attacked, but the white king and minister guard every square around him.'
+			},
+			loneKing: {
+				title: 'A lone king fights on',
+				text: 'Losing every other piece doesn’t end the game.',
+				picture: 'The black king on f7 has no other pieces left, and still plays on against a white king and rook.'
+			},
+			draws: {
+				title: 'Two ways to draw',
+				text: 'The same position three times. Or seventy moves each with no capture and no soldier move.',
+				picture: 'Each side has a king and a rook.'
+			}
+		}
 	}
 } satisfies Record<PlayableVariant, VariantText>;
 
@@ -328,7 +400,7 @@ export const en = {
 	},
 
 	/** Why an 8x8 game ended. `winner` is null for a draw, and `turn` is the side to move. */
-	endReason: (reason: EndReason, winner: Side | null, turn: Side): string => {
+	endReason: (reason: EndReason, winner: Side | null, turn: Side, pawn: string): string => {
 		switch (reason) {
 			case 'checkmate':
 				return 'Checkmate.';
@@ -341,7 +413,7 @@ export const en = {
 			case 'insufficient-material':
 				return 'Neither side has enough pieces left to win.';
 			case 'move-limit':
-				return 'Too many moves without a capture or a pawn move.';
+				return `Too many moves without a capture or a ${pawn} move.`;
 			case 'repetition':
 				return 'The same position came up three times.';
 			case 'facing-kings':

@@ -19,6 +19,10 @@ export const en = {
 		qrCaption: 'Scan with your phone'
 	},
 
+	notFound: { title: 'Page not found', text: 'There is nothing at this address.' },
+	broken: { title: 'Something went wrong', text: 'This page did not load. Please try again.' },
+	errorActions: { play: 'Play atomic' },
+
 	home: {
 		description: 'Play atomic chess in your browser, free and with no account. Every capture explodes.',
 		headline: ['Seven variants.', 'Two fighters.'],

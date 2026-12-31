@@ -1,0 +1,10 @@
+{
+	// Tells Cloudflare to serve the built files as they are, with no server code.
+	"$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+	"name": "mixed-chess-arts",
+	"compatibility_date": "2026-12-01",
+	"assets": {
+		"directory": "./build",
+		"not_found_handling": "404-page"
+	}
+}

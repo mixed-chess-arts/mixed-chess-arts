@@ -84,6 +84,14 @@ test('the rules page shows seven pictures and leads to both boards', async ({ pa
 	await expect(status(page)).toContainText('Your move.');
 });
 
+test('a wrong address says so and leads back to the board', async ({ page }) => {
+	const response = await page.goto('/play/no-such-page');
+	expect(response!.status()).toBe(404);
+	await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+	await page.getByRole('link', { name: 'Play atomic' }).tap();
+	await expect(status(page)).toContainText('Your move.');
+});
+
 test('the rules video keeps its shape and fits every screen', async ({ page }) => {
 	await page.goto('/atomic');
 	const video = page.getByTitle('Video: atomic chess rules in 1 minute');

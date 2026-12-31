@@ -10,7 +10,8 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			// Cloudflare serves 404.html for any address that does not exist. See wrangler.jsonc.
+			adapter: adapter({ fallback: '404.html' })
 		})
 	],
 	test: {

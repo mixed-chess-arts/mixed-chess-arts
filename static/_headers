@@ -1,0 +1,8 @@
+# The engine needs these two headers on its page and on its own files. They can block YouTube,
+# so no other page gets them. vite.config.ts does the same for the dev and preview servers.
+/play/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
+/_app/immutable/assets/stockfish*
+  Cross-Origin-Embedder-Policy: require-corp

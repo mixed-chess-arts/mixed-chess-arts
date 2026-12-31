@@ -31,6 +31,7 @@
 	},
 	"dependencies": {
 		"chessgroundx": "11.0.0",
+		"fairy-stockfish-nnue.wasm": "1.1.12",
 		"ffish-es6": "0.7.10"
 	}
 }

@@ -141,12 +141,12 @@
 			// Endless checks lose whatever the score, so compare rather than assume.
 			const onPoints = !!points && status.reason !== 'checkmate' && status.winner === (points.white > points.black ? 'white' : 'black');
 			const onlyCaptures = variant === 'xiangqi' || variant === 'janggi';
-			const reason = t.endReason(status.reason, status.winner, turn, onlyCaptures ? null : pieceName(t, variant, 'p'), onPoints, variant === 'shogi' ? 4 : 3);
+			const reason = t.endReason(status.reason, status.winner, turn, onlyCaptures ? null : pieceName(t, variant, 'p'), onPoints, variant === 'shogi' ? 4 : 3, variant);
 			return onPoints ? `${reason} ${t.play.pointsDecide}` : reason;
 		}
 		if (mustCapture) return t.play.mustCapture;
 		if (facing) return t.play.facing;
-		if (status.check) return t.play.check;
+		if (status.check) return t.play.check(variant);
 		return lastMove?.kind === 'pass' ? t.play.passed(other(turn)) : '';
 	});
 	const over = $derived(match?.now.status.over ?? false);

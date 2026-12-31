@@ -1,4 +1,4 @@
-import type { EndReason, Side } from '#lib/rules/index.ts';
+import type { EndReason, Side, VariantId } from '#lib/rules/index.ts';
 import type { PlayableVariant } from '#lib/variants/playable.ts';
 
 const western = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
@@ -788,8 +788,18 @@ export const en = {
 
 	board: {
 		label: (variant: string) => `${variant} board`,
-		/** `note` is what happened there last, if anything. */
-		square: (square: string, side: Side | null, piece: string, canMoveHere: boolean, note: 'from' | 'to' | 'check' | null) =>
+		/**
+		 * `note` is what happened there last, if anything. `variant` is for languages whose word for check
+		 * depends on the game, as in Japanese and Korean. English does not need it.
+		 */
+		square: (
+			square: string,
+			side: Side | null,
+			piece: string,
+			canMoveHere: boolean,
+			note: 'from' | 'to' | 'check' | null,
+			_variant: VariantId
+		) =>
 			[
 				square,
 				side ? `${side} ${piece}` : 'empty',
@@ -840,7 +850,7 @@ export const en = {
 		newGame: 'New game',
 		confirmNewGame: 'Start a new game? This one will be lost.',
 		toMove: (side: Side) => `${sideName[side]} to move.`,
-		check: 'Check.',
+		check: (_variant: VariantId) => 'Check.',
 		mustCapture: 'You must capture.',
 		pass: 'Pass',
 		passed: (side: Side) => `${sideName[side]} passed. If you pass too, the game ends and points decide.`,
@@ -875,7 +885,15 @@ export const en = {
 	 * `pawn` names the piece whose moves restart the move limit, or is null if only captures do.
 	 * `onPoints` is for janggi, when the score decided it. `times` is how often a position may come up.
 	 */
-	endReason: (reason: EndReason, winner: Side | null, turn: Side, pawn: string | null, onPoints = false, times = 3): string => {
+	endReason: (
+		reason: EndReason,
+		winner: Side | null,
+		turn: Side,
+		pawn: string | null,
+		onPoints: boolean,
+		times: number,
+		_variant: VariantId
+	): string => {
 		switch (reason) {
 			case 'checkmate':
 				return 'Checkmate.';

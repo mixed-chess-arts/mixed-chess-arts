@@ -250,7 +250,7 @@
 		const letter = pieces.get(square);
 		const side = !letter ? null : letter === letter.toUpperCase() ? 'white' : 'black';
 		const canMoveHere = !!selected && !!targets.get(selected)?.includes(square);
-		return t.board.square(square, side, letter ? pieceName(t, variant, letter) : '', canMoveHere, noteOn(square, letter));
+		return t.board.square(square, side, letter ? pieceName(t, variant, letter) : '', canMoveHere, noteOn(square, letter), variant);
 	}
 
 	/** The marks on the board, for people who can't see them. */

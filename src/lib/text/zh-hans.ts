@@ -803,7 +803,7 @@ const text: Text = {
 		newGame: '新的一局',
 		confirmNewGame: '要开始新的一局吗？这一局不会保留。',
 		toMove: (side) => `轮到${sideName[side]}走。`,
-		check: '将军。',
+		check: () => '将军。',
 		mustCapture: '必须吃子。',
 		pass: '虚手',
 		passed: (side) => `${sideName[side]}虚手了。如果你也虚手，棋局就结束，由点数决定胜负。`,
@@ -832,7 +832,7 @@ const text: Text = {
 		youLose: '你输了。'
 	},
 
-	endReason: (reason, winner, turn, pawn, onPoints = false, times = 3) => {
+	endReason: (reason, winner, turn, pawn, onPoints, times) => {
 		switch (reason) {
 			case 'checkmate':
 				return '将死。';

@@ -1,0 +1,8 @@
+import type { BoardVariant } from '#lib/board/shapes.ts';
+import antichess from '#lib/assets/symbols/antichess.svg';
+import atomic from '#lib/assets/symbols/atomic.svg';
+import chaturanga from '#lib/assets/symbols/chaturanga.svg';
+import chess from '#lib/assets/symbols/chess.svg';
+
+/** Each variant's symbol, from design/symbols. TypeScript complains if a variant is missing. */
+export const symbols: Record<BoardVariant, string> = { chess, antichess, atomic, chaturanga };

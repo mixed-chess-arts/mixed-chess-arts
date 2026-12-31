@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { mateIn, puzzleFor, type Puzzle } from '../src/lib/puzzles/index.ts';
+import { en } from '../src/lib/text/en.ts';
 
 const status = (page: Page) => page.getByRole('status');
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -94,6 +96,21 @@ test('a wrong move is taken back, and a hint names the piece', async ({ page }) 
 	await page.waitForTimeout(300);
 	await move(page, moves[2], solver(puzzle));
 	await expect(status(page)).toContainText('Solved after 1 wrong move.');
+});
+
+test('shows the symbol of the puzzle’s variant beside its name', async ({ page }) => {
+	const { date, puzzle } = dayWith(() => true);
+	await open(page, date);
+	const name = page.locator('.goal strong');
+	await expect(name).toHaveText(en.variants[puzzle.variant]);
+	const symbol = name.locator('img');
+	await expect.poll(() => symbol.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+	// Small files are built into the page, so compare the drawing itself and not the address.
+	const drawn = await symbol.evaluate(async (img: HTMLImageElement) => (await fetch(img.src)).text());
+	const shape = (svg: string) => [...svg.matchAll(/ d=["']([^"']+)["']/g)].map((match) => match[1]);
+	const expected = shape(readFileSync(`design/symbols/${puzzle.variant}.svg`, 'utf8'));
+	expect(expected.length).toBeGreaterThan(0);
+	expect(shape(drawn)).toEqual(expected);
 });
 
 test('shows the answer, and can start again', async ({ page }) => {

@@ -7,6 +7,7 @@
 	import { mateIn, puzzleFor, type Puzzle } from '#lib/puzzles/index.ts';
 	import { loadRules } from '#lib/rules/index.ts';
 	import { en } from '#lib/text/en.ts';
+	import { symbols } from '#lib/variants/symbols.ts';
 
 	const text = en.puzzle;
 	const pictures = Object.entries(boardPictures('chess')).map(([name, value]) => `${name}:${value}`).join(';');
@@ -104,7 +105,12 @@
 	<div class="panel">
 		<h1>{text.title}</h1>
 		<p class="goal">
-			<strong>{en.variants[puzzle?.variant ?? 'chess']}</strong>
+			{#if puzzle}
+				<!-- The symbol is decoration: the name beside it says the same. -->
+				<strong class="with-symbol">
+					<img src={symbols[puzzle.variant]} alt="" width="100" height="100" />{en.variants[puzzle.variant]}
+				</strong>
+			{/if}
 			{#if attempt && puzzle}<span>{text.goal(attempt.solver, mateIn(puzzle))}</span>{/if}
 		</p>
 		<p class={['say', { done }]} role="status">{say}</p>
@@ -156,7 +162,6 @@
 		margin: 8px 0 12px;
 	}
 
-	.goal strong,
 	.goal span {
 		display: block;
 	}

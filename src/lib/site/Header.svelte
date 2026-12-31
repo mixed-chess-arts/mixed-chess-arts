@@ -9,10 +9,11 @@
 	<div>
 		<a class="home" href="/">
 			<img src={logo} alt="" width="36" height="36" />
-			{en.siteName}
+			<span>{en.siteName}</span>
 		</a>
 		<nav aria-label={en.nav.label}>
 			<a href="/atomic" aria-current={page.url.pathname === '/atomic' ? 'page' : undefined}>{en.variants.atomic}</a>
+			<a href="/puzzle" aria-current={page.url.pathname === '/puzzle' ? 'page' : undefined}>{en.nav.puzzle}</a>
 			<a href={discordUrl}>{en.nav.discord}</a>
 		</nav>
 	</div>
@@ -69,6 +70,17 @@
 	nav a:hover,
 	nav a[aria-current] {
 		text-decoration-line: underline;
+	}
+
+	/* No room for the name on the smallest phones. Screen readers still get it. */
+	@media (max-width: 389px) {
+		.home span {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
 	}
 
 	@media (min-width: 600px) {

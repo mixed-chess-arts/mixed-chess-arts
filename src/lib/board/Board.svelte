@@ -13,7 +13,7 @@
 	import { piecesIn } from '#lib/rules/position.ts';
 	import type { Blast, Move, Side } from '#lib/rules/index.ts';
 	import { en } from '#lib/text/en.ts';
-	import { blastBurst, blastRing, boardPictures, pieceUrl, type BoardVariant } from './shapes.ts';
+	import { blastBurst, blastRing, boardPictures, circle, pieceUrl, type BoardVariant } from './shapes.ts';
 
 	interface Props {
 		variant: BoardVariant;
@@ -28,12 +28,14 @@
 		/** The game has ended, so the last explosion stays on the board. */
 		over?: boolean;
 		orientation?: Side;
+		/** A square to draw a ring around, as a hint. */
+		ring?: string;
 		onmove: (uci: string) => void;
 	}
 
 	// $props() reads what the parent passes in, like a React component's props.
 	let {
-		variant, fen, turn, moves, check = false, lastMove = null, blast = null, over = false, orientation = 'white', onmove
+		variant, fen, turn, moves, check = false, lastMove = null, blast = null, over = false, orientation = 'white', ring, onmove
 	}: Props = $props();
 
 	/** Time for the capturing piece to arrive before it blows up. */
@@ -195,10 +197,15 @@
 
 	const blastAt = $derived.by(() => {
 		if (!shownBlast) return null;
-		const { centre } = shownBlast;
-		const y = rows.findIndex((row) => row.includes(centre));
-		return { x: rows[y].indexOf(centre) + 0.5, y: y + 0.5 };
+		return middle(shownBlast.centre);
 	});
+	const ringAt = $derived(ring ? middle(ring) : null);
+
+	/** Where a square is on screen, counted in squares. */
+	function middle(square: string): { x: number; y: number } {
+		const y = rows.findIndex((row) => row.includes(square));
+		return { x: rows[y].indexOf(square) + 0.5, y: y + 0.5 };
+	}
 </script>
 
 <div class="board" style={pictures} bind:this={root}>
@@ -212,6 +219,13 @@
 					<path class="line" d={blastRing + blastBurst} />
 				</g>
 			</g>
+		</svg>
+	{/if}
+
+	{#if ringAt}
+		<svg class="ring" viewBox="0 0 8 8" aria-hidden="true">
+			<path class="edge" d={circle(ringAt.x, ringAt.y, 0.56)} />
+			<path class="line" d={circle(ringAt.x, ringAt.y, 0.56)} />
 		</svg>
 	{/if}
 
@@ -264,6 +278,7 @@
 	}
 
 	.squares,
+	.ring,
 	.blast {
 		position: absolute;
 		top: 0;
@@ -298,21 +313,25 @@
 		box-shadow: 0 0 0 3px #fff, inset 0 0 0 6px #fff;
 	}
 
+	.ring,
 	.blast {
 		z-index: 5;
 		overflow: visible;
 	}
 
+	.ring path,
 	.blast path {
 		fill: none;
 		stroke-linecap: round;
 	}
 
+	.ring .edge,
 	.blast .edge {
 		stroke: #fff;
 		stroke-width: 0.22;
 	}
 
+	.ring .line,
 	.blast .line {
 		stroke: #000;
 		stroke-width: 0.09;

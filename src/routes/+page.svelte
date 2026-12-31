@@ -25,6 +25,14 @@
 			<p class="about">{en.home.about}</p>
 		{/snippet}
 	</AtomicTable>
+
+	<section aria-labelledby="puzzle">
+		<div>
+			<h2 id="puzzle">{en.puzzle.title}</h2>
+			<p>{en.puzzle.teaser}</p>
+			<a class="action" href="/puzzle">{en.puzzle.solveToday}</a>
+		</div>
+	</section>
 </main>
 
 <style>
@@ -53,7 +61,30 @@
 		flex: 1 1 auto;
 	}
 
+	section {
+		border-top: 1px solid #000;
+	}
+
+	section div {
+		box-sizing: border-box;
+		max-width: 1360px;
+		margin: 0 auto;
+		padding: 40px 16px;
+	}
+
+	h2 {
+		font-size: 32px;
+	}
+
+	section .action {
+		margin-top: 20px;
+	}
+
 	@media (min-width: 860px) {
+		section div {
+			padding: 56px 40px;
+		}
+
 		p {
 			margin-top: 24px;
 			font-size: 20px;

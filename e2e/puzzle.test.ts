@@ -1,0 +1,151 @@
+import { expect, test, type Page } from '@playwright/test';
+import { mateIn, puzzleFor, type Puzzle } from '../src/lib/puzzles/index.ts';
+
+const status = (page: Page) => page.getByRole('status');
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const square = (page: Page, name: string) => page.locator(`[data-square=${name}]`);
+const solver = (puzzle: Puzzle) => (puzzle.fen.split(' ')[1] === 'w' ? 'black' : 'white');
+
+/** The first day from 1 January 2027 whose puzzle fits. */
+function dayWith(fits: (puzzle: Puzzle) => boolean): { date: Date; puzzle: Puzzle; moves: string[] } {
+	for (let n = 1; n <= 60; n++) {
+		const date = new Date(2027, 0, n, 12);
+		const puzzle = puzzleFor(date);
+		if (fits(puzzle) && !/[a-h][1-8][qrbn]/.test(puzzle.moves)) return { date, puzzle, moves: puzzle.moves.split(' ') };
+	}
+	throw new Error('No puzzle fits');
+}
+
+async function open(page: Page, date: Date) {
+	await page.clock.setFixedTime(date);
+	await page.goto('/puzzle');
+	await expect(status(page)).toContainText('then tap where it goes.');
+	await page.waitForTimeout(300); // for the first move to finish sliding
+}
+
+async function move(page: Page, uci: string, side: string) {
+	const board = page.locator('cg-board');
+	await board.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+	const box = (await board.boundingBox())!;
+	const tap = (name: string) => {
+		let [x, y] = ['abcdefgh'.indexOf(name[0]), 8 - Number(name[1])];
+		if (side === 'black') [x, y] = [7 - x, 7 - y];
+		return page.touchscreen.tap(box.x + ((x + 0.5) * box.width) / 8, box.y + ((y + 0.5) * box.width) / 8);
+	};
+	await tap(uci.slice(0, 2));
+	await expect(page.locator('cg-board square.selected')).toHaveCount(1);
+	await tap(uci.slice(2, 4));
+}
+
+const position = (page: Page) =>
+	page.locator('[data-square]').evaluateAll((all) => all.map((each) => each.getAttribute('aria-label')).sort().join());
+
+test.beforeEach(({ page }) => {
+	page.on('pageerror', (error) => {
+		throw error;
+	});
+});
+
+for (const length of [1, 2, 3]) {
+	for (const side of ['white', 'black']) {
+		test(`solves a checkmate in ${length} as ${side}`, async ({ page }) => {
+			const { date, moves } = dayWith((puzzle) => mateIn(puzzle) === length && solver(puzzle) === side);
+			await open(page, date);
+			const words = ['', 'one', 'two', 'three'][length];
+			await expect(page.getByText(`${side === 'white' ? 'White' : 'Black'} to move. Checkmate in ${words}.`)).toBeVisible();
+			for (let i = 1; i < moves.length; i += 2) {
+				await move(page, moves[i], side);
+				if (i < moves.length - 1) {
+					await expect(status(page)).toContainText('Yes. Keep going.');
+					await expect(status(page)).toContainText('What now?');
+					await page.waitForTimeout(300);
+				}
+			}
+			await expect(status(page)).toContainText('Solved first try.');
+			await expect(button(page, 'Hint')).toHaveCount(0);
+		});
+	}
+}
+
+test('a wrong move is taken back, and a hint names the piece', async ({ page }) => {
+	const { date, puzzle, moves } = dayWith((each) => mateIn(each) === 2);
+	await open(page, date);
+	const before = await position(page);
+
+	// Any other move of the right piece is wrong, because there is only one answer.
+	const from = square(page, moves[1].slice(0, 2));
+	await from.focus();
+	await page.keyboard.press('Enter');
+	const targets = await page.locator('[data-square][aria-label$="can move here"]').evaluateAll((all) => all.map((each) => (each as HTMLElement).dataset.square!));
+	await page.keyboard.press('Escape');
+	const wrong = targets.find((each) => each !== moves[1].slice(2, 4))!;
+	await move(page, moves[1].slice(0, 2) + wrong, solver(puzzle));
+	await expect(status(page)).toContainText('Not that one. Look for checkmate in two.');
+	await expect(button(page, 'Hint')).toBeEnabled();
+	expect(await position(page)).toBe(before);
+
+	await page.waitForTimeout(300);
+	await button(page, 'Hint').tap();
+	await expect(status(page)).toContainText(`on ${moves[1].slice(0, 2)}.`);
+	await expect(page.locator('svg.ring')).toBeVisible();
+	await move(page, moves[1], solver(puzzle));
+	await expect(page.locator('svg.ring')).toHaveCount(0);
+	await expect(status(page)).toContainText('What now?');
+	await page.waitForTimeout(300);
+	await move(page, moves[3], solver(puzzle));
+	await expect(status(page)).toContainText('Solved after 1 wrong move.');
+});
+
+test('shows the answer, and can start again', async ({ page }) => {
+	const { date } = dayWith((puzzle) => mateIn(puzzle) === 3);
+	await open(page, date);
+	const before = await position(page);
+	await button(page, 'Show the answer').tap();
+	await expect(status(page)).toContainText('That was the answer.', { timeout: 10_000 });
+	await button(page, 'Try again').tap();
+	await expect(status(page)).toContainText('then tap where it goes.');
+	expect(await position(page)).toBe(before);
+});
+
+test('works with only a keyboard', async ({ page }) => {
+	const { date, moves } = dayWith((puzzle) => mateIn(puzzle) === 1);
+	await open(page, date);
+	await square(page, moves[1].slice(0, 2)).focus();
+	await page.keyboard.press('Enter');
+	await square(page, moves[1].slice(2, 4)).focus();
+	await page.keyboard.press('Enter');
+	await expect(status(page)).toContainText('Solved first try.');
+});
+
+test('tomorrow has a different puzzle, even in a tab left open', async ({ page }) => {
+	await open(page, new Date(2027, 0, 1, 23, 59));
+	const today = await position(page);
+	await page.clock.setFixedTime(new Date(2027, 0, 2, 0, 1));
+	await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+	await expect(status(page)).toContainText('Watch');
+	await expect(status(page)).toContainText('then tap where it goes.');
+	expect(await position(page)).not.toBe(today);
+});
+
+test('is linked from the home page and the header, and never loads the engine', async ({ page }) => {
+	const engine: string[] = [];
+	page.on('request', (request) => /stockfish/.test(request.url()) && engine.push(request.url()));
+	await page.goto('/');
+	await page.getByRole('link', { name: 'Solve today’s puzzle' }).tap();
+	await expect(page).toHaveURL('/puzzle');
+	await expect(page.getByRole('link', { name: 'Puzzle', exact: true })).toHaveAttribute('aria-current', 'page');
+	await expect(status(page)).toContainText('then tap where it goes.');
+	expect(engine).toEqual([]);
+});
+
+test('the header fits on every phone', async ({ page }) => {
+	await page.goto('/puzzle');
+	await page.evaluate(() => document.fonts.ready);
+	for (const width of [320, 360, 389, 390, 412, 599, 600]) {
+		await page.setViewportSize({ width, height: 700 });
+		expect(await page.evaluate(() => document.documentElement.scrollWidth), `at ${width} px`).toBe(width);
+		const last = (await page.locator('header nav a').last().boundingBox())!;
+		expect(last.x + last.width).toBeLessThanOrEqual(width);
+		await expect(page.getByRole('link', { name: 'Mixed Chess Arts' })).toHaveCount(1);
+	}
+});

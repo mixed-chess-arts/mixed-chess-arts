@@ -1,0 +1,234 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import Board from '#lib/board/Board.svelte';
+	import Diagram from '#lib/board/Diagram.svelte';
+	import { boardPictures } from '#lib/board/shapes.ts';
+	import { Attempt } from '#lib/puzzles/attempt.svelte.ts';
+	import { mateIn, puzzleFor, type Puzzle } from '#lib/puzzles/index.ts';
+	import { loadRules } from '#lib/rules/index.ts';
+	import { en } from '#lib/text/en.ts';
+
+	const text = en.puzzle;
+	const pictures = Object.entries(boardPictures('chess')).map(([name, value]) => `${name}:${value}`).join(';');
+
+	// The page is built once, so today's puzzle has to be chosen in the browser.
+	let puzzle: Puzzle | undefined = $state.raw();
+	let attempt: Attempt | undefined = $state.raw();
+	let failed = $state(false);
+	let closed = false;
+
+	onMount(() => {
+		load();
+		return () => {
+			closed = true;
+			attempt?.dispose();
+		};
+	});
+
+	async function load() {
+		failed = false;
+		try {
+			const rules = await loadRules();
+			if (closed) return;
+			const today = puzzleFor(new Date());
+			if (today === puzzle) return;
+			attempt?.dispose();
+			puzzle = today;
+			attempt = new Attempt(rules, today);
+		} catch (error) {
+			console.error(error);
+			failed = true;
+		}
+	}
+
+	/** A tab left open overnight gets the new puzzle when someone comes back to it. */
+	function cameBack() {
+		if (document.visibilityState === 'visible' && attempt) load();
+	}
+
+	const say = $derived.by(() => {
+		if (failed) return en.play.failed;
+		if (!attempt || !puzzle) return en.play.loading;
+		const { solver, message, hint, wrong, hinted } = attempt;
+		switch (message) {
+			case 'watch':
+				return text.watch(solver);
+			case 'start':
+				return text.start(solver);
+			case 'wrong':
+				return text.wrong(mateIn(puzzle));
+			case 'right':
+				return text.right;
+			case 'next':
+				return text.next(solver);
+			case 'hint':
+				return hint ? text.hinted(en.pieces.chess[hint.piece], hint.square) : '';
+			case 'showing':
+				return text.showing;
+			case 'solved':
+				return text.solved(wrong, hinted);
+			case 'shown':
+				return text.shown;
+		}
+	});
+	const done = $derived(attempt?.phase === 'solved' || attempt?.phase === 'shown');
+	const locked = $derived(attempt?.phase !== 'solving');
+</script>
+
+<svelte:document onvisibilitychange={cameBack} />
+
+<svelte:head>
+	<title>{text.title} | {en.siteName}</title>
+	<meta name="description" content={text.description} />
+</svelte:head>
+
+<main>
+	<div class="board">
+		{#if attempt}
+			<Board
+				variant="chess"
+				fen={attempt.now.fen}
+				turn={attempt.now.turn}
+				moves={attempt.now.moves}
+				check={attempt.now.check}
+				lastMove={attempt.now.lastMove}
+				ring={attempt.hint?.square}
+				orientation={attempt.solver}
+				onmove={(uci) => attempt?.play(uci)}
+			/>
+		{:else}
+			<div style={pictures}><Diagram fen="8/8/8/8/8/8/8/8" /></div>
+		{/if}
+	</div>
+
+	<div class="panel">
+		<h1>{text.title}</h1>
+		<p class="goal">
+			<strong>{en.variants.chess}</strong>
+			{#if attempt && puzzle}<span>{text.goal(attempt.solver, mateIn(puzzle))}</span>{/if}
+		</p>
+		<p class={['say', { done }]} role="status">{say}</p>
+		<div class="actions">
+			{#if failed}
+				<button type="button" class="action main" onclick={load}>{en.play.retry}</button>
+			{:else if done}
+				<button type="button" class="action main" onclick={() => attempt?.restart()}>{text.again}</button>
+			{:else}
+				<button type="button" class="action main" disabled={locked || !!attempt?.hint} onclick={() => attempt?.askHint()}>
+					{text.hint}
+				</button>
+				<button type="button" class="action" disabled={locked} onclick={() => attempt?.showAnswer()}>{text.answer}</button>
+			{/if}
+		</div>
+		<p class="source">
+			{#if puzzle}<a href={puzzle.game}>{text.source}</a>{/if}
+		</p>
+	</div>
+</main>
+
+<style>
+	/* Phone first: the board edge to edge, then the words. */
+	main {
+		overflow-x: clip;
+	}
+
+	.board {
+		width: 100%;
+		max-width: 640px;
+		aspect-ratio: 1;
+		margin: 0 auto;
+	}
+
+	.panel {
+		padding: 16px 16px 40px;
+	}
+
+	h1 {
+		font-size: clamp(28px, 5vw, 64px);
+		font-stretch: 118%;
+		line-height: 1;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+
+	.goal {
+		min-height: 3em; /* so nothing jumps when today's puzzle arrives */
+		margin: 8px 0 12px;
+	}
+
+	.goal strong,
+	.goal span {
+		display: block;
+	}
+
+	.say {
+		box-sizing: border-box;
+		min-height: 78px;
+		margin: 0 0 12px;
+		padding: 12px 16px;
+		border: 1px solid #000;
+	}
+
+	.say.done {
+		border-width: 3px;
+		padding: 10px 14px;
+		font-weight: 700;
+	}
+
+	button {
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	button:disabled {
+		border-color: #999;
+		background: #fff;
+		color: #767676;
+		cursor: default;
+	}
+
+	button:focus-visible {
+		outline: 3px solid #000;
+		outline-offset: 2px;
+	}
+
+	.source {
+		min-height: 44px;
+		margin: 12px 0 0;
+		font-size: 15px;
+	}
+
+	.source a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+	}
+
+	@media (min-width: 860px) {
+		main {
+			box-sizing: border-box;
+			max-width: 1360px;
+			margin: 0 auto;
+			padding: 56px 40px 72px;
+			display: grid;
+			grid-template-columns: max(320px, min(624px, 50vw - 76px, 100vh - 160px)) minmax(0, 1fr);
+			align-items: center;
+			gap: 72px;
+		}
+
+		.panel {
+			max-width: 510px;
+			padding: 0;
+		}
+
+		.goal {
+			margin: 24px 0;
+			font-size: 20px;
+		}
+
+		.say {
+			margin-bottom: 24px;
+		}
+	}
+</style>

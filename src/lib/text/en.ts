@@ -3,12 +3,13 @@ import type { EndReason, Side } from '#lib/rules/index.ts';
 const western = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 const sideName: Record<Side, string> = { white: 'White', black: 'Black' };
 const other: Record<Side, Side> = { white: 'black', black: 'white' };
+const numbers = ['zero', 'one', 'two', 'three'];
 
 /** Every word shown to a visitor. English only for now. */
 export const en = {
 	siteName: 'Mixed Chess Arts',
 
-	nav: { label: 'Main', discord: 'Discord' },
+	nav: { label: 'Main', puzzle: 'Puzzle', discord: 'Discord' },
 
 	footer: {
 		title: 'Join the Discord',
@@ -30,6 +31,30 @@ export const en = {
 		about: 'Pick your best variant, then survive theirs. Mixed Chess Arts puts players from different chess traditions in one match.',
 		howItWorks: 'How atomic works',
 		discord: 'Join the Discord'
+	},
+
+	puzzle: {
+		title: 'Puzzle of the day',
+		description: 'A new chess puzzle every day, from a real game. Find the checkmate.',
+		teaser: 'A real game, and checkmate is one, two or three moves away. There is a new one every day.',
+		solveToday: 'Solve today’s puzzle',
+		goal: (solver: Side, moves: number) => `${sideName[solver]} to move. Checkmate in ${numbers[moves]}.`,
+		watch: (solver: Side) => `Watch ${sideName[other[solver]]}’s move.`,
+		start: (solver: Side) => `Tap a ${solver} piece, then tap where it goes.`,
+		wrong: (moves: number) => `Not that one. Look for checkmate in ${numbers[moves]}.`,
+		right: 'Yes. Keep going.',
+		next: (solver: Side) => `${sideName[other[solver]]} replied. What now?`,
+		hinted: (piece: string, square: string) => `Move the ${piece} on ${square}.`,
+		showing: 'Here is the answer.',
+		solved: (wrong: number, hinted: boolean) => {
+			const how = wrong ? ` after ${wrong} wrong ${wrong === 1 ? 'move' : 'moves'}` : hinted ? ' with a hint' : ' first try';
+			return `Checkmate. Solved${how}. Come back tomorrow for a new one.`;
+		},
+		shown: 'Checkmate. That was the answer. Come back tomorrow for a new one.',
+		hint: 'Hint',
+		answer: 'Show the answer',
+		again: 'Try again',
+		source: 'From a real game on Lichess'
 	},
 
 	atomicRules: {

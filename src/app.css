@@ -5,6 +5,21 @@
 	font-weight: 100 900;
 	font-stretch: 62% 125%;
 	font-display: swap;
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+		U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* The extra letters Vietnamese needs. Browsers fetch it only for a page that uses them. */
+@font-face {
+	font-family: Archivo;
+	src: url('#lib/assets/fonts/archivo-vietnamese.woff2') format('woff2');
+	font-weight: 100 900;
+	font-stretch: 62% 125%;
+	font-display: swap;
+	unicode-range:
+		U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329,
+		U+1EA0-1EF9, U+20AB;
 }
 
 body {
@@ -14,6 +29,25 @@ body {
 	font-family: Archivo, Arial, sans-serif;
 	font-size: 17px;
 	line-height: 1.5;
+}
+
+/* Chinese, Japanese and Korean use the fonts already on the device. `a` is for the language links. */
+:is(body, a):lang(zh-Hans) {
+	font-family: Archivo, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+}
+
+:is(body, a):lang(zh-Hant) {
+	font-family: Archivo, 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', 'Noto Sans CJK TC', sans-serif;
+}
+
+:is(body, a):lang(ja) {
+	font-family: Archivo, 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
+}
+
+/* Korean breaks lines between words, not inside them. */
+:is(body, a):lang(ko) {
+	font-family: Archivo, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif;
+	word-break: keep-all;
 }
 
 h1,

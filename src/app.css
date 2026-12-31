@@ -1,0 +1,15 @@
+/* Archivo itself is added with the home page. Until then this falls back. */
+body {
+	margin: 0;
+	background: #fff;
+	color: #000;
+	font-family: Archivo, Arial, sans-serif;
+	font-size: 17px;
+	line-height: 1.5;
+}
+
+h1,
+h2 {
+	font-stretch: 116%;
+	font-weight: 700;
+}

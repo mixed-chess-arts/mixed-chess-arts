@@ -116,6 +116,6 @@ for (const path of ['/', '/atomic', '/play/atomic']) {
 			expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 		}
 		await expect(page.getByRole('link', { name: 'Open Discord' })).toHaveAttribute('href', 'https://discord.gg/7dsdcS5m85');
-		await expect(page.getByRole('link', { name: 'Source code' })).toHaveAttribute('href', 'https://github.com/edward-hong/mixed-chess-arts');
+		await expect(page.getByRole('link', { name: 'Source code' })).toHaveAttribute('href', 'https://github.com/mixed-chess-arts/mixed-chess-arts');
 	});
 }

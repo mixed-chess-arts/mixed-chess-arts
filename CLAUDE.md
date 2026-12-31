@@ -25,7 +25,7 @@ Finish atomic completely, live on the internet, before adding a second variant. 
 - `chessgroundx` for the board
 - `fairy-stockfish-nnue.wasm` for the computer opponent
 - Vitest for rules, Playwright for playing a real game in a browser
-- Cloudflare Workers for hosting, serving the `build` folder as plain files (`wrangler.jsonc`). Every push to `main` updates the live site: https://mixed-chess-arts.edward-hong527.workers.dev
+- Cloudflare Workers for hosting, serving the `build` folder as plain files (`wrangler.jsonc`). Every push to `main` updates the live site: https://mixed-chess-arts.mca-federation.workers.dev
 
 Keep dependencies to these unless there is a clear reason.
 

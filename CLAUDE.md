@@ -47,6 +47,8 @@ Keep dependencies to these unless there is a clear reason.
 ## Known traps
 
 - **ffish loads late.** Its WebAssembly is not ready when the import returns. Wait for it before creating a board. Call `.delete()` on boards when finished, or memory leaks.
+- **ffish needs a first board.** Until one has been made, it calls every position invalid and lists no variants. `loadRules()` makes one, so always go through it.
+- **Shogi pawn drops.** ffish offers a pawn drop that gives checkmate, then scores it as a loss for whoever dropped it. The rules module leaves those drops out. The engine may still suggest one, so check its moves with the rules module.
 - **Chaturanga letters differ.** ffish writes the elephant as `b` and the minister as `q`. `Board.dc.html` draws them as `e` and `m`. Map them.
 - **Sample positions.** The antichess and atomic positions in `Board.dc.html` are mid-game pictures. Take starting positions from ffish.
 - **The engine needs two headers:** `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Set them in the Cloudflare `_headers` file and in the dev server.

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import symbol from '#lib/assets/symbols/atomic.svg';
 	import AtomicTable from '#lib/play/AtomicTable.svelte';
 	import { en } from '#lib/text/en.ts';
 </script>
@@ -11,7 +12,7 @@
 <main>
 	<AtomicTable>
 		{#snippet intro()}
-			<h1>{en.play.friendTitle}</h1>
+			<h1 class="with-symbol"><img src={symbol} alt="" width="100" height="100" />{en.play.friendTitle}</h1>
 			<p>{en.play.friendIntro}</p>
 		{/snippet}
 		{#snippet extra()}

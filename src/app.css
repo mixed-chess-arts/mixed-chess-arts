@@ -35,6 +35,19 @@ a:focus-visible {
 	outline-offset: 2px;
 }
 
+/* A heading with its variant's symbol on the left. Sized in em, so both scale together. */
+.with-symbol {
+	display: flex;
+	align-items: center;
+	gap: 0.25em;
+}
+
+.with-symbol img {
+	flex: none;
+	width: 1.1em;
+	height: 1.1em;
+}
+
 /* A link that looks like a button. */
 .action {
 	box-sizing: border-box;

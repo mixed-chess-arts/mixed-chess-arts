@@ -160,3 +160,21 @@ test('from the home page to any variant through the Variants page', async ({ pag
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Western chess');
 	await expect(page.getByRole('heading', { level: 2, name: 'Special moves' })).toBeVisible();
 });
+
+for (const path of ['/variants', '/chess', '/play/chess']) {
+	test(`the logo on ${path} leads home, and is big enough to tap`, async ({ page }) => {
+		await page.goto(path);
+		const logo = page.getByRole('banner').getByRole('link', { name: 'Mixed Chess Arts' });
+		for (const width of [320, 360, 390, 1360]) {
+			await page.setViewportSize({ width, height: 640 });
+			const box = (await logo.boundingBox())!;
+			expect(Math.min(box.width, box.height), `size at ${width} px`).toBeGreaterThanOrEqual(44);
+			expect((await logo.locator('img').boundingBox())!.x, `logo at ${width} px`).toBe(width < 600 ? 16 : 40);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+		}
+		await page.setViewportSize({ width: 360, height: 640 });
+		await logo.tap();
+		await expect(page).toHaveURL('/');
+		await expect(status(page)).toContainText('Your move.');
+	});
+}

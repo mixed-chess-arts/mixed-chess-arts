@@ -77,6 +77,12 @@
 
 	/* No room for the name on the smallest phones. Screen readers still get it. */
 	@media (max-width: 389px) {
+		/* Makes the link 44 px wide, with the logo still in the same place. */
+		.home {
+			margin-left: -8px;
+			padding: 0 8px;
+		}
+
 		.home span {
 			position: absolute;
 			width: 1px;

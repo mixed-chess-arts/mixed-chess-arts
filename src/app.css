@@ -84,3 +84,36 @@ a:focus-visible {
 	flex-wrap: wrap;
 	gap: 12px;
 }
+
+.skip {
+	position: absolute;
+	z-index: 200;
+	top: 0;
+	left: 0;
+	padding: 12px 16px;
+	background: #000;
+	color: #fff;
+	font-weight: 600;
+}
+
+.skip:not(:focus) {
+	clip-path: inset(50%);
+}
+
+/* It takes the focus only when the skip link sends it there. */
+main:focus {
+	outline: none;
+}
+
+/* Windows high contrast mode picks its own colours. The symbols are black, so keep them on white. */
+@media (forced-colors: active) {
+	:is(.with-symbol, nav) img {
+		forced-color-adjust: none;
+		background: #fff;
+	}
+
+	button[aria-disabled='true'] {
+		border-color: GrayText;
+		color: GrayText;
+	}
+}

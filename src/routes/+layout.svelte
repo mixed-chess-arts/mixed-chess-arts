@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import favicon from '#lib/assets/favicon.svg';
 	import font from '#lib/assets/fonts/archivo-latin.woff2';
+	import { en } from '#lib/text/en.ts';
 	import Footer from '#lib/site/Footer.svelte';
 	import Header from '#lib/site/Header.svelte';
 	import type { LayoutProps } from './$types';
@@ -20,6 +21,8 @@
 </svelte:head>
 
 <div style="display: contents" data-sveltekit-reload={reload}>
+	<!-- Seen only when the Tab key reaches it. It jumps past the menu. -->
+	<a class="skip" href="#main">{en.nav.skip}</a>
 	<Header />
 	{@render children()}
 	<Footer />

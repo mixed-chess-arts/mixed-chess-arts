@@ -10,7 +10,7 @@
 	<title>{text.title} | {en.siteName}</title>
 </svelte:head>
 
-<main>
+<main id="main" tabindex="-1">
 	<h1>{text.title}</h1>
 	<p>{text.text}</p>
 	<!-- A full load, so this still works if the page itself is what broke. -->

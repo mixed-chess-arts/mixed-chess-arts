@@ -656,7 +656,7 @@ const rules = {
 export const en = {
 	siteName: 'Mixed Chess Arts',
 
-	nav: { label: 'Main', variants: 'Variants', puzzle: 'Puzzle', discord: 'Discord' },
+	nav: { skip: 'Skip to the main part', label: 'Main', variants: 'Variants', puzzle: 'Puzzle', discord: 'Discord' },
 
 	footer: {
 		title: 'Join the Discord',

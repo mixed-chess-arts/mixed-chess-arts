@@ -15,7 +15,7 @@
 	<meta name="description" content={text.playIntro} />
 </svelte:head>
 
-<main>
+<main id="main" tabindex="-1">
 	<Table {variant} computer="engine">
 		{#snippet intro()}
 			<h1 class="with-symbol"><img src={symbols[variant]} alt="" width="100" height="100" />{en.variants[variant]}</h1>

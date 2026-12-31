@@ -256,7 +256,8 @@
 	.board {
 		grid-area: board;
 		width: 100%;
-		max-width: 640px;
+		/* Never taller than the screen, so it also fits when zoomed in or on a phone held sideways. */
+		max-width: min(640px, max(320px, (100vh - 16px - var(--hands)) * var(--cols) / var(--rows)));
 		margin: 0 auto;
 	}
 
@@ -387,6 +388,16 @@
 	button:focus-visible {
 		outline: 3px solid #000;
 		outline-offset: 2px;
+	}
+
+	/* High contrast mode drops backgrounds, which would hide what is chosen. */
+	@media (forced-colors: active) {
+		input:checked + span,
+		button[aria-pressed='true'] {
+			forced-color-adjust: none;
+			background: Highlight;
+			color: HighlightText;
+		}
 	}
 
 	@media (min-width: 860px) {

@@ -9,7 +9,7 @@
 	<meta name="description" content={en.home.description} />
 </svelte:head>
 
-<main>
+<main id="main" tabindex="-1">
 	<Table variant="atomic" computer="simple">
 		{#snippet intro()}
 			<h1>

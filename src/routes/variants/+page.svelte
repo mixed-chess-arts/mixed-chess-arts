@@ -16,7 +16,7 @@
 	<meta name="description" content={text.description} />
 </svelte:head>
 
-<main>
+<main id="main" tabindex="-1">
 	<h1>{text.title}</h1>
 	<p class="intro">{text.intro}</p>
 

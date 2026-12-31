@@ -83,7 +83,7 @@
 	<meta name="description" content={text.description} />
 </svelte:head>
 
-<main>
+<main id="main" tabindex="-1">
 	<div class="board">
 		{#if attempt && puzzle}
 			<Board
@@ -147,7 +147,8 @@
 
 	.board {
 		width: 100%;
-		max-width: 640px;
+		/* Never taller than the screen, so it also fits when zoomed in. */
+		max-width: min(640px, max(320px, 100vh - 16px));
 		aspect-ratio: 1;
 		margin: 0 auto;
 	}

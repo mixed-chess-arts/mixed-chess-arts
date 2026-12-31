@@ -30,7 +30,7 @@
 	</div>
 {/snippet}
 
-<main style={pictures}>
+<main id="main" tabindex="-1" style={pictures}>
 	<!-- The symbol is decoration: the heading already says the name. -->
 	<h1 class="with-symbol"><img src={symbols[variant]} alt="" width="100" height="100" />{en.variants[variant]}</h1>
 	<p class="intro">{text.intro}</p>

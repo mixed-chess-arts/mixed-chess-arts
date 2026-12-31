@@ -1,15 +1,31 @@
+import { readFileSync } from 'node:fs';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import type { Connect } from 'vite';
 import { defineConfig } from 'vitest/config';
 
-/** Does what static/_headers does on Cloudflare, for the dev and preview servers. */
-const headers: Connect.NextHandleFunction = (request, response, next) => {
-	const path = request.url ?? '';
-	if (path.startsWith('/play/')) response.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-	if (path.startsWith('/play/') || path.includes('/stockfish')) {
-		response.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+/** Reads static/_headers: an address, which may end in `*`, then its headers on indented lines. */
+function readHeaders(): { path: string; headers: [name: string, value: string][] }[] {
+	const rules: ReturnType<typeof readHeaders> = [];
+	for (const line of readFileSync('static/_headers', 'utf8').split('\n')) {
+		if (!line.trim() || line.startsWith('#')) continue;
+		if (line.startsWith('/')) rules.push({ path: line.trim(), headers: [] });
+		else rules.at(-1)!.headers.push([line.slice(0, line.indexOf(':')).trim(), line.slice(line.indexOf(':') + 1).trim()]);
 	}
+	return rules;
+}
+
+const rules = readHeaders();
+
+/** Does what Cloudflare does with static/_headers, for the dev and preview servers. */
+const headers: Connect.NextHandleFunction = (request, response, next) => {
+	const url = request.url ?? '';
+	for (const { path, headers } of rules) {
+		const matches = path.endsWith('*') ? url.startsWith(path.slice(0, -1)) : url === path;
+		if (matches) for (const [name, value] of headers) response.setHeader(name, value);
+	}
+	// The dev server keeps the engine's files at another address.
+	if (url.includes('/stockfish')) response.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
 	next();
 };
 
@@ -27,6 +43,22 @@ export default defineConfig({
 				// Runes ($state, $props and so on) are Svelte 5's way to declare reactive values.
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
+			},
+			// What a page may load. The videos come from YouTube.
+			csp: {
+				mode: 'hash',
+				directives: {
+					'default-src': ['self'],
+					// ffish 0.7.10 builds functions from text, which counts as eval. This also allows WebAssembly.
+					'script-src': ['self', 'unsafe-eval'],
+					// Boards set their size and pictures in style attributes, which can't have a hash.
+					'style-src': ['self', 'unsafe-inline'],
+					'img-src': ['self', 'data:'],
+					'frame-src': ['https://www.youtube-nocookie.com'],
+					'object-src': ['none'],
+					'base-uri': ['none'],
+					'form-action': ['none']
+				}
 			},
 			// Cloudflare serves 404.html for any address that does not exist. See wrangler.jsonc.
 			adapter: adapter({ fallback: '404.html' })

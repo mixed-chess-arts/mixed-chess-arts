@@ -58,6 +58,7 @@ Keep dependencies to these unless there is a clear reason.
 - **Shogi endings.** In ffish a side with no legal move loses, four repeats draw, and there is no move limit.
 - **Sample positions.** The antichess and atomic positions in `Board.dc.html` are mid-game pictures. Take starting positions from ffish.
 - **The engine needs two headers:** `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Set them in the Cloudflare `_headers` file and in the dev server.
+- **Content policy.** It is in `vite.config.ts`, and the other security headers are in `static/_headers`. It has to allow `unsafe-eval`, because ffish builds functions from text. Anything new from another site needs adding there, or browsers block it.
 - **Those headers can block YouTube embeds.** Send them only on the play pages. A page only gets them on a full load, so links into and out of play pages need `data-sveltekit-reload`. The home page board therefore uses ffish plus a simple built-in opponent, not the engine.
 - **Load the engine only when a game starts.** Never on the home or rules pages.
 - **The easiest level must be beatable by a child.** Low engine skill is still too strong, so mix in random legal moves.

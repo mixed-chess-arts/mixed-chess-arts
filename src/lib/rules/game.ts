@@ -113,11 +113,31 @@ export class Game {
 	}
 
 	#winner(): Side | null {
-		const result = this.#board.result(true);
+		const board = this.#board;
+		const onPoints = this.variant === 'janggi' && board.isInsufficientMaterial();
+		const result = onPoints ? this.#resultAfterPassing() : board.result(true);
 		if (result === '1-0') return 'white';
 		if (result === '0-1') return 'black';
 		if (result === '1/2-1/2') return null;
 		throw new Error(`Unexpected result "${result}"`);
+	}
+
+	/**
+	 * Tournament janggi has no draws, but ffish calls one when neither side can force a win.
+	 * It does count the points once both sides pass, so try that and take the moves back.
+	 */
+	#resultAfterPassing(): string {
+		const board = this.#board;
+		let passes = 0;
+		while (passes < 2) {
+			const pass = board.legalMoves().split(' ').find((uci) => uci && parseMove(uci).kind === 'pass');
+			if (!pass) break;
+			board.push(pass);
+			passes++;
+		}
+		const result = board.result(true);
+		for (; passes > 0; passes--) board.pop();
+		return result;
 	}
 
 	/** ffish gives a result but no reason, so work it out from its other answers. */

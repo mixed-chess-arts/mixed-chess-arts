@@ -109,9 +109,23 @@ describe('janggi endings', () => {
 			winner: 'black', reason: 'move-limit'
 		});
 	});
-	it('two bare kings is a draw', () => {
-		expect(t.statusOf(v, t.fenOf(v, [['k', 3, 1], ['K', 4, 8]]))).toMatchObject({
-			winner: null, reason: 'insufficient-material'
-		});
+	it('is never a draw: with too little left to win, points decide', () => {
+		const guard: Piece = ['A', 3, 9];
+		const cases: [Piece[], string][] = [
+			[[['k', 3, 1], ['K', 4, 8]], 'black'], // level, so the 1.5 for moving second decides
+			[[['k', 4, 1], ['K', 4, 8]], 'black'], // the same, with the kings facing
+			[[['k', 3, 1], ['K', 4, 8], guard], 'white'],
+			[[['k', 4, 1], ['K', 4, 8], guard], 'white'],
+			[[['k', 3, 1], ['K', 4, 8], ['a', 3, 0]], 'black']
+		];
+		for (const [pieces, winner] of cases) {
+			for (const side of ['w', 'b'] as const) {
+				const fen = t.fenOf(v, pieces, { side });
+				t.withGame(v, fen, (game) => {
+					expect(game.status(), fen).toMatchObject({ over: true, winner, reason: 'insufficient-material' });
+					expect(game.fen()).toBe(fen);
+				});
+			}
+		}
 	});
 });

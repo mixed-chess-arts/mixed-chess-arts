@@ -42,6 +42,7 @@ export type EndReason =
 	| 'facing-kings'
 	/** Janggi: both sides passed in a row. Points decide. */
 	| 'both-passed'
+	/** Neither side has enough left to win. Janggi decides this on points, the rest draw. */
 	| 'insufficient-material'
 	/** Too many moves without progress. Janggi decides this on points, the rest draw. */
 	| 'move-limit'

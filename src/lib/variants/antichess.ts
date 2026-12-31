@@ -6,6 +6,10 @@ import type { RulesPage } from './types.ts';
  */
 export const antichess: RulesPage<'antichess'> = {
 	videoId: 'InpO7-DfApU',
+	cover: {
+		fen: 'rnbqkbnr/p1pppppp/8/1p6/4P3/8/PPPP1PPP/RNBQKBNR w - - 0 1',
+		marks: { line: ['f1', 'b5'], rings: ['b5'] }
+	},
 	groups: [
 		{
 			examples: [

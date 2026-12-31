@@ -6,6 +6,10 @@ import type { RulesPage } from './types.ts';
  */
 export const atomic: RulesPage<'atomic'> = {
 	videoId: 'q-BrlAWd2ZA',
+	cover: {
+		fen: 'rnbqkbnr/pppppppp/8/6N1/8/8/PPPPPPPP/RNBQKB1R w KQkq - 0 1',
+		marks: { blast: 'f7', gone: ['e8', 'f7', 'f8', 'g5', 'g8'] }
+	},
 	groups: [
 		{
 			examples: [

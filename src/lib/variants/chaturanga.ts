@@ -7,6 +7,10 @@ import type { RulesPage } from './types.ts';
  */
 export const chaturanga: RulesPage<'chaturanga'> = {
 	videoId: 'eg90yzQbEQQ',
+	cover: {
+		fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - - 0 1',
+		marks: {}
+	},
 	groups: [
 		{
 			title: 'pieces',

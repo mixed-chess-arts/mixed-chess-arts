@@ -148,7 +148,7 @@ test('only play pages get the engine headers, and other pages never load the eng
 	await page.getByRole('link', { name: 'Play the computer' }).first().tap();
 	await expect(status(page)).toContainText('Your move.');
 	expect(await isolated()).toBe(true);
-	await page.getByRole('link', { name: 'Atomic', exact: true }).tap();
+	await page.getByRole('link', { name: 'How atomic works' }).tap();
 	await expect(page.frameLocator('iframe').getByText('video')).toBeVisible();
 	expect(await isolated()).toBe(false);
 	expect(seen).toEqual([]);

@@ -26,6 +26,14 @@
 		{/snippet}
 	</Table>
 
+	<section aria-labelledby="variants">
+		<div>
+			<h2 id="variants">{en.variantsPage.title}</h2>
+			<p>{en.variantsPage.teaser}</p>
+			<a class="action" href="/variants">{en.variantsPage.see}</a>
+		</div>
+	</section>
+
 	<section aria-labelledby="puzzle">
 		<div>
 			<h2 id="puzzle">{en.puzzle.title}</h2>

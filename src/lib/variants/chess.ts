@@ -6,6 +6,10 @@ import type { RulesPage } from './types.ts';
  */
 export const chess: RulesPage<'chess'> = {
 	videoId: 'PS3HObuszII',
+	cover: {
+		fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+		marks: {}
+	},
 	groups: [
 		{
 			title: 'pieces',

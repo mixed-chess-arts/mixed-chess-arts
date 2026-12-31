@@ -3,6 +3,9 @@
 	import logo from '#lib/assets/favicon.svg';
 	import { en } from '#lib/text/en.ts';
 	import { discordUrl } from './links.ts';
+
+	/** `page` on the Variants page itself, and `true` on the pages inside it. Both are underlined. */
+	const variantsState = $derived(page.url.pathname === '/variants' ? 'page' : page.params.variant ? 'true' : undefined);
 </script>
 
 <header>
@@ -12,7 +15,7 @@
 			<span>{en.siteName}</span>
 		</a>
 		<nav aria-label={en.nav.label}>
-			<a href="/atomic" aria-current={page.url.pathname === '/atomic' ? 'page' : undefined}>{en.variants.atomic}</a>
+			<a href="/variants" aria-current={variantsState}>{en.nav.variants}</a>
 			<a href="/puzzle" aria-current={page.url.pathname === '/puzzle' ? 'page' : undefined}>{en.nav.puzzle}</a>
 			<a href={discordUrl}>{en.nav.discord}</a>
 		</nav>

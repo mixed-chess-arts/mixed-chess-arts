@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { withGame } from '#lib/rules/testing.ts';
 import { en } from '#lib/text/en.ts';
-import { playable } from './index.ts';
+import { playable, rulesPages } from './index.ts';
 import { examplesOf } from './testing.ts';
 
 describe.each(playable)('the %s rules page', (variant) => {
@@ -10,6 +10,6 @@ describe.each(playable)('the %s rules page', (variant) => {
 	});
 
 	it('shows only positions ffish accepts', () => {
-		for (const { fen } of examplesOf(variant)) withGame(variant, fen, (game) => expect(game.fen()).toBeTruthy());
+		for (const { fen } of [...examplesOf(variant), rulesPages[variant].cover]) withGame(variant, fen, (game) => expect(game.fen()).toBeTruthy());
 	});
 });

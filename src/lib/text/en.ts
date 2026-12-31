@@ -14,7 +14,12 @@ interface Step {
 }
 
 export interface VariantText {
+	/** The link to its rules page. */
 	how: string;
+	/** The link to its board. */
+	play: string;
+	/** For the Variants page. */
+	summary: string;
 	/** For search engines. */
 	description: string;
 	intro: string;
@@ -30,6 +35,8 @@ export interface VariantText {
 const rules = {
 	atomic: {
 		how: 'How atomic works',
+		play: 'Play atomic',
+		summary: 'Every capture explodes. Here a knight took on f7, and the blast removed the black king.',
 		description: 'The rules of atomic chess in seven short steps, each with a picture.',
 		intro: 'Same board, same pieces, same moves as Western chess. But now captures explode. Blow up the enemy king to win.',
 		video: 'Video: atomic chess rules in 1 minute',
@@ -77,6 +84,8 @@ const rules = {
 
 	antichess: {
 		how: 'How antichess works',
+		play: 'Play antichess',
+		summary: 'Lose everything to win. If you can capture, you must. Here White’s bishop has to take the pawn.',
 		description: 'The rules of antichess in seven short steps, each with a picture.',
 		intro: 'Same board, same pieces, same moves as Western chess. But now you try to lose. Get rid of all your pieces to win.',
 		video: 'Video: antichess rules in 1 minute',
@@ -124,6 +133,8 @@ const rules = {
 
 	chess: {
 		how: 'How Western chess works',
+		play: 'Play Western chess',
+		summary: 'The one most people know. Long-range queens and patient endgames. Checkmate wins.',
 		description: 'The rules of Western chess in short steps, each with a picture. Pieces, castling, en passant and checkmate.',
 		intro: 'The one most people know. Two armies, one board. Attack the enemy king so that he can’t escape.',
 		video: 'Video: Western chess rules in 2 minutes',
@@ -216,6 +227,8 @@ const rules = {
 
 	chaturanga: {
 		how: 'How chaturanga works',
+		play: 'Play chaturanga',
+		summary: 'From India, and the game chess came from. Ministers step one square, and elephants jump two squares diagonally.',
 		description: 'The rules of chaturanga, the old Indian game that chess came from, in short steps with pictures.',
 		intro: 'The old Indian game that chess came from. Elephants jump, and a minister stands where the queen would be.',
 		video: 'Video: chaturanga rules in 90 seconds',
@@ -291,7 +304,7 @@ const rules = {
 export const en = {
 	siteName: 'Mixed Chess Arts',
 
-	nav: { label: 'Main', puzzle: 'Puzzle', discord: 'Discord' },
+	nav: { label: 'Main', variants: 'Variants', puzzle: 'Puzzle', discord: 'Discord' },
 
 	footer: {
 		title: 'Join the Discord',
@@ -336,6 +349,15 @@ export const en = {
 		answer: 'Show the answer',
 		again: 'Try again',
 		source: 'From a real game on Lichess'
+	},
+
+	variantsPage: {
+		title: 'Variants',
+		description: 'Play atomic, antichess, Western chess and chaturanga in your browser, free and with no account.',
+		intro: 'Four of the seven are ready to play. White always moves first.',
+		next: 'Coming next: xiangqi (Chinese chess), janggi (Korean chess) and shogi (Japanese chess).',
+		teaser: 'Lose all your pieces to win, or send elephants jumping over the board. Four variants are ready to play.',
+		see: 'See the variants'
 	},
 
 	rulesPage: {

@@ -7,13 +7,14 @@
 	import { Chessground } from 'chessgroundx/chessground.js';
 	import type { Api } from 'chessgroundx/api.js';
 	import type { Config } from 'chessgroundx/config.js';
-	import type { Key } from 'chessgroundx/types.js';
+	import type { Key, Piece, Role } from 'chessgroundx/types.js';
 	import 'chessgroundx/assets/chessground.base.css';
 	import './board.css';
-	import { piecesIn } from '#lib/rules/position.ts';
+	import { handsIn, piecesIn } from '#lib/rules/position.ts';
 	import type { Blast, Move, Side } from '#lib/rules/index.ts';
 	import { en } from '#lib/text/en.ts';
-	import { boards, boardShape, files as fileNames } from './boards.ts';
+	import { boards, boardShape, files as fileNames, handOrder } from './boards.ts';
+	import Hand from './Hand.svelte';
 	import { blastBurst, blastRing, boardPictures, circle, pieceUrl, type BoardVariant } from './shapes.ts';
 
 	interface Props {
@@ -48,9 +49,10 @@
 	let ground: HTMLElement;
 	let picker: HTMLDialogElement;
 	let cg: Api | undefined = $state.raw();
+	/** Where the chosen piece is: a square, or `P@` for a captured pawn, as ffish writes a drop. */
 	let selected: string | undefined = $state();
-	/** The square the Tab key lands on. e2 has a piece at the start in some variants, and e4 in the rest. */
-	let cursor = $state(untrack(() => (piecesIn(fen).has('e2') ? 'e2' : 'e4')));
+	/** The square the Tab key lands on. At the start it has a piece on it. */
+	let cursor = $state(untrack(() => ['e2', 'e4', 'e3'].find((square) => piecesIn(fen).has(square)) ?? 'e2'));
 	let shownBlast: Blast | null = $state.raw(null);
 	let choices: Extract<Move, { kind: 'move' }>[] = $state.raw([]);
 
@@ -59,12 +61,15 @@
 	);
 	const size = $derived(boards[variant]);
 	const pieces = $derived(piecesIn(fen));
+	const hands = $derived(handsIn(fen));
+	const dropFrom = (letter: string) => `${letter.toUpperCase()}@`;
 	const targets = $derived.by(() => {
 		const found = new Map<string, string[]>();
 		for (const move of moves) {
-			if (move.kind !== 'move') continue;
-			const list = found.get(move.from) ?? [];
-			if (!list.includes(move.to)) found.set(move.from, [...list, move.to]);
+			if (move.kind === 'pass') continue;
+			const from = move.kind === 'drop' ? dropFrom(move.piece) : move.from;
+			const list = found.get(from) ?? [];
+			if (!list.includes(move.to)) found.set(from, [...list, move.to]);
 		}
 		return found;
 	});
@@ -100,9 +105,12 @@
 
 	/** After a blast, the burst already marks where the capture was. */
 	function lastMoveSquares(): Key[] | undefined {
+		if (lastMove?.kind === 'drop') return [toKey(lastMove.to)];
 		if (lastMove?.kind !== 'move') return undefined;
 		return (blast ? [lastMove.from] : [lastMove.from, lastMove.to]).map(toKey);
 	}
+
+	const handRoles = [...handOrder].map((letter) => `${letter}-piece` as Role);
 
 	onMount(() => {
 		cg = Chessground(ground, {
@@ -111,11 +119,12 @@
 			orientation,
 			coordinates: false,
 			disableContextMenu: true,
+			pocketRoles: size.hands ? { white: handRoles, black: handRoles } : undefined,
 			addDimensionsCssVarsTo: root,
-			movable: { ...position().movable, free: false, events: { after: chosen } },
+			movable: { ...position().movable, free: false, events: { after: chosen, afterNewPiece: dropped } },
 			premovable: { enabled: false },
 			drawable: { enabled: false, visible: false },
-			events: { select: () => (selected = selectedSquare()) }
+			events: { select: () => (selected = origin()) }
 		});
 		return () => cg?.destroy();
 	});
@@ -143,10 +152,32 @@
 		return () => clearTimeout(timer);
 	});
 
-	function selectedSquare(): string | undefined {
+	/** What `selected` should be, according to chessgroundx. */
+	function origin(): string | undefined {
 		const now = cg?.state.selectable.selected;
-		return typeof now === 'string' ? fromKey(now) : undefined;
+		if (!now) return undefined;
+		return typeof now === 'string' ? fromKey(now) : dropFrom(now.role[0]);
 	}
+
+	function dropped(piece: Piece, to: string) {
+		onmove(dropFrom(piece.role[0]) + fromKey(to));
+	}
+
+	/** Chooses a captured piece, or puts it back if it was chosen already. */
+	function pick(letter: string, byKeyboard: boolean) {
+		const again = selected === dropFrom(letter);
+		cg?.selectPocket(again ? null : { role: `${letter}-piece` as Role, color: turn });
+		selected = origin();
+		// The next step is on the board, so take the keyboard there.
+		if (selected && byKeyboard) focusSquare(cursor);
+	}
+
+	function cancel() {
+		cg?.selectSquare(null);
+		selected = undefined;
+	}
+
+	const focusSquare = (square: string) => root.querySelector<HTMLElement>(`[data-square="${square}"]`)?.focus();
 
 	/** chessgroundx has already moved the piece on screen by the time this runs. */
 	function chosen(fromSquare: string, toSquare: string) {
@@ -154,7 +185,7 @@
 		const found = moves.filter((move) => move.kind === 'move' && move.from === from && move.to === to);
 		if (found.length === 1) return onmove(found[0].uci);
 		// Draw the choices before opening, so the first one gets the keyboard focus.
-		flushSync(() => (choices = found.filter((move) => move.kind === 'move')));
+		flushSync(() => (choices = found.filter((move) => move.kind === 'move').sort((a, b) => Number(!a.promotion) - Number(!b.promotion))));
 		picker.showModal();
 	}
 
@@ -164,7 +195,7 @@
 		onmove(uci);
 	}
 
-	/** Runs however the picker closes. If nothing was picked, put the pawn back. */
+	/** Runs however the picker closes. If nothing was picked, put the piece back. */
 	function pickerClosed() {
 		if (!choices.length) return;
 		choices = [];
@@ -173,8 +204,8 @@
 	}
 
 	function pressed(square: string) {
-		cg?.selectSquare(selectedSquare() === square ? null : toKey(square));
-		selected = selectedSquare();
+		cg?.selectSquare(origin() === square ? null : toKey(square));
+		selected = origin();
 	}
 
 	const steps: Record<string, [x: number, y: number]> = {
@@ -183,8 +214,7 @@
 
 	function keydown(event: KeyboardEvent, x: number, y: number) {
 		if (event.key === 'Escape') {
-			cg?.selectSquare(null);
-			selected = undefined;
+			cancel();
 			return;
 		}
 		const step = steps[event.key];
@@ -193,7 +223,7 @@
 		const next = rows[y + step[1]]?.[x + step[0]];
 		if (!next) return;
 		cursor = next;
-		root.querySelector<HTMLElement>(`[data-square="${next}"]`)?.focus();
+		focusSquare(next);
 	}
 
 	function label(square: string): string {
@@ -203,7 +233,12 @@
 		return en.board.square(square, side, letter ? en.pieces[variant][letter.toLowerCase()] : '', canMoveHere);
 	}
 
-	const letterFor = (promotion = '') => (turn === 'white' ? promotion.toUpperCase() : promotion);
+	/** In shogi you may promote or not. Elsewhere you must, and choose what the pawn becomes. */
+	const optional = $derived(choices.some((move) => !move.promotion));
+	const letterFor = ({ from, promotion = '' }: { from: string; promotion?: string }) =>
+		optional ? promotion + pieces.get(from) : turn === 'white' ? promotion.toUpperCase() : promotion;
+	const wordsFor = (promotion = '') =>
+		optional ? en.board.promoteOr[promotion ? 'yes' : 'no'] : en.pieces[variant][promotion];
 
 	const blastAt = $derived.by(() => {
 		if (!shownBlast) return null;
@@ -218,60 +253,78 @@
 	}
 </script>
 
-<div class="board" style="{boardShape(size)};{pictures}" bind:this={root}>
-	<div class="ground" bind:this={ground}></div>
+{#snippet hand(side: Side)}
+	{#if size.hands}
+		<Hand
+			{variant}
+			{side}
+			letters={hands[side]}
+			usable={(letter) => side === turn && targets.has(dropFrom(letter))}
+			selected={(letter) => side === turn && selected === dropFrom(letter)}
+			onpick={pick}
+			oncancel={cancel}
+		/>
+	{/if}
+{/snippet}
 
-	{#if blastAt}
-		<svg class={['blast', { stays: over }]} viewBox="0 0 {size.width} {size.height}" aria-hidden="true">
-			<g transform="translate({blastAt.x} {blastAt.y})">
-				<g class="mark">
-					<path class="edge" d={blastRing + blastBurst} />
-					<path class="line" d={blastRing + blastBurst} />
+<div style="{boardShape(size)};{pictures}">
+	{@render hand(orientation === 'white' ? 'black' : 'white')}
+	<div class="board" bind:this={root}>
+		<div class="ground" bind:this={ground}></div>
+
+		{#if blastAt}
+			<svg class={['blast', { stays: over }]} viewBox="0 0 {size.width} {size.height}" aria-hidden="true">
+				<g transform="translate({blastAt.x} {blastAt.y})">
+					<g class="mark">
+						<path class="edge" d={blastRing + blastBurst} />
+						<path class="line" d={blastRing + blastBurst} />
+					</g>
 				</g>
-			</g>
-		</svg>
-	{/if}
+			</svg>
+		{/if}
 
-	{#if ringAt}
-		<svg class="ring" viewBox="0 0 {size.width} {size.height}" aria-hidden="true">
-			<path class="edge" d={circle(ringAt.x, ringAt.y, 0.56)} />
-			<path class="line" d={circle(ringAt.x, ringAt.y, 0.56)} />
-		</svg>
-	{/if}
+		{#if ringAt}
+			<svg class="ring" viewBox="0 0 {size.width} {size.height}" aria-hidden="true">
+				<path class="edge" d={circle(ringAt.x, ringAt.y, 0.56)} />
+				<path class="line" d={circle(ringAt.x, ringAt.y, 0.56)} />
+			</svg>
+		{/if}
 
-	<!-- chessgroundx has no keyboard support. These squares add it. Taps pass through them. -->
-	<div class="squares" role="grid" aria-label={en.board.label(en.variants[variant])}>
-		{#each rows as row, y (row[0])}
-			<div role="row">
-				{#each row as square, x (square)}
-					<div role="gridcell" aria-selected={selected === square}>
-						<button
-							type="button"
-							data-square={square}
-							tabindex={cursor === square ? 0 : -1}
-							aria-label={label(square)}
-							onclick={() => pressed(square)}
-							onfocus={() => (cursor = square)}
-							onkeydown={(event) => keydown(event, x, y)}
-						></button>
-					</div>
-				{/each}
-			</div>
-		{/each}
-	</div>
-
-	<dialog bind:this={picker} onclose={pickerClosed} aria-labelledby="promote">
-		<h2 id="promote">{en.board.promote}</h2>
-		<div class="choices">
-			{#each choices as move (move.uci)}
-				<button type="button" onclick={() => promote(move.uci)}>
-					<span class="piece" style:background-image={pieceUrl(variant, letterFor(move.promotion))}></span>
-					{en.pieces[variant][move.promotion ?? '']}
-				</button>
+		<!-- chessgroundx has no keyboard support. These squares add it. Taps pass through them. -->
+		<div class="squares" role="grid" aria-label={en.board.label(en.variants[variant])}>
+			{#each rows as row, y (row[0])}
+				<div role="row">
+					{#each row as square, x (square)}
+						<div role="gridcell" aria-selected={selected === square}>
+							<button
+								type="button"
+								data-square={square}
+								tabindex={cursor === square ? 0 : -1}
+								aria-label={label(square)}
+								onclick={() => pressed(square)}
+								onfocus={() => (cursor = square)}
+								onkeydown={(event) => keydown(event, x, y)}
+							></button>
+						</div>
+					{/each}
+				</div>
 			{/each}
 		</div>
-		<button type="button" class="cancel" onclick={() => picker.close()}>{en.board.cancel}</button>
-	</dialog>
+
+		<dialog bind:this={picker} onclose={pickerClosed} aria-labelledby="promote">
+			<h2 id="promote">{optional ? en.board.promoteOr.title : en.board.promote}</h2>
+			<div class="choices">
+				{#each choices as move (move.uci)}
+					<button type="button" onclick={() => promote(move.uci)}>
+						<span class="piece" style:background-image={pieceUrl(variant, letterFor(move))}></span>
+						{wordsFor(move.promotion)}
+					</button>
+				{/each}
+			</div>
+			<button type="button" class="cancel" onclick={() => picker.close()}>{en.board.cancel}</button>
+		</dialog>
+	</div>
+	{@render hand(orientation)}
 </div>
 
 <style>

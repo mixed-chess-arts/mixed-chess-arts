@@ -1,3 +1,5 @@
+import type { Hands } from './types.ts';
+
 /**
  * Reads where the pieces are from a FEN. Capitals are White's, and a shogi piece that has
  * promoted starts with `+`.
@@ -14,4 +16,13 @@ export function piecesIn(fen: string): Map<string, string> {
 		}
 	});
 	return pieces;
+}
+
+/** Reads the captured pieces from a shogi FEN, which lists them in brackets. Capitals are White's. */
+export function handsIn(fen: string): Hands {
+	const letters = [...(/\[(.*)\]/.exec(fen)?.[1] ?? '')];
+	return {
+		white: letters.filter((letter) => /[A-Z]/.test(letter)).map((letter) => letter.toLowerCase()),
+		black: letters.filter((letter) => /[a-z]/.test(letter))
+	};
 }

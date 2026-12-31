@@ -3,9 +3,10 @@
 	A parent must set the pictures from boardPictures(), so many diagrams can share one copy.
 -->
 <script lang="ts">
-	import { piecesIn } from '#lib/rules/position.ts';
+	import { handsIn, piecesIn } from '#lib/rules/position.ts';
+	import { en } from '#lib/text/en.ts';
 	import { boards, boardShape, corner } from './boards.ts';
-	import { blastBurst, blastRing, circle, type BoardVariant } from './shapes.ts';
+	import { blastBurst, blastRing, circle, pieceVar, type BoardVariant } from './shapes.ts';
 	import type { Marks } from './marks.ts';
 
 	interface Props {
@@ -32,10 +33,18 @@
 		const at = (t: number) => `${from.x + (to.x - from.x) * t} ${from.y + (to.y - from.y) * t}`;
 		return `M${at(gap)}L${at(1 - gap)}`;
 	});
+	/** White's captured pieces. No picture needs Black's. */
+	const hand = $derived(handsIn(fen).white);
+	/** Frames go through the middle of a square if pieces sit on the lines, and around it if not. */
+	const margin = $derived(size.onLines ? 0 : 0.5);
 	const boxes = $derived(
 		(marks.boxes ?? [])
 			.map((box) => box.map(middle))
-			.map(([from, to]) => `M${from.x} ${from.y}H${to.x}V${to.y}H${from.x}Z`)
+			.map(([from, to]) => {
+				const [left, right] = [Math.min(from.x, to.x) - margin, Math.max(from.x, to.x) + margin];
+				const [top, bottom] = [Math.min(from.y, to.y) - margin, Math.max(from.y, to.y) + margin];
+				return `M${left} ${top}H${right}V${bottom}H${left}Z`;
+			})
 			.join('')
 	);
 	const dots = (radius: number) =>
@@ -63,7 +72,7 @@
 	{#each piecesIn(fen) as [square, letter] (square)}
 		<span
 			class={{ gone: marks.gone?.includes(square) }}
-			style="left:{(corner(square, size).x * 100) / size.width}%;top:{(corner(square, size).y * 100) / size.height}%;background-image:var(--piece-{letter})"
+			style="left:{(corner(square, size).x * 100) / size.width}%;top:{(corner(square, size).y * 100) / size.height}%;background-image:var({pieceVar(letter)})"
 		></span>
 	{/each}
 	<svg viewBox="0 0 {size.width} {size.height}">
@@ -82,6 +91,15 @@
 		{/if}
 	</svg>
 </div>
+{#if hand.length}
+	<!-- The label above already describes these. -->
+	<div class="hand" style={boardShape(size)} aria-hidden="true">
+		{en.board.handLabel}
+		{#each hand as letter, index (index)}
+			<i style="background-image:var({pieceVar(letter.toUpperCase())})"></i>
+		{/each}
+	</div>
+{/if}
 
 <style>
 	.diagram {
@@ -95,6 +113,21 @@
 		position: absolute;
 		width: calc(100% / var(--cols));
 		height: calc(100% / var(--rows));
+		background-size: cover;
+	}
+
+	.hand {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin-top: 10px;
+		font-size: 15px;
+		font-weight: 600;
+	}
+
+	i {
+		width: calc(100% / var(--cols));
+		aspect-ratio: 1;
 		background-size: cover;
 	}
 

@@ -622,6 +622,12 @@ export const en = {
 		square: (square: string, side: Side | null, piece: string, canMoveHere: boolean) =>
 			`${square}, ${side ? `${side} ${piece}` : 'empty'}${canMoveHere ? ', can move here' : ''}`,
 		promote: 'Choose a piece',
+		/** For shogi, where promoting is a choice. */
+		promoteOr: { title: 'Promote this piece?', yes: 'Promote', no: 'Keep' },
+		hand: (side: Side) => `${sideName[side]}’s captured pieces`,
+		emptyHand: (side: Side) => `${sideName[side]} has no captured pieces.`,
+		inHand: (piece: string, count: number) => `${piece}, ${count} to drop`,
+		handLabel: 'Captured',
 		cancel: 'Cancel'
 	},
 

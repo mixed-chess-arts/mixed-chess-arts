@@ -167,6 +167,9 @@ const url = (picture: string) => `url("data:image/svg+xml,${encodeURIComponent(p
 
 export const pieceUrl = (variant: BoardVariant, letter: string) => url(pieceSvg(variant, letter));
 
+/** The CSS variable with a piece's picture. A promoted piece is `+R` in a FEN, but a name can't have a plus, so it is `pR`. */
+export const pieceVar = (letter: string) => `--piece-${letter.replace('+', 'p')}`;
+
 /** CSS variables that hold every picture board.css needs. */
 export function boardPictures(variant: BoardVariant): Record<string, string> {
 	const pictures: Record<string, string> = {
@@ -181,6 +184,6 @@ export function boardPictures(variant: BoardVariant): Record<string, string> {
 		)
 	};
 	const letters = Object.keys(tokens[variant]?.roles ?? western);
-	for (const letter of letters.flatMap((each) => [each, each.toUpperCase()])) pictures[`--piece-${letter}`] = pieceUrl(variant, letter);
+	for (const letter of letters.flatMap((each) => [each, each.toUpperCase()])) pictures[pieceVar(letter)] = pieceUrl(variant, letter);
 	return pictures;
 }

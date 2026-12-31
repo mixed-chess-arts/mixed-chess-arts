@@ -30,7 +30,10 @@
 	const levels = $derived(levelsFor(variant));
 	/** Counted from 0, as in `levels`. */
 	let level = $state(0);
+	/** While the engine loads and works out its first reply. */
 	let preparing = $state(false);
+	let engineReady = false;
+	let statusBox: HTMLElement;
 	let closed = false;
 
 	const pictures = $derived(Object.entries(boardPictures(variant)).map(([name, value]) => `${name}:${value}`).join(';'));
@@ -59,17 +62,28 @@
 	async function askEngine(game: Game): Promise<string> {
 		const position = { variant: game.variant, start: game.start, history: game.history(), legal: game.legalMoves().map((move) => move.uci) };
 		try {
-			preparing = true;
-			const engine = await loadEngine().finally(() => (preparing = false));
-			return await pickMove(engine, position, levels[level]);
+			preparing = !engineReady;
+			const move = await pickMove(await loadEngine(), position, levels[level]);
+			engineReady = true;
+			return move;
 		} catch (error) {
 			forgetEngine();
+			engineReady = false;
 			throw error;
+		} finally {
+			preparing = false;
 		}
 	}
 
 	function newGame() {
-		if (match && mayRestart(match)) match.restart();
+		if (match?.now.lastMove && mayRestart(match)) match.restart();
+	}
+
+	/** This button disappears once pressed, so put the keyboard somewhere useful first. */
+	function retry() {
+		statusBox.focus();
+		if (failed) load();
+		else match?.retry();
 	}
 
 	function swapSides() {
@@ -164,27 +178,30 @@
 	</div>
 
 	<div class="panel">
-		<p class={['status', { over }]} role="status">
+		<p class={['status', { over }]} role="status" tabindex="-1" bind:this={statusBox}>
+			<!-- A new span each time, so the same words twice in a row are still said. -->
+			{#key match?.now}<span class="sr-only">{preparing ? '' : match?.now.news}</span>{/key}
 			<strong>{headline}</strong>
 			{detail}
 		</p>
 		<div class="buttons">
 			{#if failed}
-				<button type="button" class="main" onclick={load}>{en.play.retry}</button>
+				<button type="button" class="main" onclick={retry}>{en.play.retry}</button>
 			{:else}
 				{#if match?.stuck}
-					<button type="button" class="main" onclick={() => match?.retry()}>{en.play.retry}</button>
+					<button type="button" class="main" onclick={retry}>{en.play.retry}</button>
 				{/if}
-				<button type="button" disabled={!match?.now.canUndo} onclick={() => match?.undo()}>{en.play.undo}</button>
+				<!-- aria-disabled, not disabled: a disabled button drops the keyboard's place on the page. -->
+				<button type="button" aria-disabled={!match?.now.canUndo} onclick={() => match?.undo()}>{en.play.undo}</button>
 				{#if variant === 'janggi'}
-					<button type="button" disabled={!pass} onclick={() => pass && match?.play(pass.uci)}>{en.play.pass}</button>
+					<button type="button" aria-disabled={!pass} onclick={() => pass && match?.play(pass.uci)}>{en.play.pass}</button>
 				{/if}
 				{#if !computer}
 					<button type="button" disabled={!match} onclick={() => (orientation = other(orientation))}>
 						{en.play.flip}
 					</button>
 				{/if}
-				<button type="button" class={{ main: over }} disabled={!match?.now.lastMove} onclick={newGame}>
+				<button type="button" class={{ main: over }} aria-disabled={!match?.now.lastMove} onclick={newGame}>
 					{en.play.newGame}
 				</button>
 				{#if computer === 'engine'}
@@ -294,7 +311,8 @@
 		color: #fff;
 	}
 
-	button:disabled {
+	button:disabled,
+	button[aria-disabled='true'] {
 		border-color: #999;
 		color: #767676;
 		cursor: default;

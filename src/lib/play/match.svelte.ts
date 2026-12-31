@@ -1,3 +1,5 @@
+import { describeMove } from '#lib/board/describe.ts';
+import { en } from '#lib/text/en.ts';
 import type { Blast, Game, Move, Rules, Side, Status, VariantId } from '#lib/rules/index.ts';
 
 export interface Snapshot {
@@ -7,6 +9,8 @@ export interface Snapshot {
 	/** What the person at the screen may play. Empty while the computer is thinking. */
 	moves: Move[];
 	lastMove: Move | null;
+	/** What just happened, in words, for people who can't see the board. */
+	news: string;
 	/** Antichess: the person at the screen has to capture. */
 	mustCapture: boolean;
 	/** Janggi: the kings face each other, so the side to move must break it or pass. */
@@ -64,8 +68,9 @@ export class Match {
 
 	play(uci: string): boolean {
 		const move = this.#game.legalMoves().find((legal) => legal.uci === uci);
+		const before = this.#game.fen();
 		if (!move || !this.#game.play(uci)) return false;
-		this.#refresh(move, this.#game.lastBlast());
+		this.#refresh(describeMove(this.#variant, move, before, this.#game.fen()), move, this.#game.lastBlast());
 		return true;
 	}
 
@@ -73,7 +78,7 @@ export class Match {
 		if (!this.now.canUndo || !this.#game.undo()) return;
 		// Against the computer, go back to your own last turn.
 		if (this.#game.turn() === this.computer) this.#game.undo();
-		this.#refresh(this.#game.lastMove());
+		this.#refresh(en.moves.takenBack, this.#game.lastMove());
 	}
 
 	/** Starts again, with the computer on another side or from another position if you say so. */
@@ -82,7 +87,7 @@ export class Match {
 		this.computer = computer;
 		this.#start = start;
 		this.#game = this.#rules.newGame(this.#variant, start);
-		this.#refresh();
+		this.#refresh(en.moves.newGame);
 	}
 
 	retry(): void {
@@ -94,7 +99,7 @@ export class Match {
 		this.#game.dispose();
 	}
 
-	#refresh(lastMove: Move | null = null, blast: Blast | null = null): void {
+	#refresh(news = '', lastMove: Move | null = null, blast: Blast | null = null): void {
 		const game = this.#game;
 		const status = game.status();
 		const waiting = !status.over && status.turn === this.computer;
@@ -102,7 +107,7 @@ export class Match {
 		const canUndo = game.history().length > (this.computer === 'white' ? 1 : 0);
 		const facing = !status.over && game.facingKings();
 		const mustCapture = !waiting && game.mustCapture();
-		this.now = { fen: game.fen(), turn: game.turn(), status, moves, lastMove, mustCapture, facing, points: game.points(), blast, canUndo };
+		this.now = { fen: game.fen(), turn: game.turn(), status, moves, lastMove, news, mustCapture, facing, points: game.points(), blast, canUndo };
 
 		this.#change++;
 		this.stuck = false;

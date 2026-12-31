@@ -89,7 +89,7 @@ test('playing Black turns the board and lets the computer start', async ({ page 
 	await reply(page);
 	await expect(button(page, 'Undo')).toBeDisabled(); // you have not moved yet
 	await move(page, 'a7a6', true);
-	await expect(square(page, 'a6')).toHaveAccessibleName('a6, black pawn');
+	await expect(square(page, 'a6')).toHaveAccessibleName('a6, black pawn, just moved');
 	await reply(page);
 	await button(page, 'Undo').tap();
 	await expect(square(page, 'a7')).toHaveAccessibleName('a7, black pawn');

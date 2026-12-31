@@ -1,3 +1,5 @@
+import { describeMove } from '#lib/board/describe.ts';
+import { en } from '#lib/text/en.ts';
 import type { Game, Move, Rules, Side } from '#lib/rules/index.ts';
 import { piecesIn } from '#lib/rules/position.ts';
 import type { Puzzle } from './index.ts';
@@ -9,6 +11,8 @@ export interface Snapshot {
 	moves: Move[];
 	lastMove: Move | null;
 	check: boolean;
+	/** What just happened, in words, for people who can't see the board. */
+	news: string;
 }
 
 /** `waiting` is while a move is being shown. `solved` and `shown` are the two ways to finish. */
@@ -28,6 +32,7 @@ export class Attempt {
 	/** Which move of the answer comes next. */
 	#next = 0;
 	#timer: ReturnType<typeof setTimeout> | undefined;
+	#news = '';
 	now: Snapshot = $state.raw()!;
 	phase: Phase = $state('waiting');
 	message: Message = $state('watch');
@@ -46,7 +51,7 @@ export class Attempt {
 	}
 
 	play(uci: string): void {
-		if (this.phase !== 'solving' || !this.#game.play(uci)) return;
+		if (this.phase !== 'solving' || !this.#push(uci)) return;
 		this.hint = null;
 		const last = this.#next === this.#answer.length - 1;
 		const status = this.#game.status();
@@ -57,6 +62,7 @@ export class Attempt {
 			this.#show('waiting', 'wrong');
 			this.#later(() => {
 				this.#game.undo();
+				this.#news = en.moves.takenBack;
 				this.#show('solving', 'wrong');
 			});
 			return;
@@ -112,6 +118,7 @@ export class Attempt {
 		this.wrong = 0;
 		this.hinted = false;
 		this.hint = null;
+		this.#news = '';
 		const { setup } = this.#puzzle;
 		if (!setup) return this.#show('solving', 'start');
 		this.#show('waiting', 'watch');
@@ -126,7 +133,14 @@ export class Attempt {
 	}
 
 	#play(uci: string): void {
-		if (!this.#game.play(uci)) throw new Error(`Not a legal move in this puzzle: ${uci}`);
+		if (!this.#push(uci)) throw new Error(`Not a legal move in this puzzle: ${uci}`);
+	}
+
+	#push(uci: string): boolean {
+		const before = this.#game.fen();
+		if (!this.#game.play(uci)) return false;
+		this.#news = describeMove(this.#puzzle.variant, this.#game.lastMove()!, before, this.#game.fen());
+		return true;
 	}
 
 	#later(action: () => void): void {
@@ -142,7 +156,8 @@ export class Attempt {
 			turn: game.turn(),
 			moves: phase === 'solving' ? game.legalMoves() : [],
 			lastMove: game.lastMove(),
-			check: game.status().check
+			check: game.status().check,
+			news: this.#news
 		};
 	}
 }

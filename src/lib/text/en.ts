@@ -754,8 +754,24 @@ export const en = {
 
 	board: {
 		label: (variant: string) => `${variant} board`,
-		square: (square: string, side: Side | null, piece: string, canMoveHere: boolean) =>
-			`${square}, ${side ? `${side} ${piece}` : 'empty'}${canMoveHere ? ', can move here' : ''}`,
+		/** `note` is what happened there last, if anything. */
+		square: (square: string, side: Side | null, piece: string, canMoveHere: boolean, note: 'from' | 'to' | 'check' | null) =>
+			[
+				square,
+				side ? `${side} ${piece}` : 'empty',
+				...(note ? [{ from: 'moved from here', to: 'just moved', check: 'in check' }[note]] : []),
+				...(canMoveHere ? ['can move here'] : [])
+			].join(', '),
+		/** Shown when someone uses the board with a keyboard. */
+		keys: (hands: boolean) =>
+			'Arrow keys move around the board. Enter picks up a piece and puts it down. Escape cancels.' +
+			(hands ? ' Captured pieces are buttons above and below the board.' : ''),
+		held: (piece: string, square: string | null, places: string[]) =>
+			`Holding the ${square ? `${piece} on ${square}` : `captured ${piece}`}. It can go to ${places.length > 10 ? `${places.length} places` : places.join(', ')}.`,
+		putDown: 'Put down.',
+		cannotGo: 'It can’t go there. Put down.',
+		cannotMove: 'That piece can’t move now.',
+		noPiece: 'There is no piece here.',
 		promote: 'Choose a piece',
 		/** For shogi, where promoting is a choice. */
 		promoteOr: { title: 'Promote this piece?', yes: 'Promote', no: 'Keep' },
@@ -764,6 +780,21 @@ export const en = {
 		inHand: (piece: string, count: number) => `${piece}, ${count} to drop`,
 		handLabel: 'Captured',
 		cancel: 'Cancel'
+	},
+
+	/** Moves in words, for screen readers. */
+	moves: {
+		piece: (side: Side, piece: string, square: string) => `${side} ${piece} on ${square}`,
+		move: (side: Side, piece: string, from: string, to: string) => `${sideName[side]} ${piece}, ${from} to ${to}.`,
+		take: (side: Side, piece: string, from: string, taken: string, to: string) =>
+			`${sideName[side]} ${piece} on ${from} takes ${taken} on ${to}.`,
+		drop: (side: Side, piece: string, to: string) => `${sideName[side]} drops a ${piece} on ${to}.`,
+		castle: (side: Side, to: string) => `${sideName[side]} castles. King to ${to}.`,
+		pass: (side: Side) => `${sideName[side]} passes.`,
+		becomes: (piece: string) => `It becomes a ${piece}.`,
+		explode: (others: string[]) => (others.length ? `They explode, and so do ${others.join(', ')}.` : 'They explode.'),
+		takenBack: 'Move taken back.',
+		newGame: 'New game.'
 	},
 
 	play: {

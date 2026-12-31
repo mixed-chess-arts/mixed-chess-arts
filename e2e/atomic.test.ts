@@ -107,7 +107,7 @@ test('promotion asks which piece, and can be cancelled', async ({ page }) => {
 	await tap(page, 'a8');
 	await button(page, 'knight').tap();
 	await expect(status(page)).toContainText('Black to move.');
-	await expect(page.locator('[data-square=a8]')).toHaveAccessibleName('a8, white knight');
+	await expect(page.locator('[data-square=a8]')).toHaveAccessibleName('a8, white knight, just moved');
 	await expect(page.locator('cg-board piece.white.n-piece')).toHaveCount(2);
 });
 
@@ -128,7 +128,7 @@ test('a flipped board still plays the right squares', async ({ page }) => {
 	await tap(page, 'e2', true);
 	await tap(page, 'e4', true);
 	await expect(status(page)).toContainText('Black to move.');
-	await expect(page.locator('[data-square=e4]')).toHaveAccessibleName('e4, white pawn');
+	await expect(page.locator('[data-square=e4]')).toHaveAccessibleName('e4, white pawn, just moved');
 });
 
 test('new game asks first when a game is under way', async ({ page }) => {
@@ -164,7 +164,7 @@ test('works with only a keyboard', async ({ page }) => {
 	await page.keyboard.press('Enter');
 	await expect(status(page)).toContainText('Black to move.');
 	await expect(page.locator('[data-square=e4]')).toBeFocused();
-	await expect(page.locator('[data-square=e4]')).toHaveAccessibleName('e4, white pawn');
+	await expect(page.locator('[data-square=e4]')).toHaveAccessibleName('e4, white pawn, just moved');
 });
 
 test('pieces can be dragged', async ({ page }) => {

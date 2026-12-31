@@ -113,17 +113,24 @@
 			{/if}
 			{#if attempt && puzzle}<span>{text.goal(attempt.solver, mateIn(puzzle))}</span>{/if}
 		</p>
-		<p class={['say', { done }]} role="status">{say}</p>
+		<p class={['say', { done }]} role="status">
+			{#key attempt?.now}<span class="sr-only">{attempt?.now.news}</span>{/key}
+			{say}
+		</p>
 		<div class="actions">
+			<!-- aria-disabled, not disabled: a disabled button drops the keyboard's place on the page. -->
 			{#if failed}
 				<button type="button" class="action main" onclick={load}>{en.play.retry}</button>
-			{:else if done}
-				<button type="button" class="action main" onclick={() => attempt?.restart()}>{text.again}</button>
 			{:else}
-				<button type="button" class="action main" disabled={locked || !!attempt?.hint} onclick={() => attempt?.askHint()}>
-					{text.hint}
+				<button
+					type="button"
+					class="action main"
+					aria-disabled={!done && (locked || !!attempt?.hint)}
+					onclick={() => (done ? attempt?.restart() : attempt?.askHint())}
+				>
+					{done ? text.again : text.hint}
 				</button>
-				<button type="button" class="action" disabled={locked} onclick={() => attempt?.showAnswer()}>{text.answer}</button>
+				<button type="button" class="action" aria-disabled={locked} onclick={() => attempt?.showAnswer()}>{text.answer}</button>
 			{/if}
 		</div>
 		<p class="source">
@@ -186,7 +193,7 @@
 		cursor: pointer;
 	}
 
-	button:disabled {
+	button[aria-disabled='true'] {
 		border-color: #999;
 		background: #fff;
 		color: #767676;

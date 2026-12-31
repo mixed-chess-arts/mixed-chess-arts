@@ -196,7 +196,7 @@ test('antichess says when you must capture', async ({ page }) => {
 	await tap(page, 'd2'); // this pawn may not move
 	await expect(page.locator('cg-board square.selected')).toHaveCount(0);
 	await move(page, 'f1b5');
-	await expect(square(page, 'b5')).toHaveAccessibleName('b5, white bishop');
+	await expect(square(page, 'b5')).toHaveAccessibleName('b5, white bishop, just moved');
 });
 
 test('chess: castling moves the rook, and en passant removes the pawn', async ({ page }) => {
@@ -206,7 +206,7 @@ test('chess: castling moves the rook, and en passant removes the pawn', async ({
 	await expect(square(page, 'f1')).toHaveAccessibleName('f1, white rook');
 	await playBoth(page, 'e2e4 h6h5 e4e5 d7d5 e5d6');
 	await expect(square(page, 'd5')).toHaveAccessibleName('d5, empty');
-	await expect(square(page, 'd6')).toHaveAccessibleName('d6, white pawn');
+	await expect(square(page, 'd6')).toHaveAccessibleName('d6, white pawn, just moved');
 	await expect(pieces(page)).toHaveCount(31);
 });
 
@@ -231,7 +231,7 @@ test('xiangqi: points on rank 10 work by touch, keyboard and on a flipped board'
 	await expect(square(page, 'h10')).toHaveAccessibleName('h10, black horse, can move here');
 	await expect(square(page, 'h8')).toHaveAccessibleName('h8, black cannon');
 	await tap(page, 'h10');
-	await expect(square(page, 'h10')).toHaveAccessibleName('h10, white cannon');
+	await expect(square(page, 'h10')).toHaveAccessibleName('h10, white cannon, just moved');
 	await expect(pieces(page)).toHaveCount(31);
 
 	await square(page, 'i10').focus();
@@ -239,7 +239,7 @@ test('xiangqi: points on rank 10 work by touch, keyboard and on a flipped board'
 	await page.keyboard.press('ArrowLeft');
 	await page.keyboard.press('Enter');
 	await expect(status(page)).toContainText('White to move.');
-	await expect(square(page, 'h10')).toHaveAccessibleName('h10, black rook');
+	await expect(square(page, 'h10')).toHaveAccessibleName('h10, black rook, just moved');
 
 	await page.getByRole('button', { name: 'Flip board' }).tap();
 	const top = (await square(page, 'e1').boundingBox())!;
@@ -314,7 +314,7 @@ test('shogi: capture a piece, then drop it by touch, and take it back', async ({
 	await open(page, '/play/shogi/friend');
 	await expect(hand(page, 'White')).toContainText('White has no captured pieces.');
 	await playBoth(page, 'c3c4 g7g6 b2h8+');
-	await expect(square(page, 'h8')).toHaveAccessibleName('h8, white dragon horse');
+	await expect(square(page, 'h8')).toHaveAccessibleName('h8, white dragon horse, just moved');
 	await expect(held(page, 'White', 'b')).toHaveAccessibleName('bishop, 1 to drop');
 	await expect(held(page, 'White', 'b')).toBeDisabled(); // Black's turn
 	await playBoth(page, 'g9h8', 'Black');
@@ -329,7 +329,7 @@ test('shogi: capture a piece, then drop it by touch, and take it back', async ({
 	await expect(square(page, 'e5')).toHaveAccessibleName('e5, empty');
 
 	await move(page, 'B@e5');
-	await expect(square(page, 'e5')).toHaveAccessibleName('e5, white bishop');
+	await expect(square(page, 'e5')).toHaveAccessibleName('e5, white bishop, just moved');
 	await expect(hand(page, 'White')).toContainText('White has no captured pieces.');
 	await page.getByRole('button', { name: 'Undo' }).tap();
 	await expect(square(page, 'e5')).toHaveAccessibleName('e5, empty');
@@ -352,7 +352,7 @@ test('shogi: drop a piece with the keyboard', async ({ page }) => {
 	while (!(await focused.getAttribute('aria-label'))!.includes('can move here')) await page.keyboard.press('ArrowUp');
 	const target = (await focused.getAttribute('data-square'))!;
 	await page.keyboard.press('Enter');
-	await expect(square(page, target)).toHaveAccessibleName(`${target}, white bishop`);
+	await expect(square(page, target)).toHaveAccessibleName(`${target}, white bishop, just moved`);
 	await expect(status(page)).toContainText('Black to move.');
 });
 
@@ -368,7 +368,7 @@ test('shogi: you choose whether to promote, and can change your mind', async ({ 
 	await expect(status(page)).toContainText('White to move.');
 	await move(page, 'b2h8');
 	await dialog.getByRole('button', { name: 'Keep' }).tap();
-	await expect(square(page, 'h8')).toHaveAccessibleName('h8, white bishop');
+	await expect(square(page, 'h8')).toHaveAccessibleName('h8, white bishop, just moved');
 });
 
 test('shogi: pieces point the right way when the board turns', async ({ page }) => {

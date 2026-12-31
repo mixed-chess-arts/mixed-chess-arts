@@ -51,6 +51,11 @@
 	let cg: Api | undefined = $state.raw();
 	/** Where the chosen piece is: a square, or `P@` for a captured pawn, as ffish writes a drop. */
 	let selected: string | undefined = $state();
+	/** Said when a key press on the board does not pick up or move a piece. A new object is said again. */
+	let note: { text: string } | null = $state.raw(null);
+	/** Someone is using the board with a keyboard. Stays on, so the page never jumps under a click. */
+	let byKeys = $state(false);
+	const id = $props.id();
 	/** The square the Tab key lands on. At the start it has a piece on it. */
 	let cursor = $state(untrack(() => ['e2', 'e4', 'e3'].find((square) => piecesIn(fen).has(square)) ?? 'e2'));
 	let shownBlast: Blast | null = $state.raw(null);
@@ -143,6 +148,7 @@
 		};
 		untrack(() => {
 			selected = undefined;
+			note = null;
 			shownBlast = null;
 		});
 		if (!explosion || reducedMotion()) return show();
@@ -173,6 +179,7 @@
 	}
 
 	function cancel() {
+		if (selected) note = { text: en.board.putDown };
 		cg?.selectSquare(null);
 		selected = undefined;
 	}
@@ -204,8 +211,19 @@
 	}
 
 	function pressed(square: string) {
+		const from = selected;
+		const moving = !!from && !!targets.get(from)?.includes(square);
+		note = null;
 		cg?.selectSquare(origin() === square ? null : toKey(square));
 		selected = origin();
+		if (selected || moving) return;
+		const { putDown, cannotGo, cannotMove, noPiece } = en.board;
+		note = { text: from === square ? putDown : from ? cannotGo : pieces.has(square) ? cannotMove : noPiece };
+	}
+
+	function focusedOn(square: string, button: HTMLElement) {
+		cursor = square;
+		if (button.matches(':focus-visible')) byKeys = true;
 	}
 
 	const steps: Record<string, [x: number, y: number]> = {
@@ -230,8 +248,22 @@
 		const letter = pieces.get(square);
 		const side = !letter ? null : letter === letter.toUpperCase() ? 'white' : 'black';
 		const canMoveHere = !!selected && !!targets.get(selected)?.includes(square);
-		return en.board.square(square, side, letter ? en.pieces[variant][letter.toLowerCase()] : '', canMoveHere);
+		return en.board.square(square, side, letter ? en.pieces[variant][letter.toLowerCase()] : '', canMoveHere, noteOn(square, letter));
 	}
+
+	/** The marks on the board, for people who can't see them. */
+	function noteOn(square: string, letter?: string): 'from' | 'to' | 'check' | null {
+		if (check && letter === (turn === 'white' ? 'K' : 'k')) return 'check';
+		if (lastMove?.kind === 'move' && lastMove.from === square) return 'from';
+		return letter && lastMove && lastMove.kind !== 'pass' && lastMove.to === square ? 'to' : null;
+	}
+
+	const held = $derived.by(() => {
+		if (!selected) return '';
+		const square = selected.endsWith('@') ? null : selected;
+		const letter = square ? (pieces.get(square) ?? '') : selected[0];
+		return en.board.held(en.pieces[variant][letter.toLowerCase()], square, [...(targets.get(selected) ?? [])].sort());
+	});
 
 	/** In shogi you may promote or not. Elsewhere you must, and choose what the pawn becomes. */
 	const optional = $derived(choices.some((move) => !move.promotion));
@@ -291,7 +323,7 @@
 		{/if}
 
 		<!-- chessgroundx has no keyboard support. These squares add it. Taps pass through them. -->
-		<div class="squares" role="grid" aria-label={en.board.label(en.variants[variant])}>
+		<div class="squares" role="grid" aria-label={en.board.label(en.variants[variant])} aria-describedby="{id}-keys">
 			{#each rows as row, y (row[0])}
 				<div role="row">
 					{#each row as square, x (square)}
@@ -302,7 +334,7 @@
 								tabindex={cursor === square ? 0 : -1}
 								aria-label={label(square)}
 								onclick={() => pressed(square)}
-								onfocus={() => (cursor = square)}
+								onfocus={(event) => focusedOn(square, event.currentTarget)}
 								onkeydown={(event) => keydown(event, x, y)}
 							></button>
 						</div>
@@ -311,8 +343,12 @@
 			{/each}
 		</div>
 
-		<dialog bind:this={picker} onclose={pickerClosed} aria-labelledby="promote">
-			<h2 id="promote">{optional ? en.board.promoteOr.title : en.board.promote}</h2>
+		<p class="sr-only" aria-live="polite">
+			{held}{#key note}<span>{held ? '' : note?.text}</span>{/key}
+		</p>
+
+		<dialog bind:this={picker} onclose={pickerClosed} aria-labelledby="{id}-promote">
+			<h2 id="{id}-promote">{optional ? en.board.promoteOr.title : en.board.promote}</h2>
 			<div class="choices">
 				{#each choices as move (move.uci)}
 					<button type="button" onclick={() => promote(move.uci)}>
@@ -325,6 +361,7 @@
 		</dialog>
 	</div>
 	{@render hand(orientation)}
+	<p class={['keys', { shown: byKeys }]} id="{id}-keys">{en.board.keys(!!size.hands)}</p>
 </div>
 
 <style>
@@ -374,6 +411,16 @@
 		outline: 3px solid #000;
 		outline-offset: -3px;
 		box-shadow: 0 0 0 3px #fff, inset 0 0 0 6px #fff;
+	}
+
+	.keys {
+		display: none;
+		margin: 10px 16px 0;
+		font-size: 15px;
+	}
+
+	.keys.shown {
+		display: block;
 	}
 
 	.ring,

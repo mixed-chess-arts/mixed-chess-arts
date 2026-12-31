@@ -1,6 +1,9 @@
 import { defineConfig } from '@playwright/test';
 
 /** Plays real games in the built site, on a small phone screen. Uses the Chrome on this computer. */
+// Adds a made-up language to the build, for languages.test.ts. The live site does not have it.
+process.env.TEST_LANGUAGE = '1';
+
 export default defineConfig({
 	testDir: 'e2e',
 	fullyParallel: true,

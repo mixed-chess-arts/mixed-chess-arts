@@ -178,3 +178,55 @@ for (const path of ['/variants', '/chess', '/play/chess']) {
 		await expect(status(page)).toContainText('Your move.');
 	});
 }
+
+test('the Variants menu opens on hover only, and leads to each variant', async ({ page }) => {
+	await page.setViewportSize({ width: 1360, height: 800 });
+	await page.goto('/');
+	await expect(pieces(page)).toHaveCount(32);
+	const nav = page.getByRole('navigation');
+	const variants = nav.getByRole('link', { name: 'Variants', exact: true });
+	const items = nav.getByRole('listitem');
+	/** Chrome reads the mouse once per frame, so moves with no pause between them can be missed. */
+	const moveTo = async (x: number, y: number) => {
+		await page.waitForTimeout(100);
+		await page.mouse.move(x, y);
+		await page.waitForTimeout(100);
+	};
+	await expect(items).toHaveCount(0);
+
+	for (const [name, path] of [['Atomic', '/atomic'], ['Antichess', '/antichess'], ['Western chess', '/chess'], ['Chaturanga', '/chaturanga']]) {
+		await variants.hover();
+		await expect(items).toHaveText(['Atomic', 'Antichess', 'Western chess', 'Chaturanga']);
+		await nav.getByRole('link', { name, exact: true }).click();
+		await expect(page).toHaveURL(path);
+		await expect(items).toHaveCount(0);
+		// Not onto the video: Chrome can lose a test's mouse move while a frame is loading.
+		await moveTo(600, 110);
+	}
+
+	await variants.hover();
+	await expect(items).toHaveCount(4);
+	await page.keyboard.press('Escape');
+	await expect(items).toHaveCount(0);
+	await moveTo(400, 700); // onto the video
+	await variants.hover();
+	await expect(items).toHaveCount(4);
+	await moveTo(400, 700);
+	await expect(items).toHaveCount(0);
+
+	// Straight onto a video, with no movement in between.
+	await page.goto('/chess');
+	await expect(page.frameLocator('iframe').getByText('video')).toBeVisible();
+	await variants.hover();
+	await expect(items).toHaveCount(4);
+	await moveTo(400, 700);
+	await expect(items).toHaveCount(0);
+
+	await variants.click();
+	await expect(page).toHaveURL('/variants');
+	await page.goto('/');
+	await expect(pieces(page)).toHaveCount(32);
+	await variants.tap();
+	await expect(page).toHaveURL('/variants');
+	await expect(items).toHaveCount(0);
+});

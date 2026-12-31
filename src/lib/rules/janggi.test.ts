@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import * as t from './testing.ts';
+import type { Cell, Piece } from './testing.ts';
+
+const v = 'janggi';
+const kings: Piece[] = [['k', 3, 0], ['K', 5, 9]];
+/** Keeps the game going when the piece being tested is too weak to win alone. */
+const spare: Piece = ['P', 0, 6];
+
+describe('janggi pieces', () => {
+	it('king and guard follow the palace lines', () => {
+		expect(t.reach(v, [['K', 4, 8], ['k', 3, 0], spare], 4, 8)).toEqual(
+			t.sorted([[3, 7], [4, 7], [5, 7], [3, 8], [5, 8], [3, 9], [4, 9], [5, 9]])
+		);
+		expect(t.reach(v, [['K', 4, 9], ['k', 5, 0], ['A', 3, 7], spare], 3, 7)).toEqual(
+			t.sorted([[4, 7], [3, 8], [4, 8]])
+		);
+	});
+	it('rook uses palace diagonals, but only inside a palace', () => {
+		const outside: Piece[] = [['k', 4, 0], ['K', 5, 9], ['p', 4, 4]];
+		expect(t.reach(v, [...outside, ['R', 3, 5]], 3, 5)).toEqual(t.sorted(t.ray(v, 3, 5, t.straight)));
+		const inside = t.reach(v, [['k', 4, 0], ['K', 5, 9], ['R', 3, 2]], 3, 2);
+		expect(inside).toEqual(expect.arrayContaining(['4,1', '5,0']));
+		expect(inside).not.toContain('2,1');
+	});
+	it('horse can be blocked', () => {
+		const all: Cell[] = [[3, 4], [5, 4], [3, 8], [5, 8], [2, 5], [2, 7], [6, 5], [6, 7]];
+		expect(t.reach(v, [...kings, ['N', 4, 6], spare], 4, 6)).toEqual(t.sorted(all));
+		expect(t.reach(v, [...kings, ['N', 4, 6], ['P', 4, 5]], 4, 6)).toEqual(t.sorted(all.slice(2)));
+	});
+	it('elephant goes one straight then two diagonally, and can be blocked', () => {
+		const all: Cell[] = [[2, 3], [6, 3], [2, 9], [6, 9], [1, 4], [7, 4], [1, 8], [7, 8]];
+		expect(t.reach(v, [...kings, ['B', 4, 6], spare], 4, 6)).toEqual(t.sorted(all));
+		expect(t.reach(v, [...kings, ['B', 4, 6], ['p', 5, 4], spare], 4, 6)).toEqual(
+			t.sorted(all.filter(([x, y]) => x !== 6 || y !== 3))
+		);
+	});
+	it('cannon must jump one piece, never another cannon', () => {
+		expect(t.reach(v, [['k', 3, 0], ['K', 4, 8], ['C', 2, 9], ['P', 2, 6], ['n', 2, 2]], 2, 9)).toEqual(
+			t.sorted([[2, 5], [2, 4], [2, 3], [2, 2]])
+		);
+		const limits: Piece[] = [['C', 6, 8], ['c', 6, 5], ['p', 6, 2], ['P', 4, 8], ['c', 1, 8]];
+		expect(t.reach(v, [...kings, ...limits], 6, 8)).toEqual(t.sorted([[3, 8], [2, 8]]));
+	});
+	it('soldier moves forward or sideways, and along palace diagonals', () => {
+		expect(t.reach(v, [...kings, ['P', 4, 6]], 4, 6)).toEqual(t.sorted([[4, 5], [3, 6], [5, 6]]));
+		expect(t.reach(v, [['k', 5, 0], ['K', 4, 9], ['P', 3, 2]], 3, 2)).toEqual(
+			t.sorted([[4, 1], [3, 1], [2, 2], [4, 2]])
+		);
+	});
+});
+
+describe('janggi special rules', () => {
+	it('you may pass, but not in check', () => {
+		t.withGame(v, t.fenOf(v, [['k', 3, 0], ['K', 4, 8], spare]), (game) => {
+			expect(game.legalMoves()).toContainEqual({ kind: 'pass', uci: 'e2e2', square: 'e2' });
+			t.playAll(game, 'e2e2');
+			expect(game.turn()).toBe('black');
+		});
+		t.withGame(v, t.fenOf(v, [['k', 3, 0], ['K', 4, 8], ['r', 4, 3]]), (game) => {
+			expect(game.status().check).toBe(true);
+			expect(game.legalMoves().filter((move) => move.kind === 'pass')).toEqual([]);
+		});
+	});
+	it('the other starting setups work', () => {
+		const setup = 'rbna1anbr/4k4/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/4K4/RBNA1ANBR w - - 0 1';
+		expect(t.movesIn(v, setup).length).toBeGreaterThan(0);
+	});
+});
+
+describe('janggi endings', () => {
+	it('a full game', () => {
+		t.withGame(v, undefined, (game) => {
+			t.playAll(game, 'e2d3 e9e10 i1i2 d10d9 i2f2 e10d10 f2f10');
+			expect(game.status()).toEqual({ over: true, winner: 'white', reason: 'checkmate', check: true });
+		});
+	});
+	it('checkmate wins', () => {
+		const pieces: Piece[] = [['k', 4, 0], ['R', 0, 1], ['R', 8, 0], ['K', 3, 9]];
+		expect(t.statusOf(v, t.fenOf(v, pieces, { side: 'b' }))).toMatchObject({ winner: 'white', reason: 'checkmate' });
+	});
+	it('facing kings then a pass ends the game on points', () => {
+		const pieces: Piece[] = [['k', 4, 1], ['K', 4, 8], ['N', 4, 5], ['R', 0, 9], ['r', 8, 0]];
+		t.withGame(v, t.fenOf(v, pieces), (game) => {
+			t.playAll(game, 'e5f7');
+			expect(game.status()).toMatchObject({ over: false, turn: 'black' });
+			t.playAll(game, 'e9e9');
+			expect(game.status()).toMatchObject({ over: true, winner: 'white', reason: 'facing-kings' });
+		});
+	});
+	it('two passes in a row end the game on points', () => {
+		expect(t.statusOf(v, t.fenOf(v, [['k', 3, 1], ['K', 5, 8], ['P', 0, 6]]), 'f2f2 d9d9')).toMatchObject({
+			winner: 'white', reason: 'both-passed'
+		});
+		expect(t.statusOf(v, t.fenOf(v, [['k', 3, 1], ['K', 5, 8], ['p', 0, 3]]), 'f2f2 d9d9')).toMatchObject({
+			winner: 'black', reason: 'both-passed'
+		});
+	});
+	it('a repetition is decided on points', () => {
+		for (const [soldier, winner] of [[['P', 0, 6], 'white'], [['p', 0, 3], 'black']] as [Piece, string][]) {
+			t.withGame(v, t.fenOf(v, [['k', 3, 1], ['K', 4, 8], soldier]), (game) => {
+				expect(t.repeatUntilOver(game, 'e2e1 d9d10 e1e2 d10d9')).toBe(8);
+				expect(game.status()).toMatchObject({ winner, reason: 'repetition' });
+			});
+		}
+	});
+	it('fifty moves each without progress is decided on points: level, so Black wins', () => {
+		expect(t.statusOf(v, 'r3k4/9/9/9/9/9/9/9/9/3K4R w - - 99 80', 'i1i2')).toMatchObject({
+			winner: 'black', reason: 'move-limit'
+		});
+	});
+	it('two bare kings is a draw', () => {
+		expect(t.statusOf(v, t.fenOf(v, [['k', 3, 1], ['K', 4, 8]]))).toMatchObject({
+			winner: null, reason: 'insufficient-material'
+		});
+	});
+});

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Puzzle of the day</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#000}a:hover{color:#555}
+</style>
+</helmet>
+<div style="background: #fff; color: #000; font-family: Archivo, sans-serif; font-size: 17px; line-height: 1.5">
+<dc-import name="Nav" current="puzzle" hint-size="100%,81px"></dc-import>
+<main>
+<section style="box-sizing: border-box; max-width: 1360px; margin: 0 auto; padding: 56px 40px 72px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px 72px">
+<div style="flex: 1 1 440px; min-width: 0; max-width: 640px">
+<div style="position: relative; width: 100%; aspect-ratio: 1 / 1">
+<dc-import name="Board" game="chess" fen="{{fen}}" marks="{{marks}}" hint-size="100%,640px"></dc-import>
+<div role="group" aria-label="Puzzle board" style="position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr))">
+<sc-for list="{{squares}}" as="s" hint-placeholder-count="64">
+<button type="button" onClick="{{s.tap}}" aria-label="{{s.label}}" aria-pressed="{{s.on}}" style="border: 0; padding: 0; background: none; cursor: pointer; min-width: 0; min-height: 0"></button>
+</sc-for>
+</div>
+</div>
+</div>
+<div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 24px">
+<h1 style="margin: 0; font-size: clamp(40px, 5vw, 68px); line-height: 1; font-weight: 700; font-stretch: 118%; letter-spacing: -0.02em; text-wrap: balance">Puzzle of the day</h1>
+<div><p style="margin: 0; font-size: 22px; font-weight: 700">Western chess</p><p style="margin: 0; font-size: 20px">White to move. Checkmate in two.</p></div>
+<p aria-live="polite" style="margin: 0; box-sizing: border-box; width: 100%; max-width: 30em; min-height: 85px; padding: 16px 20px; border: 1px solid #000">{{say}}</p>
+<sc-if value="{{solving}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><button type="button" onClick="{{hint}}" style="font: inherit; font-weight: 600; min-height: 52px; padding: 0 28px; cursor: pointer; background: #000; color: #fff; border: 1px solid #000">Hint</button><button type="button" onClick="{{answer}}" style="font: inherit; font-weight: 600; min-height: 52px; padding: 0 28px; cursor: pointer; background: #fff; color: #000; border: 1px solid #000">Show the answer</button></div>
+</sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px"><p style="margin: 0; font-size: 22px; font-weight: 700">{{result}}</p><button type="button" onClick="{{again}}" style="font: inherit; font-weight: 600; min-height: 52px; padding: 0 28px; cursor: pointer; background: #fff; color: #000; border: 1px solid #000">Try it again</button></div>
+</sc-if>
+<p style="margin: 0; font-size: 15px">From a real game on Lichess.</p>
+</div>
+</section>
+
+<section aria-labelledby="week" style="border-top: 1px solid #000">
+<div style="box-sizing: border-box; max-width: 1360px; margin: 0 auto; padding: 56px 40px 88px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 48px">
+<div style="flex: 1 1 420px"><h2 id="week" style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 700; font-stretch: 115%">Seven days, seven variants</h2><p style="margin: 8px 0 0">Solve all seven in a week to close the shape and earn Full week.</p></div>
+<div style="display: flex; align-items: center; gap: 16px"><div style="width: 80px"><dc-import name="Badge" text="7" icon="none" edges="{{edges}}" hint-size="80px,80px"></dc-import></div><div><p style="margin: 0; font-weight: 700">{{full}}</p><a href="Achievements.dc.html" style="text-underline-offset: 5px">All achievements</a></div></div>
+</div>
+<ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 28px 20px">
+<sc-for list="{{week}}" as="d" hint-placeholder-count="7">
+<li style="border-top: {{d.line}}; padding-top: 16px; display: flex; flex-direction: column; gap: 12px"><span style="font-size: 15px">{{d.day}}</span><div style="width: 96px"><dc-import name="Badge" icon="{{d.icon}}" text="" edges="{{d.edges}}" hint-size="96px,96px"></dc-import></div><span><span style="display: block; font-weight: 700">{{d.name}}</span><span style="display: block; font-size: 15px">{{d.state}}</span></span></li>
+</sc-for>
+</ol>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1304}}'>
+const STEPS = [
+  { fen: '2bqrbk1/1ppp1ppp/4r3/p3n2Q/2P1N3/1P2P3/PBB2PPP/R3K2R', good: 'e4f6', legal: {"h5h7":"Qxh7+","h5f7":"Qxf7+","h5h6":"Qh6","h5g6":"Qg6","h5g5":"Qg5","h5f5":"Qf5","h5e5":"Qxe5","h5h4":"Qh4","h5g4":"Qg4","h5h3":"Qh3","h5f3":"Qf3","h5e2":"Qe2","h5d1":"Qd1","e4f6":"Nf6+","e4d6":"Nd6","e4g5":"Ng5","e4c5":"Nc5","e4g3":"Ng3","e4c3":"Nc3","e4d2":"Nd2","c2d3":"Bd3","c2d1":"Bd1","c2b1":"Bb1","b2e5":"Bxe5","b2d4":"Bd4","b2c3":"Bc3","b2a3":"Ba3","b2c1":"Bc1","h1g1":"Rg1","h1f1":"Rf1","e1e2":"Ke2","e1d2":"Kd2","e1f1":"Kf1","e1d1":"Kd1","a1d1":"Rd1","a1c1":"Rc1","a1b1":"Rb1","e1g1":"O-O","e1c1":"O-O-O","c4c5":"c5","b3b4":"b4","h2h3":"h3","g2g3":"g3","f2f3":"f3","a2a3":"a3","h2h4":"h4","g2g4":"g4","f2f4":"f4","a2a4":"a4"} },
+  { fen: '2bqrbk1/1ppp1p1p/4rp2/p3n2Q/2P5/1P2P3/PBB2PPP/R3K2R', good: 'h5h7', legal: {"h5h7":"Qxh7#","h5f7":"Qxf7+","h5h6":"Qh6","h5g6":"Qg6+","h5g5":"Qg5+","h5f5":"Qf5","h5e5":"Qxe5","h5h4":"Qh4","h5g4":"Qg4+","h5h3":"Qh3","h5f3":"Qf3","h5e2":"Qe2","h5d1":"Qd1","c2h7":"Bxh7+","c2g6":"Bg6","c2f5":"Bf5","c2e4":"Be4","c2d3":"Bd3","c2d1":"Bd1","c2b1":"Bb1","b2e5":"Bxe5","b2d4":"Bd4","b2c3":"Bc3","b2a3":"Ba3","b2c1":"Bc1","h1g1":"Rg1","h1f1":"Rf1","e1e2":"Ke2","e1d2":"Kd2","e1f1":"Kf1","e1d1":"Kd1","a1d1":"Rd1","a1c1":"Rc1","a1b1":"Rb1","e1g1":"O-O","e1c1":"O-O-O","c4c5":"c5","e3e4":"e4","b3b4":"b4","h2h3":"h3","g2g3":"g3","f2f3":"f3","a2a3":"a3","h2h4":"h4","g2g4":"g4","f2f4":"f4","a2a4":"a4"} }
+];
+const BETWEEN = '2bqrbk1/1ppp1ppp/4rN2/p3n2Q/2P5/1P2P3/PBB2PPP/R3K2R';
+const END = '2bqrbk1/1ppp1p1Q/4rp2/p3n3/2P5/1P2P3/PBB2PPP/R3K2R';
+const NAMES = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
+const WEEK = [["Monday", "Xiangqi", "xiangqi"], ["Tuesday", "Shogi", "shogi"], ["Wednesday", "Western chess", "chess"], ["Thursday", "Janggi", "janggi"], ["Friday", "Antichess", "antichess"], ["Saturday", "Atomic", "atomic"], ["Sunday", "Chaturanga", "chaturanga"]];
+const START = { step: 0, busy: false, done: false, sel: '', hint: 0, tries: 0, shown: false, say: 'Tap a white piece, then tap where it goes.' };
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { ...START }; }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  play() {
+    clearTimeout(this.timer);
+    if (this.state.step === 0) {
+      this.setState({ busy: true, sel: '', hint: 0, say: 'Nf6+. The bishop can now see h7.' });
+      this.timer = setTimeout(() => this.setState({ busy: false, step: 1, say: 'Black takes the knight. Now finish it.' }), 1100);
+    } else {
+      this.setState({ done: true, sel: '', hint: 0, say: 'Qxh7 is checkmate. The bishop protects the queen, so the king can’t take her.' });
+    }
+  }
+  tap(sq, white) {
+    const st = this.state;
+    if (st.busy || st.done) return;
+    const { good, legal } = STEPS[st.step];
+    if (white) { this.setState({ sel: st.sel === sq ? '' : sq }); return; }
+    if (!st.sel) return;
+    const move = st.sel + sq;
+    if (!legal[move]) { this.setState({ sel: '' }); return; }
+    if (move === good) { this.play(); return; }
+    const say = st.step === 0 && move === 'h5h7' ? 'Qxh7+ is met by Kxh7. Nothing protects the queen yet.' : `${legal[move]} doesn’t force checkmate. Try again.`;
+    this.setState({ sel: '', tries: st.tries + 1, say });
+  }
+  renderVals() {
+    const st = this.state || START, step = STEPS[st.step];
+    const fen = st.done ? END : st.busy ? BETWEEN : step.fen;
+    const cells = [];
+    fen.split('/').forEach((row) => { for (const ch of row) { if (ch >= '1' && ch <= '9') for (let i = 0; i < +ch; i++) cells.push(''); else cells.push(ch); } });
+    const xy = (s) => [s.charCodeAt(0) - 97 + .5, 8.5 - +s[1]];
+    const ring = ([x, y], r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0-${2 * r} 0`;
+    let marks = '';
+    if (st.sel) { marks = ring(xy(st.sel), .56); for (const m in step.legal) if (m.startsWith(st.sel)) marks += ring(xy(m.slice(2)), step.legal[m].includes('x') ? .42 : .07); }
+    else if (st.hint) marks = ring(xy(step.good), .56);
+    if (st.done) marks = ring(xy('g8'), .56);
+    const solved = st.done && !st.shown;
+    const state = (i) => i < 2 || (i === 2 && solved) ? 'Solved' : i === 2 ? 'Today' : 'Opens ' + WEEK[i][0];
+    return {
+      fen, marks, say: st.say, solving: !st.done, done: st.done,
+      result: st.shown ? 'Answer shown, so this one doesn’t count.' : st.tries ? `Solved after ${st.tries} wrong ${st.tries === 1 ? 'move' : 'moves'}.` : 'Solved first try.',
+      squares: cells.map((ch, i) => { const sq = 'abcdefgh'[i % 8] + (8 - Math.floor(i / 8)), white = !!ch && ch === ch.toUpperCase(); return { label: sq + (ch ? `, ${white ? 'white' : 'black'} ${NAMES[ch.toLowerCase()]}` : ''), on: st.sel === sq, tap: () => this.tap(sq, white) }; }),
+      hint: () => { if (!st.busy) this.setState({ hint: 1, sel: '', say: st.step ? 'The queen has the last move.' : 'Look at the knight. What is it blocking?' }); },
+      answer: () => { if (st.busy) return; this.setState({ shown: true }); this.play(); if (st.step === 0) this.timer = setTimeout(() => { this.setState({ busy: false, step: 1, say: 'Black takes the knight.' }); this.timer = setTimeout(() => this.play(), 1100); }, 1100); },
+      again: () => { clearTimeout(this.timer); this.setState({ ...START }); },
+      full: solved ? '3 of 7 this week' : '2 of 7 this week', edges: solved ? 3 : 2,
+      week: WEEK.map(([day, name, icon], i) => { const ok = state(i) === 'Solved'; return { day, name, icon, state: state(i), edges: ok ? 7 : 0, line: i === 2 ? '3px solid #000' : '3px solid transparent' }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

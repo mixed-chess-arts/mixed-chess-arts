@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div role="img" aria-label="{{label}}" style="width: 100%; aspect-ratio: 1 / 1; display: flex; justify-content: center; font-family: Archivo, sans-serif">
+<div style="position: relative; isolation: isolate; width: {{w}}; height: 100%; container-type: inline-size; background: #fff">
+<svg viewBox="{{vb}}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block">
+<path d="{{fills}}" fill="#000"></path>
+<path d="{{hatch}}" fill="none" stroke="#000" stroke-width="0.055"></path>
+<path d="{{lines}}" fill="none" stroke="#000" stroke-width="0.028"></path>
+<path d="{{frame}}" fill="none" stroke="#000" stroke-width="0.06"></path>
+</svg>
+<sc-for list="{{pieces}}" as="p" hint-placeholder-count="32">
+<div style="position: absolute; left: {{p.l}}; top: {{p.y}}; width: {{pw}}; height: {{ph}}; transform: {{p.tf}}; display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 45 45" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.edge}}" stroke-width="{{p.sw}}" stroke-linejoin="round" style="paint-order: stroke"></path>
+<path d="{{p.k}}" fill="none" stroke="{{p.ink}}" stroke-width="1.6" stroke-linecap="round"></path>
+<path d="{{p.g}}" transform="{{p.gt}}" fill="{{p.ink}}"></path>
+<path d="{{p.gk}}" transform="{{p.gt}}" fill="none" stroke="{{p.fill}}" stroke-width="2.4" stroke-linecap="round"></path>
+</svg>
+</div>
+</sc-for>
+<svg viewBox="{{vb}}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible">
+<path d="{{mark}}" fill="none" stroke="#fff" stroke-width="0.22" stroke-linecap="round"></path>
+<path d="{{mark}}" fill="none" stroke="#000" stroke-width="0.09" stroke-linecap="round"></path>
+</svg>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"game":{"editor":"enum","options":["chess","antichess","atomic","chaturanga","xiangqi","janggi","shogi"],"default":"xiangqi"},"fen":{"editor":null},"marks":{"editor":null},"$preview":{"width":720,"height":720}}'>
+const BASE = ' M11.5 33.5h22v5h-22Z';
+const SHAPES = {
+  p: ['M22.5 10a5.6 5.6 0 0 1 3.7 9.8L29.5 31h-14l3.3-11.2A5.6 5.6 0 0 1 22.5 10Z' + BASE, ''],
+  r: ['M12 9h5v4h3.2V9h4.6v4H28V9h5v9.5h-3L31 31H14l1-12.500h-3Z' + BASE, 'M16 19h13'],
+  b: ['M22.500 6C29.500 12 31.500 18 28 23l2 8H15l2-8C13.500 18 15.500 12 22.500 6Z' + BASE, 'M22.500 13v7M19 16.500h7'],
+  n: ['M14 31c0-7 6.500-9 6.500-13.500L14 21.500l-3.500-4L17 9.500 18.500 5l4 4C30.500 10 33.500 19 32 31Z' + BASE, 'M20 12.500h.01'],
+  q: ['M8.500 12.500 15 20l2.500-12 5 11 5-11L30 20l6.500-7.500L32 31H13Z' + BASE, 'M16 27h13'],
+  k: ['M21 4h3v3h3v3h-3v4.200c8-1.200 12.500 4.300 9.500 9.800L30 31H15l-3.500-7C8.500 18.500 13 13 21 14.200V10h-3V7h3Z' + BASE, 'M22.500 18.500V27'],
+  e: ['M22.500 7.500c3.500 0 5.500 1.800 6 4.300 6-3 9.500 2 7.500 8.200-1.500 5-5 5.500-7.500 3.500L28 31H17l-.5-7.500c-2.500 2-6 1.500-7.500-3.500-2-6.200 1.500-11.200 7.500-8.200.5-2.500 2.500-4.300 6-4.300Z' + BASE, 'M20.500 18v9M24.500 18v9M17.500 14.500h.01M27.500 14.500h.01'],
+  m: ['M12.500 15.500 19 21l3.500-11L26 21l6.500-5.500L29.500 31h-14Z' + BASE, '']
+};
+const TOKEN = {
+  xiangqi: 'M22.500 3a19.500 19.500 0 1 0 .01 0Z',
+  janggi: 'M14.500 3.500h16l11 11v16l-11 11h-16l-11-11v-16Z',
+  shogi: 'M22.500 2.500 35.500 9 40 42.500H5L9.500 9Z'
+};
+const GLYPHS = {'crown': ['M8.5 13 16 20.5 22.5 8 29 20.5 36.5 13 33.5 37h-22Z', 'M14 31.5h17'], 'shield': ['M22.5 7 35 11.5V22c0 8-5.500 13-12.500 16C15.500 35 10 30 10 22V11.500Z', 'M22.500 13.500v18'], 'cannon': ['M7 19.500 30.500 7 36 17 18 27.500ZM19 21a8.500 8.500 0 1 0 .01 0Z', 'M19 25.500a4 4 0 1 0 .01 0Z'], 'spear': ['M22.500 4 29.500 17.500 25 20v19.500h-5V20l-4.500-2.500Z', ''], 'sun': ['M22.5 7.0 26.1 13.7 33.5 11.5 31.3 18.9 38.0 22.5 31.3 26.1 33.5 33.5 26.1 31.3 22.5 38.0 18.9 31.3 11.5 33.5 13.7 26.1 7.0 22.5 13.7 18.9 11.5 11.5 18.9 13.7Z', 'M22.500 17a5.500 5.500 0 1 0 .01 0Z'], 'moon': ['M27.500 7.500A15.500 15.500 0 1 0 37.500 28 12.500 12.500 0 0 1 27.500 7.500Z', '']};
+const ROLES = {
+  xiangqi: { k: 'crown', a: 'shield', b: 'e', n: 'n', r: 'r', c: 'cannon', p: 'p' },
+  janggi: { k: 'crown', a: 'shield', b: 'e', n: 'n', r: 'r', c: 'cannon', p: 'p' },
+  shogi: { k: 'crown', r: 'r', b: 'b', g: 'sun', s: 'moon', n: 'n', l: 'spear', p: 'p' }
+};
+const GAMES = {
+  chess: ['Western chess', 8, 8, 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR'],
+  antichess: ['Antichess', 8, 8, 'rnbqkbnr/p1pppppp/8/1p6/4P3/8/PPPP1PPP/RNBQKBNR'],
+  atomic: ['Atomic', 8, 8, 'rnbq3r/1pppp1pp/8/p7/8/8/PPPPPPPP/RNBQKB1R'],
+  chaturanga: ['Chaturanga', 8, 8, 'rnemkenr/pppppppp/8/8/8/8/PPPPPPPP/RNEMKENR'],
+  xiangqi: ['Xiangqi', 9, 10, 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR'],
+  janggi: ['Janggi', 9, 10, 'rnba1abnr/4k4/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/4K4/RNBA1ABNR'],
+  shogi: ['Shogi', 9, 9, 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL']
+};
+class Component extends DCLogic {
+  renderVals() {
+    const g = GAMES[this.props.game] ? this.props.game : 'xiangqi';
+    const [name, C, R, start] = GAMES[g];
+    const fen = this.props.fen || start;
+    const token = TOKEN[g];
+    let hatch = '', fills = '', lines = '', mark = '', frame = `M.03.03H${C - .03}V${R - .03}H.03Z`;
+    if (g === 'chess' || g === 'antichess' || g === 'atomic') {
+      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if ((x + y) % 2) {
+        for (let k = .125; k < 2; k += .25) hatch += `M${x + Math.max(0, k - 1)} ${y + Math.min(k, 1)}L${x + Math.min(k, 1)} ${y + Math.max(0, k - 1)}`;
+      }
+    } else if (g === 'chaturanga' || g === 'shogi') {
+      for (let i = 1; i < C; i++) lines += `M${i} 0V${R}M0 ${i}H${C}`;
+      if (g === 'chaturanga') {
+        for (const x of [0, 3, 4, 7]) for (const y of [0, 3, 4, 7]) lines += `M${x} ${y}l1 1M${x + 1} ${y}l-1 1`;
+      } else {
+        for (const x of [3, 6]) for (const y of [3, 6]) fills += `M${x - .08} ${y}a.08.08 0 1 0 .16 0a.08.08 0 1 0-.16 0Z`;
+      }
+    } else {
+      frame = 'M.5.5H8.5V9.5H.5Z';
+      for (let y = 1; y < 9; y++) lines += `M.5 ${y + .5}H8.5`;
+      for (let x = 1; x < 8; x++) lines += g === 'janggi' ? `M${x + .5} .5V9.5` : `M${x + .5} .5V4.5M${x + .5} 5.5V9.5`;
+      lines += 'M3.5.5l2 2M5.5.5l-2 2M3.5 7.500l2 2M5.500 7.500l-2 2';
+    }
+    if (g === 'atomic' && !this.props.fen) {
+      mark = 'M4 1.500a1.500 1.500 0 1 0 3 0a1.500 1.500 0 1 0-3 0';
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a);
+        mark += `M${(5.5 + c * .16).toFixed(3)} ${(1.5 + s * .16).toFixed(3)}L${(5.5 + c * .4).toFixed(3)} ${(1.5 + s * .4).toFixed(3)}`;
+      }
+    }
+    if (g === 'antichess' && !this.props.fen) mark = 'M5.100 7.100L1.950 3.950M1.030 3.500a.47.47 0 1 0 .94 0a.47.47 0 1 0-.94 0';
+    if (this.props.marks) mark += this.props.marks;
+    const pieces = [];
+    fen.split('/').forEach((row, y) => {
+      let x = 0;
+      for (const ch of row) {
+        if (ch >= '1' && ch <= '9') { x += +ch; continue; }
+        const white = ch === ch.toUpperCase(), up = ch.toUpperCase(), low = ch.toLowerCase();
+        const role = token ? ROLES[g][low] : '';
+        const glyph = role ? (GLYPHS[role] || SHAPES[role]) : ['', ''];
+        const gs = g === 'xiangqi' ? .66 : g === 'janggi' ? .74 : .68;
+        const shape = token ? [token, ''] : SHAPES[low];
+        let s = token ? .96 : 1.12;
+        if (g === 'janggi') s = up === 'K' ? 1.04 : (up === 'P' || up === 'A') ? .76 : .92;
+        if (g === 'shogi') s = up === 'P' ? .84 : up === 'K' ? .96 : .9;
+        if (g === 'xiangqi') s = .9;
+        const flip = g === 'shogi' && !white;
+        pieces.push({
+          l: `${x / C * 100}%`, y: `${y / R * 100}%`,
+          tf: `${flip ? 'rotate(180deg) ' : ''}scale(${s})`,
+          d: shape[0], k: g === 'xiangqi' ? 'M22.500 6.500a16 16 0 1 0 .01 0Z' : shape[1],
+          fill: white ? '#fff' : '#000', edge: white ? '#000' : '#fff', ink: white ? '#000' : '#fff',
+          sw: token ? 3 : 3.6,
+          g: glyph[0], gk: glyph[1], gt: `translate(22.5 ${g === 'shogi' ? 25.5 : 22.5}) scale(${gs}) translate(-22.5 -${GLYPHS[role] ? 22.5 : 23})`
+        });
+        x++;
+      }
+    });
+    return { label: `${name} board`, w: `${C / R * 100}%`, vb: `0 0 ${C} ${R}`, pw: `${100 / C}%`, ph: `${100 / R}%`, hatch, fills, lines, frame, mark, pieces };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fight Night 01 card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 1920px; height: 1080px; background: #fff; color: #000; font-family: Archivo, sans-serif">
+<div style="position: absolute; left: 0; top: 0; width: 960px; height: 1080px; background: #000"></div>
+<svg viewBox="0 0 1920 1080" role="img" aria-label="Seven-sided rating chart comparing Mei Lin, solid, with Tom Ward, striped" style="position: absolute; inset: 0; width: 1920px; height: 1080px">
+<path d="{{outer}}" fill="#fff" stroke="#000" stroke-width="4" stroke-linejoin="round"></path>
+<path d="{{web}}" fill="none" stroke="#b5b5b5" stroke-width="1.500"></path>
+<path d="{{mei}}" fill="#000"></path>
+</svg>
+<svg viewBox="0 0 1920 1080" aria-hidden="true" style="position: absolute; inset: 0; width: 1920px; height: 1080px; mix-blend-mode: difference">
+<path d="{{stripes}}" fill="none" stroke="#fff" stroke-width="3.500"></path>
+<path d="{{tom}}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"></path>
+</svg>
+<sc-for list="{{labels}}" as="l" hint-placeholder-count="7">
+<div style="position: absolute; left: {{l.x}}; top: {{l.y}}; transform: translate(-50%, -50%); mix-blend-mode: difference; color: #fff; text-align: center; white-space: nowrap; font-size: 26px; line-height: 1.25; font-weight: 600">{{l.name}}<span style="display: block; font-variant-numeric: tabular-nums">{{l.a}} : {{l.b}}</span></div>
+</sc-for>
+
+<div style="position: absolute; left: 80px; top: 72px; color: #fff; font-size: 34px; line-height: 1.2; font-weight: 700; font-stretch: 115%">Fight Night 01</div>
+<div style="position: absolute; right: 80px; top: 72px; text-align: right; font-size: 34px; line-height: 1.2; font-weight: 700; font-stretch: 115%">Mixed Chess Arts</div>
+
+<div style="position: absolute; left: 80px; bottom: 72px; width: 440px; color: #fff; display: flex; flex-direction: column; gap: 28px">
+<h1 style="margin: 0; font-size: 144px; line-height: .9; font-weight: 700; font-stretch: 112%; letter-spacing: -0.03em">Mei<br>Lin</h1>
+<div style="display: flex; align-items: center; gap: 18px; font-size: 32px; line-height: 1.2; font-weight: 600"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M2 2h40v40H2Z" fill="#000" stroke="#fff" stroke-width="4"></path></svg>Xiangqi specialist</div>
+</div>
+<div style="position: absolute; right: 80px; bottom: 72px; width: 460px; text-align: right; display: flex; flex-direction: column; gap: 28px">
+<h2 style="margin: 0; font-size: 144px; line-height: .9; font-weight: 700; font-stretch: 112%; letter-spacing: -0.03em">Tom<br>Ward</h2>
+<div style="display: flex; align-items: center; justify-content: flex-end; gap: 18px; font-size: 32px; line-height: 1.2; font-weight: 600">Shogi specialist<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M2 14 14 2M2 28 28 2M2 42 42 2M16 42 42 16M30 42 42 30" fill="none" stroke="#000" stroke-width="3.500"></path><path d="M2 2h40v40H2Z" fill="none" stroke="#000" stroke-width="4"></path></svg></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const list = [['Chaturanga', 1400, 1420], ['Xiangqi', 2140, 1820], ['Shogi', 1310, 2095], ['Janggi', 1720, 1450], ['Atomic', 1910, 1220], ['Antichess', 1480, 1390], ['Western chess', 1650, 1700]];
+    const cx = 960, cy = 560, R = 340;
+    const at = (n, r) => { const a = n * 2 * Math.PI / 7; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; };
+    const path = (pts) => 'M' + pts.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L') + 'Z';
+    const ring = (r) => list.map((_, n) => at(n, r));
+    const shape = (col) => list.map((row, n) => at(n, Math.max(.04, Math.min(1, (row[col] - 1000) / 1200)) * R));
+    const tom = shape(2);
+    // 45 degree stripes, cut to Tom's outline
+    let stripes = '';
+    for (let c = 0; c < 3000; c += 20) {
+      const hits = [];
+      tom.forEach((p, i) => {
+        const q = tom[(i + 1) % 7], a = p[0] + p[1] - c, b = q[0] + q[1] - c;
+        if ((a < 0) !== (b < 0)) { const t = a / (a - b); hits.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+      });
+      hits.sort((a, b) => a[0] - b[0]);
+      for (let i = 0; i + 1 < hits.length; i += 2) stripes += `M${hits[i].map((v) => v.toFixed(1)).join(' ')}L${hits[i + 1].map((v) => v.toFixed(1)).join(' ')}`;
+    }
+    return {
+      outer: path(ring(R)), mei: path(shape(1)), tom: path(tom), stripes,
+      web: [.25, .5, .75].map((k) => path(ring(R * k))).join('') + list.map((_, n) => { const p = at(n, R); return `M${cx} ${cy}L${p[0].toFixed(1)} ${p[1].toFixed(1)}`; }).join(''),
+      labels: list.map(([name, a, b], n) => { const t = n * 2 * Math.PI / 7; return { name, a, b, x: `${(cx + (R + 98) * Math.sin(t)).toFixed(0)}px`, y: `${(cy - (R + 56) * Math.cos(t)).toFixed(0)}px` }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

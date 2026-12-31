@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fight Night 01</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#000}a:hover{color:#555}
+</style>
+</helmet>
+<div style="background: #fff; color: #000; font-family: Archivo, sans-serif; font-size: 17px; line-height: 1.5">
+<dc-import name="Nav" current="fights" hint-size="100%,81px"></dc-import>
+<main>
+<section style="display: flex; flex-wrap: wrap; border-bottom: 1px solid #000">
+<div style="flex: 1 1 320px; box-sizing: border-box; background: #000; color: #fff; padding: 56px 40px; display: flex; justify-content: flex-end; align-items: center; gap: 32px">
+<div style="text-align: right"><h1 style="margin: 0; font-size: clamp(36px, 5vw, 68px); line-height: 1; font-weight: 700; font-stretch: 118%; letter-spacing: -0.02em">Mei Lin</h1><p style="margin: 12px 0 0">Xiangqi, with atomic in reserve</p></div>
+<div aria-label="Mei Lin has 1 round" style="font-size: clamp(64px, 9vw, 128px); line-height: .9; font-weight: 700; font-stretch: 100%">1</div>
+</div>
+<div style="flex: 1 1 320px; box-sizing: border-box; padding: 56px 40px; display: flex; align-items: center; gap: 32px">
+<div aria-label="Tom Ward has 1 round" style="font-size: clamp(64px, 9vw, 128px); line-height: .9; font-weight: 700; font-stretch: 100%">1</div>
+<div><h2 style="margin: 0; font-size: clamp(36px, 5vw, 68px); line-height: 1; font-weight: 700; font-stretch: 118%; letter-spacing: -0.02em">Tom Ward</h2><p style="margin: 12px 0 0">Shogi, with xiangqi in reserve</p></div>
+</div>
+</section>
+
+<section aria-labelledby="rounds" style="box-sizing: border-box; max-width: 1360px; margin: 0 auto; padding: 64px 40px; display: flex; flex-wrap: wrap; gap: 48px 72px">
+<div style="flex: 1 1 440px; min-width: 0; max-width: 640px"><dc-import name="Board" game="{{game}}" hint-size="100%,640px"></dc-import></div>
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<h2 id="rounds" style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 700; font-stretch: 115%">Fight Night 01, first to two</h2>
+<div style="border-top: 2px solid #000">
+<sc-for list="{{rounds}}" as="r" hint-placeholder-count="3">
+<button type="button" onClick="{{r.pick}}" aria-pressed="{{r.on}}" style="font: inherit; width: 100%; min-height: 88px; padding: 16px 20px; border: 0; border-bottom: 1px solid #000; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: {{r.bg}}; color: {{r.fg}}">
+<span><span style="display: block; font-size: 22px; font-weight: 700; line-height: 1.25">{{r.name}}</span><span style="display: block">{{r.why}}</span></span>
+<span style="font-weight: 600; text-align: right">{{r.result}}</span>
+</button>
+</sc-for>
+</div>
+<p style="margin: 0">Boards show the starting position.</p>
+</div>
+</section>
+
+<section aria-labelledby="tape" style="border-top: 1px solid #000">
+<div style="box-sizing: border-box; max-width: 1360px; margin: 0 auto; padding: 64px 40px 88px; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 40px">
+<h2 id="tape" style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 700; font-stretch: 115%">Tale of the tape</h2>
+<p style="margin: 0">Ratings, bans and secret picks. Mei is black, Tom is white.</p>
+</div>
+<ul style="margin: 0; padding: 0; list-style: none; border-top: 1px solid #000">
+<sc-for list="{{tape}}" as="t" hint-placeholder-count="7">
+<li style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(112px, 200px) minmax(0, 1fr); align-items: center; gap: 16px; min-height: 68px; border-bottom: 1px solid #ccc">
+<span style="display: flex; align-items: center; justify-content: flex-end; gap: 14px"><span style="font-weight: 600; font-variant-numeric: tabular-nums">{{t.a}}</span><span style="flex: 0 1 {{t.aw}}; height: 24px; box-sizing: border-box; background: {{t.abg}}; border: 1.500px solid {{t.edge}}"></span></span>
+<span style="text-align: center; line-height: 1.3; color: {{t.ink}}"><span style="display: block; font-weight: 700; text-decoration: {{t.strike}}">{{t.name}}</span><span style="display: block; font-size: 14px">{{t.note}}</span></span>
+<span style="display: flex; align-items: center; gap: 14px"><span style="flex: 0 1 {{t.bw}}; height: 24px; box-sizing: border-box; background: #fff; border: 1.500px solid {{t.edge}}"></span><span style="font-weight: 600; font-variant-numeric: tabular-nums">{{t.b}}</span></span>
+</li>
+</sc-for>
+</ul>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1772}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { i: 2 }; }
+  renderVals() {
+    const i = this.state ? this.state.i : 2;
+    const rounds = [['xiangqi', 'Xiangqi', 'Mei’s secret pick', 'Mei won'], ['shogi', 'Shogi', 'Tom’s secret pick', 'Tom won'], ['chaturanga', 'Chaturanga', 'Tied, so the root decides', 'Up next']];
+    const w = (r) => `${Math.round((r - 1000) / 1200 * 82)}%`;
+    const tape = [['Xiangqi', 2140, 1820, 'Mei’s pick'], ['Shogi', 1310, 2095, 'Tom’s pick'], ['Atomic', 1910, 1220, 'Banned by Tom', 1], ['Janggi', 1720, 1450, 'Open'], ['Western chess', 1650, 1700, 'Banned by Mei', 1], ['Antichess', 1480, 1390, 'Open'], ['Chaturanga', 1400, 1420, 'Decider']];
+    return {
+      game: rounds[i][0],
+      rounds: rounds.map(([id, name, why, result], n) => ({ name, why, result, on: n === i, bg: n === i ? '#000' : '#fff', fg: n === i ? '#fff' : '#000', pick: () => this.setState({ i: n }) })),
+      tape: tape.map(([name, a, b, note, ban]) => ({ name, a, b, note, aw: w(a), bw: w(b), abg: ban ? '#767676' : '#000', edge: ban ? '#767676' : '#000', ink: ban ? '#666' : '#000', strike: ban ? 'line-through' : 'none' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The seven variants</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#000}a:hover{color:#555}
+</style>
+</helmet>
+<div style="background: #fff; color: #000; font-family: Archivo, sans-serif; font-size: 17px; line-height: 1.5">
+<dc-import name="Nav" current="variants" hint-size="100%,81px"></dc-import>
+<main style="box-sizing: border-box; max-width: 1360px; margin: 0 auto; padding: 64px 40px 88px; display: flex; flex-direction: column; gap: 72px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 32px 72px">
+<div style="flex: 1 1 480px; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: clamp(40px, 5vw, 68px); line-height: 1; font-weight: 700; font-stretch: 118%; letter-spacing: -0.02em">The seven</h1>
+<p style="margin: 0; max-width: 34em; font-size: 20px">Three from the East, three from the West, and the game they all came from. White always moves first.</p>
+</div>
+</div>
+
+<section aria-labelledby="east" style="display: flex; flex-direction: column; gap: 28px">
+<h2 id="east" style="margin: 0; padding-top: 16px; border-top: 2px solid #000; font-size: 26px; line-height: 1.2; font-weight: 700; font-stretch: 115%">East</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 48px 40px">
+<article style="display: flex; flex-direction: column; gap: 20px"><dc-import name="Board" game="xiangqi" hint-size="100%,400px"></dc-import><div><h3 style="margin: 0 0 6px; font-size: 22px; line-height: 1.25">Xiangqi</h3><p style="margin: 0">China. Cannons need a piece to jump over before they can capture. Generals never leave the palace.</p></div></article>
+<article style="display: flex; flex-direction: column; gap: 20px"><dc-import name="Board" game="shogi" hint-size="100%,400px"></dc-import><div><h3 style="margin: 0 0 6px; font-size: 22px; line-height: 1.25">Shogi</h3><p style="margin: 0">Japan. Capture a piece and it joins your side. Drop it back on the board when it hurts most.</p></div></article>
+<article style="display: flex; flex-direction: column; gap: 20px"><dc-import name="Board" game="janggi" hint-size="100%,400px"></dc-import><div><h3 style="margin: 0 0 6px; font-size: 22px; line-height: 1.25">Janggi</h3><p style="margin: 0">Korea. No river to slow you down. Choose where your horses and elephants start, and pass a turn if you like.</p></div></article>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px; padding-top: 12px">
+<h3 style="margin: 0; font-size: 22px; line-height: 1.25">Same symbol, same role</h3>
+<ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 24px">
+<sc-for list="{{symbols}}" as="k" hint-placeholder-count="11">
+<li style="display: flex; align-items: center; gap: 12px; min-height: 48px"><svg width="40" height="40" viewBox="0 0 45 45" aria-hidden="true" style="flex: none"><path d="{{k.d}}" fill="#000"></path><path d="{{k.k}}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"></path></svg>{{k.name}}</li>
+</sc-for>
+</ul>
+</div>
+</section>
+
+<section aria-labelledby="west" style="display: flex; flex-direction: column; gap: 28px">
+<h2 id="west" style="margin: 0; padding-top: 16px; border-top: 2px solid #000; font-size: 26px; line-height: 1.2; font-weight: 700; font-stretch: 115%">West</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 48px 40px">
+<article style="display: flex; flex-direction: column; gap: 20px"><dc-import name="Board" game="chess" hint-size="100%,400px"></dc-import><div><h3 style="margin: 0 0 6px; font-size: 22px; line-height: 1.25">Western chess</h3><p style="margin: 0">The one most people know. Long-range queens, deep openings and patient endgames. Checkmate wins.</p></div></article>
+<article style="display: flex; flex-direction: column; gap: 20px"><dc-import name="Board" game="antichess" hint-size="100%,400px"></dc-import><div><h3 style="margin: 0 0 6px; font-size: 22px; line-height: 1.25">Antichess</h3><p style="margin: 0">Lose everything to win. If you can capture, you must. Here White’s bishop has to take the pawn.</p></div></article>
+<article style="display: flex; flex-direction: column; gap: 20px"><dc-import name="Board" game="atomic" hint-size="100%,400px"></dc-import><div><h3 style="margin: 0 0 6px; font-size: 22px; line-height: 1.25">Atomic</h3><p style="margin: 0">Every capture explodes. Here a knight took on f7, and the blast removed the black king. White wins.</p></div></article>
+</div>
+</section>
+
+<section aria-labelledby="root" style="display: flex; flex-direction: column; gap: 28px">
+<h2 id="root" style="margin: 0; padding-top: 16px; border-top: 2px solid #000; font-size: 26px; line-height: 1.2; font-weight: 700; font-stretch: 115%">Root</h2>
+<article style="display: flex; flex-wrap: wrap; align-items: center; gap: 32px 72px">
+<div style="flex: 1 1 320px; max-width: 520px; min-width: 0"><dc-import name="Board" game="chaturanga" hint-size="100%,520px"></dc-import></div>
+<div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<h3 style="margin: 0; font-size: clamp(32px, 4vw, 52px); line-height: 1.05; font-weight: 700; font-stretch: 118%">Chaturanga</h3>
+<p style="margin: 0; max-width: 32em; font-size: 20px">India. The minister steps one square where a queen would fly, and elephants jump two squares diagonally.</p>
+<p style="margin: 0; max-width: 32em; font-size: 20px">Neither fighter calls it home, so it decides every tied match.</p>
+</div>
+</article>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":2580}}'>
+const SYMBOLS = [["General or king", "M8.5 13 16 20.5 22.5 8 29 20.5 36.5 13 33.5 37h-22Z", "M14 31.5h17"], ["Advisor", "M22.5 7 35 11.5V22c0 8-5.500 13-12.500 16C15.500 35 10 30 10 22V11.500Z", "M22.500 13.500v18"], ["Elephant", "M22.500 7.500c3.500 0 5.500 1.800 6 4.300 6-3 9.500 2 7.500 8.200-1.500 5-5 5.500-7.500 3.500L28 31H17l-.5-7.500c-2.500 2-6 1.500-7.500-3.500-2-6.200 1.500-11.200 7.500-8.200.5-2.500 2.500-4.300 6-4.300Z M11.5 33.5h22v5h-22Z", "M20.500 18v9M24.500 18v9M17.500 14.500h.01M27.500 14.500h.01"], ["Horse or knight", "M14 31c0-7 6.500-9 6.500-13.500L14 21.500l-3.500-4L17 9.500 18.500 5l4 4C30.500 10 33.500 19 32 31Z M11.5 33.5h22v5h-22Z", "M20 12.500h.01"], ["Chariot or rook", "M12 9h5v4h3.2V9h4.6v4H28V9h5v9.5h-3L31 31H14l1-12.500h-3Z M11.5 33.5h22v5h-22Z", "M16 19h13"], ["Cannon", "M7 19.500 30.500 7 36 17 18 27.500ZM19 21a8.500 8.500 0 1 0 .01 0Z", "M19 25.500a4 4 0 1 0 .01 0Z"], ["Bishop", "M22.500 6C29.500 12 31.500 18 28 23l2 8H15l2-8C13.500 18 15.500 12 22.500 6Z M11.5 33.5h22v5h-22Z", "M22.500 13v7M19 16.500h7"], ["Gold general", "M22.5 7.0 26.1 13.7 33.5 11.5 31.3 18.9 38.0 22.5 31.3 26.1 33.5 33.5 26.1 31.3 22.5 38.0 18.9 31.3 11.5 33.5 13.7 26.1 7.0 22.5 13.7 18.9 11.5 11.5 18.9 13.7Z", "M22.500 17a5.500 5.500 0 1 0 .01 0Z"], ["Silver general", "M27.500 7.500A15.500 15.500 0 1 0 37.500 28 12.500 12.500 0 0 1 27.500 7.500Z", ""], ["Lance", "M22.500 4 29.500 17.500 25 20v19.500h-5V20l-4.500-2.500Z", ""], ["Soldier or pawn", "M22.5 10a5.6 5.6 0 0 1 3.7 9.8L29.5 31h-14l3.3-11.2A5.6 5.6 0 0 1 22.5 10Z M11.5 33.5h22v5h-22Z", ""]];
+class Component extends DCLogic {
+  renderVals() {
+    return { symbols: SYMBOLS.map(([name, d, k]) => ({ name, d, k })) };
+  }
+}
+</script>
+</body>
+</html>

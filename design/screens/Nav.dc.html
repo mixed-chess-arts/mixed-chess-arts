@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Navigation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<header style="box-sizing: border-box; width: 100%; background: #fff; color: #000; border-bottom: 1px solid #000; font-family: Archivo, sans-serif">
+<div style="box-sizing: border-box; max-width: 1360px; margin: 0 auto; padding: 16px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 40px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 48px; color: #000; text-decoration: none; font-size: 17px; font-weight: 700; font-stretch: 115%">
+<svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.7L26.95 7.97L29.65 19.82L22.07 29.31L9.93 29.31L2.35 19.82L5.05 7.97Z" fill="#fff" stroke="#000" stroke-width="2.25" stroke-linejoin="miter"></path><circle cx="16" cy="16.7" r="6.75" fill="#000"></circle></svg>
+Mixed Chess Arts</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 0 28px; flex: 1 1 auto; justify-content: flex-end">
+<sc-for list="{{links}}" as="l" hint-placeholder-count="5">
+<a href="{{l.href}}" style="display: flex; align-items: center; min-height: 48px; color: #000; font-size: 15px; font-weight: 500; text-decoration: {{l.line}}; text-underline-offset: 8px; text-decoration-thickness: 2px">{{l.label}}</a>
+</sc-for>
+</nav>
+</div>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"current":{"editor":"enum","options":["none","fights","variants","puzzle","players","tournaments"],"default":"none"},"$preview":{"width":1360,"height":81}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const c = this.props.current ?? 'none';
+    return { links: [['fights', 'Fight Night', 'Match'], ['variants', 'Variants', 'Variants'], ['puzzle', 'Puzzle', 'Puzzle'], ['players', 'Players', 'Player'], ['tournaments', 'Tournaments', 'Tournament']].map(([id, label, f]) => ({ label, href: f + '.dc.html', line: id === c ? 'underline' : 'none' })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mixed Chess Arts home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#000}a:hover{color:#555}
+</style>
+</helmet>
+<div style="background: #fff; color: #000; font-family: Archivo, sans-serif; font-size: 17px; line-height: 1.5">
+<dc-import name="Nav" current="none" hint-size="100%,81px"></dc-import>
+
+<main>
+<section style="box-sizing: border-box; max-width: 1360px; margin: 0 auto; padding: 72px 40px 88px; display: flex; flex-wrap: wrap; align-items: center; gap: 56px 72px">
+<div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+<h1 style="margin: 0; font-size: clamp(40px, 5.4vw, 74px); line-height: 1; font-weight: 700; font-stretch: 118%; letter-spacing: -0.02em; text-wrap: balance"><span style="display: block">Seven games.</span><span style="display: block">Two fighters.</span></h1>
+<p style="margin: 0; max-width: 32em; font-size: 20px; line-height: 1.5">Pick your best game, then survive theirs. Mixed Chess Arts puts players from different chess traditions in one match.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="Match.dc.html" style="display: flex; align-items: center; min-height: 52px; padding: 0 28px; background: #000; color: #fff; text-decoration: none; font-weight: 600">See Fight Night 01</a>
+<a href="Variants.dc.html" style="display: flex; align-items: center; min-height: 52px; padding: 0 28px; border: 1px solid #000; box-sizing: border-box; color: #000; text-decoration: none; font-weight: 600">Learn the seven</a>
+</div>
+</div>
+<div style="flex: 1 1 440px; min-width: 0; max-width: 600px">
+<dc-import name="Board" game="{{hero}}" hint-size="100%,600px"></dc-import>
+</div>
+</section>
+
+<section aria-labelledby="seven" style="border-top: 1px solid #000">
+<div style="box-sizing: border-box; max-width: 1360px; margin: 0 auto; padding: 56px 40px 72px; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 32px">
+<h2 id="seven" style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 700; font-stretch: 115%">The seven</h2>
+<p style="margin: 0">Choose one to see it on the big board.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 20px">
+<sc-for list="{{games}}" as="g" hint-placeholder-count="7">
+<button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" style="font: inherit; color: #000; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 12px">
+<span style="display: block; width: 100%"><dc-import name="Board" game="{{g.id}}" hint-size="100%,160px"></dc-import></span>
+<span style="font-weight: 600; text-decoration: {{g.line}}; text-underline-offset: 6px; text-decoration-thickness: 2px">{{g.name}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="puzzle" style="border-top: 1px solid #000">
+<div style="box-sizing: border-box; max-width: 1360px; margin: 0 auto; padding: 72px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px 72px">
+<div style="flex: 1 1 360px; min-width: 0; max-width: 480px"><dc-import name="Board" game="chess" fen="2bqrbk1/1ppp1ppp/4r3/p3n2Q/2P1N3/1P2P3/PBB2PPP/R3K2R" hint-size="100%,480px"></dc-import></div>
+<div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 20px">
+<h2 id="puzzle" style="margin: 0; font-size: clamp(32px, 4vw, 52px); line-height: 1.05; font-weight: 700; font-stretch: 118%; letter-spacing: -0.01em; text-wrap: balance">Puzzle of the day</h2>
+<p style="margin: 0; max-width: 32em">Western chess. White to move, checkmate in two. A different variant every day, so a full week covers all seven.</p>
+<a href="Puzzle.dc.html" style="display: flex; align-items: center; min-height: 52px; padding: 0 28px; background: #000; color: #fff; text-decoration: none; font-weight: 600">Solve today’s puzzle</a>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="live" style="background: #000; color: #fff">
+<div style="box-sizing: border-box; max-width: 1360px; margin: 0 auto; padding: 72px 40px; display: flex; flex-wrap: wrap; gap: 48px 72px">
+<div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 20px; align-items: flex-start">
+<h2 id="live" style="margin: 0; font-size: clamp(32px, 4vw, 52px); line-height: 1.05; font-weight: 700; font-stretch: 118%; letter-spacing: -0.01em; text-wrap: balance">Learning all seven, live</h2>
+<p style="margin: 0; max-width: 34em">Season 0 is one beginner learning every game on stream for a year. Watch the losses, then come and play.</p>
+<a href="https://www.youtube.com" style="display: flex; align-items: center; min-height: 52px; padding: 0 28px; background: #fff; color: #000; text-decoration: none; font-weight: 600">Watch on YouTube</a>
+</div>
+<ol style="flex: 1 1 440px; min-width: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid #fff">
+<li style="display: flex; justify-content: space-between; gap: 24px; padding: 18px 0; border-bottom: 1px solid #555"><span style="font-weight: 600">Atomic</span><span>[STREAM DATE]</span></li>
+<li style="display: flex; justify-content: space-between; gap: 24px; padding: 18px 0; border-bottom: 1px solid #555"><span style="font-weight: 600">Antichess</span><span>[STREAM DATE]</span></li>
+<li style="display: flex; justify-content: space-between; gap: 24px; padding: 18px 0; border-bottom: 1px solid #555"><span style="font-weight: 600">Chaturanga</span><span>[STREAM DATE]</span></li>
+<li style="display: flex; justify-content: space-between; gap: 24px; padding: 18px 0; border-bottom: 1px solid #555"><span style="font-weight: 600">Xiangqi</span><span>[STREAM DATE]</span></li>
+</ol>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":2264}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { hero: 'xiangqi' }; }
+  renderVals() {
+    const hero = (this.state && this.state.hero) || 'xiangqi';
+    const list = [['xiangqi', 'Xiangqi'], ['shogi', 'Shogi'], ['janggi', 'Janggi'], ['chess', 'Western chess'], ['antichess', 'Antichess'], ['atomic', 'Atomic'], ['chaturanga', 'Chaturanga']];
+    return { hero, games: list.map(([id, name]) => ({ id, name, on: id === hero, line: id === hero ? 'underline' : 'none', pick: () => this.setState({ hero: id }) })) };
+  }
+}
+</script>
+</body>
+</html>

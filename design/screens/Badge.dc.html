@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Achievement badge</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<svg viewBox="0 0 100 100" aria-hidden="true" style="display: block; width: 100%; aspect-ratio: 1 / 1; font-family: Archivo, sans-serif">
+<path d="{{all}}" fill="{{fill}}" stroke="{{base}}" stroke-width="{{bw}}" stroke-linejoin="round"></path>
+<path d="{{got}}" fill="none" stroke="#000" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="{{icon}}" fill="{{ink}}" fill-rule="evenodd" transform="translate(50 51.5) scale(0.44) translate(-50 -50)"></path>
+<text x="50" y="51.500" text-anchor="middle" dominant-baseline="central" fill="{{ink}}" font-size="{{fs}}" font-weight="700" style="font-variant-numeric: tabular-nums">{{text}}</text>
+</svg>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"icon":{"editor":"enum","options":["logo","xiangqi","shogi","janggi","chess","antichess","atomic","chaturanga","away","survive","none"],"default":"logo"},"text":{"editor":"text","default":""},"edges":{"editor":"range","min":0,"max":7,"step":1,"default":4},"$preview":{"width":240,"height":240}}'>
+const ICONS = {"xiangqi": "M8.6 43A42 42 0 0 1 91.4 43C77.6 35 63.8 51 50 43S22.4 51 8.6 43ZM8.6 57C22.4 65 36.2 49 50 57S77.6 49 91.4 57A42 42 0 0 1 8.6 57Z", "shogi": "M50 6 78 20 90 94H10L22 20ZM50 84 35 76 28 38H72L65 76Z", "janggi": "M32.6 8H67.4L76.2 16.8 50 43 23.8 16.8ZM92 32.6V67.4L83.2 76.2 57 50 83.2 23.8ZM67.4 92H32.6L23.8 83.2 50 57 76.2 83.2ZM8 67.4V32.6L16.8 23.8 43 50 16.8 76.2Z", "chess": "M8 8h21v21h-21ZM50 8h21v21h-21ZM29 29h21v21h-21ZM71 29h21v21h-21ZM8 50h21v21h-21ZM50 50h21v21h-21ZM29 71h21v21h-21ZM71 71h21v21h-21Z", "antichess": "M50 91.8A16.2 16.2 0 0 0 60.7 63.3L70.3 30.9H29.7L39.3 63.3A16.2 16.2 0 0 0 50 91.8ZM18.1 23.6H81.9V9.1H18.1Z", "atomic": "M50.0 4.0 57.7 31.5 74.0 26.0 68.5 42.3 96.0 50.0 68.5 57.7 74.0 74.0 57.7 68.5 50.0 96.0 42.3 68.5 26.0 74.0 31.5 57.7 4.0 50.0 31.5 42.3 26.0 26.0 42.3 31.5ZM50 41a9 9 0 1 0 .01 0Z", "chaturanga": "M8 8H27A19 19 0 0 1 46 27V46H27A19 19 0 0 1 8 27ZM92 8V27A19 19 0 0 1 73 46H54V27A19 19 0 0 1 73 8ZM8 92V73A19 19 0 0 1 27 54H46V73A19 19 0 0 1 27 92ZM92 92H73A19 19 0 0 1 54 73V54H73A19 19 0 0 1 92 73Z", "logo": "M50 22a28 28 0 1 0 .01 0Z", "away": "M8 8H58V24H24V76H58V92H8ZM52 26 92 50 52 74V58H34V42H52Z", "survive": "M18 6H82V18H76C76 34 66 42 58 50 66 58 76 66 76 82H82V94H18V82H24C24 66 34 58 42 50 34 42 24 34 24 18H18ZM38 78H62C60 70 54 66 50 62 46 66 40 70 38 78Z"};
+class Component extends DCLogic {
+  renderVals() {
+    // One edge of the seven-sided shape per variant (or per seventh of the way). All seven edges = earned.
+    const edges = Math.max(0, Math.min(7, Math.round(+(this.props.edges ?? 4)))), on = edges === 7;
+    const text = String(this.props.text ?? '');
+    const pt = (i) => { const a = i * 2 * Math.PI / 7; return (50 + 44 * Math.sin(a)).toFixed(2) + ' ' + (51.5 - 44 * Math.cos(a)).toFixed(2); };
+    const run = (n) => Array.from({ length: n + 1 }, (_, i) => pt(i)).join('L');
+    return { all: 'M' + run(6) + 'Z', fill: on ? '#000' : '#fff', base: on ? '#000' : '#c4c4c4', bw: on ? 6 : 3,
+      got: edges && !on ? 'M' + run(edges) : '', icon: text ? '' : ICONS[this.props.icon ?? 'logo'] || '', ink: on ? '#fff' : '#595959',
+      text, fs: text.length > 3 ? 25 : text.length > 2 ? 30 : 38 };
+  }
+}
+</script>
+</body>
+</html>

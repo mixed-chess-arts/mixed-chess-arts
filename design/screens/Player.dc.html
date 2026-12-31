@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mei Lin, player profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#000}a:hover{color:#555}
+.fights{border-collapse:separate;border-spacing:0;overflow:clip}
+</style>
+</helmet>
+<div style="background: #fff; color: #000; font-family: Archivo, sans-serif; font-size: 17px; line-height: 1.5">
+<dc-import name="Nav" current="players" hint-size="100%,81px"></dc-import>
+<main>
+<section style="background: #000; color: #fff">
+<div style="box-sizing: border-box; max-width: 1360px; margin: 0 auto; padding: 64px 40px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 40px 56px">
+<div data-picture-slot style="width: 240px; height: 280px; background: #fff; color: #000; display: flex; align-items: center; justify-content: center">Player photo</div>
+<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: clamp(48px, 8vw, 112px); line-height: .95; font-weight: 700; font-stretch: 118%; letter-spacing: -0.025em">Mei Lin</h1>
+<p style="margin: 0; max-width: 34em; font-size: 20px">Xiangqi specialist with a dangerous atomic game. Sample profile.</p>
+</div>
+<dl style="margin: 0; display: flex; gap: 40px">
+<div style="display: flex; flex-direction: column-reverse"><dt>Fights won</dt><dd style="margin: 0; font-size: 52px; line-height: 1.1; font-weight: 700">2</dd></div>
+<div style="display: flex; flex-direction: column-reverse"><dt>Fights lost</dt><dd style="margin: 0; font-size: 52px; line-height: 1.1; font-weight: 700">1</dd></div>
+</dl>
+</div>
+</section>
+
+<div style="box-sizing: border-box; max-width: 1360px; margin: 0 auto; padding: 64px 40px 88px; display: flex; flex-wrap: wrap; gap: 64px 80px">
+<section aria-labelledby="ratings" style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<h2 id="ratings" style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 700; font-stretch: 115%">Rating in each game</h2>
+<div style="position: relative; width: 100%; max-width: 640px; aspect-ratio: 640 / 570">
+<svg viewBox="0 0 640 570" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; isolation: isolate; background: #fff">
+<path d="{{outer}}" fill="none" stroke="#000" stroke-width="2.500" stroke-linejoin="round"></path>
+<path d="{{shape}}" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"></path>
+<path d="{{web}}" fill="none" stroke="#8c8c8c" stroke-width="1.200" style="mix-blend-mode: difference"></path>
+<path d="{{dots}}" fill="#fff" stroke="#000" stroke-width="3"></path>
+</svg>
+<ul style="margin: 0; padding: 0; list-style: none">
+<sc-for list="{{ratings}}" as="r" hint-placeholder-count="7">
+<li style="position: absolute; left: {{r.x}}; top: {{r.y}}; transform: translate(-50%, -50%); text-align: center; line-height: 1.25; white-space: nowrap; font-size: 15px">{{r.name}}<span style="display: block; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums">{{r.v}}</span></li>
+</sc-for>
+</ul>
+</div>
+<p style="margin: 0">The centre is 1000 and the outer edge is 2200.</p>
+</section>
+
+<section aria-labelledby="home" style="flex: 1 1 320px; min-width: 0; max-width: 480px; display: flex; flex-direction: column; gap: 24px">
+<h2 id="home" style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 700; font-stretch: 115%">Home board</h2>
+<dc-import name="Board" game="xiangqi" hint-size="100%,440px"></dc-import>
+</section>
+
+<section aria-labelledby="ach" style="flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 32px">
+<h2 id="ach" style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 700; font-stretch: 115%">Achievements</h2>
+<a href="Achievements.dc.html" style="font-weight: 600; text-underline-offset: 6px; padding: 12px 0">See all 20, 11 earned</a>
+</div>
+<ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 24px">
+<li style="display: flex; flex-direction: column; gap: 12px"><div style="width: 112px"><dc-import name="Badge" icon="logo" text="" edges="7" hint-size="112px,112px"></dc-import></div><span style="font-weight: 600">All seven</span></li>
+<li style="display: flex; flex-direction: column; gap: 12px"><div style="width: 112px"><dc-import name="Badge" icon="none" text="1200" edges="7" hint-size="112px,112px"></dc-import></div><span style="font-weight: 600">1200 everywhere</span></li>
+<li style="display: flex; flex-direction: column; gap: 12px"><div style="width: 112px"><dc-import name="Badge" icon="xiangqi" text="" edges="7" hint-size="112px,112px"></dc-import></div><span style="font-weight: 600">Cannon mate</span></li>
+<li style="display: flex; flex-direction: column; gap: 12px"><div style="width: 112px"><dc-import name="Badge" icon="atomic" text="" edges="7" hint-size="112px,112px"></dc-import></div><span style="font-weight: 600">Boom</span></li>
+<li style="display: flex; flex-direction: column; gap: 12px"><div style="width: 112px"><dc-import name="Badge" icon="none" text="2–0" edges="7" hint-size="112px,112px"></dc-import></div><span style="font-weight: 600">Clean sweep</span></li>
+<li style="display: flex; flex-direction: column; gap: 12px"><div style="width: 112px"><dc-import name="Badge" icon="chaturanga" text="" edges="7" hint-size="112px,112px"></dc-import></div><span style="font-weight: 600">Won the decider</span></li>
+</ul>
+</section>
+
+<section aria-labelledby="fights" style="flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<h2 id="fights" style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 700; font-stretch: 115%">Fights</h2>
+<div style="overflow-x: auto">
+<table class="fights" style="width: 100%; min-width: 620px; text-align: left">
+<thead><tr><th scope="col" style="width: 30%; padding: 12px 16px 12px 0; border-bottom: 2px solid #000">Opponent</th><th scope="col" style="width: 46%; padding: 12px 16px 12px 0; border-bottom: 2px solid #000">Games played</th><th scope="col" style="width: 24%; padding: 12px 0; border-bottom: 2px solid #000">Result</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="padding: 18px 16px 18px 0; border-bottom: 1px solid #ccc"><a href="Match.dc.html">Tom Ward</a></th><td style="padding: 18px 16px 18px 0; border-bottom: 1px solid #ccc">Xiangqi, shogi, chaturanga</td><td style="padding: 18px 0; border-bottom: 1px solid #ccc">1–1, in progress</td></tr>
+<tr><th scope="row" style="padding: 18px 16px 18px 0; border-bottom: 1px solid #ccc">Ana Reyes</th><td style="padding: 18px 16px 18px 0; border-bottom: 1px solid #ccc">Atomic, antichess, chaturanga</td><td style="padding: 18px 0; border-bottom: 1px solid #ccc">Lost 1–2</td></tr>
+<tr><th scope="row" style="padding: 18px 16px 18px 0; border-bottom: 1px solid #ccc">Jun Park</th><td style="padding: 18px 16px 18px 0; border-bottom: 1px solid #ccc">Xiangqi, janggi</td><td style="padding: 18px 0; border-bottom: 1px solid #ccc">Won 2–0</td></tr>
+<tr><th scope="row" style="padding: 18px 16px 18px 0; border-bottom: 1px solid #ccc">Sam Okoro</th><td style="padding: 18px 16px 18px 0; border-bottom: 1px solid #ccc">Atomic, chess, chaturanga</td><td style="padding: 18px 0; border-bottom: 1px solid #ccc">Won 2–1</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":2040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Same order for every player, so shapes can be compared: root on top, East on the right, West on the left.
+    const list = [['Chaturanga', 1400], ['Xiangqi', 2140], ['Shogi', 1310], ['Janggi', 1720], ['Atomic', 1910], ['Antichess', 1480], ['Western chess', 1650]];
+    const cx = 320, cy = 292, R = 196;
+    const at = (n, r) => { const a = n * 2 * Math.PI / 7; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; };
+    const poly = (f) => 'M' + list.map((_, n) => at(n, f(n)).map((v) => v.toFixed(1)).join(' ')).join('L') + 'Z';
+    const reach = (n) => Math.max(.04, Math.min(1, (list[n][1] - 1000) / 1200)) * R;
+    const spokes = list.map((_, n) => { const p = at(n, R); return `M${cx} ${cy}L${p[0].toFixed(1)} ${p[1].toFixed(1)}`; }).join('');
+    return {
+      outer: poly(() => R), shape: poly(reach),
+      web: [.25, .5, .75].map((k) => poly(() => R * k)).join('') + spokes,
+      dots: list.map((_, n) => { const p = at(n, reach(n)); return `M${(p[0] - 5.5).toFixed(1)} ${p[1].toFixed(1)}a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0Z`; }).join(''),
+      ratings: list.map(([name, v], n) => { const a = n * 2 * Math.PI / 7; return { name, v, x: `${((cx + (R + 56) * Math.sin(a)) / 6.4).toFixed(2)}%`, y: `${((cy - (R + 34) * Math.cos(a)) / 5.7).toFixed(2)}%` }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

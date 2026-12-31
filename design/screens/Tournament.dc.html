@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The First Belt tournament</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#000}a:hover{color:#555}
+</style>
+</helmet>
+<div style="background: #fff; color: #000; font-family: Archivo, sans-serif; font-size: 17px; line-height: 1.5">
+<dc-import name="Nav" current="tournaments" hint-size="100%,81px"></dc-import>
+<main style="box-sizing: border-box; max-width: 1360px; margin: 0 auto; padding: 64px 40px 88px; display: flex; flex-direction: column; gap: 64px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 28px 72px">
+<div style="flex: 1 1 480px; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: clamp(40px, 6vw, 84px); line-height: 1; font-weight: 700; font-stretch: 118%; letter-spacing: -0.02em">The First Belt</h1>
+<p style="margin: 0; max-width: 36em; font-size: 20px">Four fighters, three fights. The winner holds the belt until someone beats them. Sample tournament.</p>
+</div>
+</div>
+
+<section aria-label="Bracket" style="display: flex; flex-wrap: wrap; gap: 48px 0; align-items: stretch">
+<div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 22px; line-height: 1.25">Semi-finals</h2>
+<div style="flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 40px">
+<a href="Match.dc.html" style="display: block; border: 1px solid #000; color: #000; text-decoration: none">
+<span style="display: flex; justify-content: space-between; padding: 18px 22px; background: #000; color: #fff; font-size: 20px; font-weight: 600"><span>Mei Lin</span><span>1</span></span>
+<span style="display: flex; justify-content: space-between; padding: 18px 22px; font-size: 20px; font-weight: 600"><span>Tom Ward</span><span>1</span></span>
+<span style="display: block; padding: 12px 22px; border-top: 1px solid #000">Live. Chaturanga decides.</span>
+</a>
+<div style="border: 1px solid #000">
+<div style="display: flex; justify-content: space-between; padding: 18px 22px; background: #000; color: #fff; font-size: 20px; font-weight: 600"><span>Ana Reyes</span><span>2</span></div>
+<div style="display: flex; justify-content: space-between; padding: 18px 22px; font-size: 20px; font-weight: 600; color: #666"><span>Jun Park</span><span>1</span></div>
+<div style="padding: 12px 22px; border-top: 1px solid #000">Ana goes through.</div>
+</div>
+</div>
+</div>
+<svg viewBox="0 0 120 400" preserveAspectRatio="none" aria-hidden="true" style="flex: 0 1 120px; min-width: 40px; align-self: stretch; height: auto; margin-top: 48px"><path d="M0 100H60V300H0M60 200H120" fill="none" stroke="#000" stroke-width="1.5" vector-effect="non-scaling-stroke"></path></svg>
+<div style="flex: 1.300 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 22px; line-height: 1.25">Final</h2>
+<div style="flex: 1; display: flex; flex-direction: column; justify-content: center">
+<div style="border: 3px solid #000">
+<div style="display: flex; justify-content: space-between; padding: 32px 28px; font-size: 30px; line-height: 1.2; font-weight: 700; font-stretch: 112%; border-bottom: 1px solid #000; color: #666"><span>Mei or Tom</span></div>
+<div style="display: flex; justify-content: space-between; padding: 32px 28px; font-size: 30px; line-height: 1.2; font-weight: 700; font-stretch: 112%"><span>Ana Reyes</span></div>
+<div style="padding: 16px 28px; border-top: 1px solid #000">First to three. [DATE AND TIME]</div>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="rules" style="display: flex; flex-direction: column; gap: 28px">
+<h2 id="rules" style="margin: 0; padding-top: 16px; border-top: 2px solid #000; font-size: 26px; line-height: 1.2; font-weight: 700; font-stretch: 115%">How a fight works</h2>
+<ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px 40px">
+<li><h3 style="margin: 0 0 6px; font-size: 22px; line-height: 1.25">1. Ban</h3><p style="margin: 0">Each fighter removes one game. Chaturanga can’t be banned.</p></li>
+<li><h3 style="margin: 0 0 6px; font-size: 22px; line-height: 1.25">2. Pick in secret</h3><p style="margin: 0">Both choose a game, then reveal together. A coin toss sets the order.</p></li>
+<li><h3 style="margin: 0 0 6px; font-size: 22px; line-height: 1.25">3. Fight</h3><p style="margin: 0">Win on your board, then try to steal a round on theirs.</p></li>
+<li><h3 style="margin: 0 0 6px; font-size: 22px; line-height: 1.25">4. Decide</h3><p style="margin: 0">If it’s tied, one game of chaturanga settles it.</p></li>
+</ol>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1136}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

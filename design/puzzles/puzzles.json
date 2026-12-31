@@ -1,0 +1,17 @@
+[
+  {
+    "id": "lichess-c3lVx",
+    "variant": "chess",
+    "goal": "White to move, checkmate in two",
+    "fen": "2bqrbk1/1ppp1ppp/4r3/p3n2Q/2P1N3/1P2P3/PBB2PPP/R3K2R w KQ - 4 14",
+    "solution": [
+      "e4f6",
+      "g7f6",
+      "h5h7"
+    ],
+    "alternateReplies": [
+      "f6 taken by queen, f6 taken by rook, or Kh8: all lose to h5h7"
+    ],
+    "source": "Lichess puzzle c3lVx, from a real game"
+  }
+]

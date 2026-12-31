@@ -1,0 +1,78 @@
+# Mixed Chess Arts website
+
+An MMA-style chess competition across seven variants: xiangqi, shogi, janggi, Western chess, antichess, atomic and chaturanga. This is version 1 of its website.
+
+Read `design/README.md`, then look at `design/screenshots/`, before writing any code.
+
+## Goal of version 1
+
+A visitor who has never heard of a variant is playing it within one tap. No account.
+
+1. **Home page** with a live atomic board they can play straight away
+2. **A page for each variant:** short rules and a "Play" button
+3. **Play the computer**, starting very easy
+4. **Puzzle of the day**
+5. **Discord link**
+
+Not in version 1: backend, database, accounts, ratings, online play, shop. The fight, player, tournament and achievement designs are for later. Leave them out of the navigation, and never show their sample data as if it were real.
+
+Finish atomic completely, live on the internet, before adding a second variant. Then antichess, Western chess, chaturanga, xiangqi, janggi, shogi.
+
+## Stack
+
+- SvelteKit with `adapter-static`, TypeScript in strict mode
+- `ffish-es6` for rules
+- `chessgroundx` for the board
+- `fairy-stockfish-nnue.wasm` for the computer opponent
+- Vitest for rules, Playwright for playing a real game in a browser
+- Cloudflare Pages for hosting
+
+Keep dependencies to these unless there is a clear reason.
+
+## Structure
+
+- `src/lib/rules/`: the only code that touches ffish. Pages ask it for legal moves, results and reasons.
+- `src/lib/engine/`: the only code that touches the engine
+- `src/lib/board/`: chessgroundx wrapper, piece shapes and board patterns
+- `src/lib/variants/`: one data file per variant (id, name, rules text, board size, piece names)
+- `src/lib/text/en.ts`: every word shown to a visitor. English only for now, Chinese next, so no text typed straight into pages.
+
+## Rules that must hold
+
+- **Never write move rules by hand.** Ask ffish. Rules text on the page must agree with it.
+- Test every variant: legal move count at the start, one full game, and its special rule (explosion, forced capture, drops, flying general and so on).
+- Starting legal move counts from ffish 0.7.10: chess 20, antichess 20, atomic 20, chaturanga 16, xiangqi 44, janggi 32, shogi 30.
+- Before relying on any repetition, stalemate or bare king ruling, test it and tell Edward what ffish does.
+
+## Known traps
+
+- **ffish loads late.** Its WebAssembly is not ready when the import returns. Wait for it before creating a board. Call `.delete()` on boards when finished, or memory leaks.
+- **Chaturanga letters differ.** ffish writes the elephant as `b` and the minister as `q`. `Board.dc.html` draws them as `e` and `m`. Map them.
+- **Sample positions.** The antichess and atomic positions in `Board.dc.html` are mid-game pictures. Take starting positions from ffish.
+- **The engine needs two headers:** `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Set them in the Cloudflare `_headers` file and in the dev server.
+- **Those headers can block YouTube embeds.** Send them only on the play pages. A page only gets them on a full load, so links into and out of play pages need `data-sveltekit-reload`. The home page board therefore uses ffish plus a simple built-in opponent, not the engine.
+- **Load the engine only when a game starts.** Never on the home or rules pages.
+- **The easiest level must be beatable by a child.** Low engine skill is still too strong, so mix in random legal moves.
+- **Lichess puzzle database:** the position given is one move before the puzzle starts. Play the first move, then show the board. Use the free database download, not their API.
+
+## Design rules
+
+- Black and white. Greys only for quiet states and thin lines.
+- Archivo variable font, hosted with the site. Headings at width 115 to 118, weight 700.
+- Eastern pieces use the universal symbols, never characters.
+- Say "variants" for the seven, not "games".
+- Write "xiangqi", "shogi" and "janggi", with a short line saying what each is.
+- Phone first, 360 px wide and up. Touch targets at least 44 px.
+- Works with a keyboard. Never signal something by colour alone.
+- Plain, short sentences. No em dashes.
+- `.dc.html` files are pictures of the design. Copy their sizes and paths, and never ship them.
+
+## Licence
+
+ffish, chessgroundx and Fairy-Stockfish are GPL-3.0. Sending them to visitors' browsers counts as sharing them, so plan for this site's code to be public under GPL-3.0. The MCA name and logo can be kept separate. Edward to confirm before launch.
+
+## Working with Edward
+
+- He is a software engineer: React and C# at work, new to Svelte. Explain Svelte ideas briefly when they first appear.
+- Work in small commits he can review. Say what you tested and what you did not.
+- Ask before adding a dependency, changing scope or deploying.

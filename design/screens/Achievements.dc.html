@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Achievements</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#000}a:hover{color:#555}
+</style>
+</helmet>
+<div style="background: #fff; color: #000; font-family: Archivo, sans-serif; font-size: 17px; line-height: 1.5">
+<dc-import name="Nav" current="players" hint-size="100%,81px"></dc-import>
+<main>
+<section style="box-sizing: border-box; max-width: 1360px; margin: 0 auto; padding: 64px 40px 56px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 32px 64px">
+<div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: clamp(40px, 5.4vw, 74px); line-height: 1; font-weight: 700; font-stretch: 118%; letter-spacing: -0.02em">Achievements</h1>
+<p style="margin: 0; font-size: 20px"><a href="Player.dc.html" style="font-weight: 600; text-underline-offset: 5px">Mei Lin</a> has 11 of 20. Sample profile.</p>
+</div>
+<div role="group" aria-label="Show" style="display: flex; flex-wrap: wrap; border: 1px solid #000">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="3">
+<button type="button" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="font: inherit; font-weight: 600; min-height: 48px; padding: 0 22px; border: 0; cursor: pointer; background: {{f.bg}}; color: {{f.fg}}">{{f.label}}</button>
+</sc-for>
+</div>
+</section>
+
+<sc-if value="{{final}}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="final" style="background: #000; color: #fff">
+<div style="box-sizing: border-box; max-width: 1360px; margin: 0 auto; padding: 56px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px 72px">
+<div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<h2 id="final" style="margin: 0; font-size: clamp(40px, 5.4vw, 74px); line-height: 1; font-weight: 700; font-stretch: 118%; letter-spacing: -0.02em; text-wrap: balance">2000 in all seven</h2>
+<p style="margin: 0; max-width: 30em; font-size: 20px">The one the site is built around. Reach a rating of 2000 in every variant and fill the whole shape.</p>
+<p style="margin: 0; font-weight: 600">Nobody has it yet.</p>
+</div>
+<div style="flex: 1 1 440px; min-width: 0; max-width: 600px">
+<div style="position: relative; width: 100%; aspect-ratio: 640 / 570">
+<svg viewBox="0 0 640 570" role="img" aria-label="Mei Lin’s ratings drawn against the 2000 line" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<path d="{{outer}}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"></path>
+<path d="{{shape}}" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"></path>
+</svg>
+<ul style="margin: 0; padding: 0; list-style: none">
+<sc-for list="{{points}}" as="p" hint-placeholder-count="7">
+<li style="position: absolute; left: {{p.x}}; top: {{p.y}}; transform: translate(-50%, -50%); text-align: center; line-height: 1.25; white-space: nowrap; font-size: clamp(12px, 3vw, 15px)">{{p.name}}<span style="display: block; font-size: clamp(12px, 3vw, 17px); font-weight: 700; font-variant-numeric: tabular-nums">{{p.v}}</span></li>
+</sc-for>
+</ul>
+</div>
+</div>
+</div>
+</section>
+</sc-if>
+
+<div style="box-sizing: border-box; max-width: 1360px; margin: 0 auto; padding: 64px 40px 88px; display: flex; flex-direction: column; gap: 64px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+<section style="display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 32px; padding-bottom: 16px; border-bottom: 2px solid #000"><h2 style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 700; font-stretch: 115%">{{g.name}}</h2><p style="margin: 0">{{g.about}}</p></div>
+<ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 36px 32px">
+<sc-for list="{{g.items}}" as="a" hint-placeholder-count="4">
+<li style="display: flex; align-items: flex-start; gap: 18px">
+<div style="flex: none; width: 96px"><dc-import name="Badge" icon="{{a.icon}}" text="{{a.text}}" edges="{{a.edges}}" hint-size="96px,96px"></dc-import></div>
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 4px"><h3 style="margin: 0; font-size: 19px; line-height: 1.25; font-weight: 700">{{a.title}}</h3><p style="margin: 0; font-size: 15px; line-height: 1.4">{{a.how}}</p><p style="margin: 0; font-size: 15px; font-weight: {{a.weight}}">{{a.state}}</p></div>
+</li>
+</sc-for>
+</ul>
+</section>
+</sc-for>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":2205}}'>
+const GROUPS = [["The climb", "Get good at everything, a bit at a time. Each side of the badge is one variant.", [["logo", "", "All seven", "Finish a rated game in every variant.", 7, ""], ["", "1200", "1200 everywhere", "Reach 1200 in all seven.", 7, ""], ["", "1500", "1500 everywhere", "Reach 1500 in all seven.", 4, "4 of 7"], ["", "1800", "1800 everywhere", "Reach 1800 in all seven.", 2, "2 of 7"]]], ["One for each variant", "Each one asks for something only that variant can give you.", [["xiangqi", "", "Cannon mate", "Xiangqi. Give checkmate with a cannon.", 7, ""], ["shogi", "", "Turncoat", "Shogi. Give checkmate by dropping a captured piece.", 0, "Not yet"], ["janggi", "", "Palace diagonal", "Janggi. Give checkmate along a palace diagonal.", 7, ""], ["chess", "", "Small but deadly", "Western chess. Give checkmate with a pawn.", 0, "Not yet"], ["antichess", "", "Nothing left", "Antichess. Win by losing your last piece.", 7, ""], ["atomic", "", "Boom", "Atomic. Win by blowing up the king.", 7, ""], ["chaturanga", "", "Full army", "Chaturanga. Win with every type of piece still on your side.", 0, "Not yet"]]], ["In a fight", "Earned in matches, where someone else picks one of the games.", [["away", "", "Away win", "Win a round in your opponent’s pick.", 7, ""], ["", "2–0", "Clean sweep", "Win a fight without losing a round.", 7, ""], ["chaturanga", "", "Won the decider", "Win a fight in the chaturanga round.", 7, ""], ["survive", "", "Hold out", "Beat your own best Survival score in an away round.", 0, "Not yet"]]], ["Puzzles", "One puzzle a day, one variant a day.", [["", "1", "First solve", "Solve a puzzle of the day.", 7, ""], ["", "7", "Full week", "Solve all seven variants in one week.", 3, "3 of 7"], ["", "×7", "First try", "Solve seven in a row with no wrong moves.", 7, ""], ["", "100", "One hundred", "Solve 100 puzzles.", 2, "31 of 100"]]]];
+const RATINGS = [['Chaturanga', 1400], ['Xiangqi', 2140], ['Shogi', 1310], ['Janggi', 1720], ['Atomic', 1910], ['Antichess', 1480], ['Western chess', 1650]];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { show: 'all' }; }
+  renderVals() {
+    const show = (this.state && this.state.show) || 'all';
+    const keep = (a) => show === 'all' || (show === 'earned') === (a[4] === 7);
+    const at = (n, r) => { const a = n * 2 * Math.PI / 7; return [320 + r * Math.sin(a), 292 - r * Math.cos(a)]; };
+    const poly = (f) => 'M' + RATINGS.map((_, n) => at(n, f(n)).map((v) => v.toFixed(1)).join(' ')).join('L') + 'Z';
+    return {
+      filters: [['all', 'All 20'], ['earned', '11 earned'], ['left', '9 to go']].map(([id, label]) => ({ label, on: id === show, bg: id === show ? '#000' : '#fff', fg: id === show ? '#fff' : '#000', pick: () => this.setState({ show: id }) })),
+      groups: GROUPS.map(([name, about, items]) => ({ name, about, items: items.filter(keep).map(([icon, text, title, how, edges, left]) => ({ icon: icon || 'none', text, title, how, edges, state: edges === 7 ? 'Earned' : left, weight: edges === 7 ? 700 : 500 })) })).filter((g) => g.items.length),
+      final: show !== 'earned',
+      outer: poly(() => 184),
+      shape: poly((n) => Math.max(.04, Math.min(1, (RATINGS[n][1] - 1000) / 1000)) * 184),
+      points: RATINGS.map(([name, v], n) => { const a = n * 2 * Math.PI / 7; return { name, v: v >= 2000 ? 'Done' : `${2000 - v} to go`, x: `${((320 + 262 * Math.sin(a)) / 6.4).toFixed(2)}%`, y: `${((292 - 236 * Math.cos(a)) / 5.7).toFixed(2)}%` }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

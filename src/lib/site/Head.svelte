@@ -1,9 +1,11 @@
 <!-- A page's title and description, and the card that apps show when someone shares its link. -->
 <script lang="ts">
 	import { page } from '$app/state';
-	import { en } from '#lib/text/en.ts';
+	import { inLang, languages, published, withoutLang } from '#lib/text/languages.ts';
+	import { to, words } from '#lib/text/index.ts';
 	import { siteUrl } from './links.ts';
 
+	const t = $derived(words());
 	interface Props {
 		/** Leave out on the home page, which has only the site's name. */
 		title?: string;
@@ -14,22 +16,27 @@
 
 	let { title, description, image }: Props = $props();
 
-	const full = $derived(title ? `${title} | ${en.siteName}` : en.siteName);
+	const full = $derived(title ? `${title} | ${t.siteName}` : t.siteName);
 	const address = $derived(siteUrl + page.url.pathname);
+	const path = $derived(withoutLang(page.url.pathname));
 </script>
 
 <svelte:head>
 	<title>{full}</title>
 	<meta name="description" content={description} />
 	<link rel="canonical" href={address} />
+	{#each published as each (each)}
+		<link rel="alternate" hreflang={languages[each].tag} href={siteUrl + inLang(each, path)} />
+	{/each}
+	<link rel="alternate" hreflang="x-default" href={siteUrl + path} />
 	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content={en.siteName} />
-	<meta property="og:title" content={title ?? en.siteName} />
+	<meta property="og:site_name" content={t.siteName} />
+	<meta property="og:title" content={title ?? t.siteName} />
 	<meta property="og:description" content={description} />
 	<meta property="og:url" content={address} />
-	<meta property="og:image" content="{siteUrl}/share/{image}.png" />
+	<meta property="og:image" content={`${siteUrl}/share${to(`/${image}`)}.png`} />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content={title ?? en.siteName} />
+	<meta property="og:image:alt" content={title ?? t.siteName} />
 	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>

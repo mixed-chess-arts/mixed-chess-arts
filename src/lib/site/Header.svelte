@@ -1,11 +1,14 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import logo from '#lib/assets/favicon.svg';
-	import { en } from '#lib/text/en.ts';
+	import { withoutLang } from '#lib/text/languages.ts';
+	import { to, words } from '#lib/text/index.ts';
 	import { playable } from '#lib/variants/playable.ts';
 	import { symbols } from '#lib/variants/symbols.ts';
 	import { discordUrl } from './links.ts';
 
+	const t = $derived(words());
+	const path = $derived(withoutLang(page.url.pathname));
 	/** The list under Variants. Only a mouse opens it: a tap goes straight to the Variants page. */
 	let open = $state(false);
 	const close = () => (open = false);
@@ -23,33 +26,33 @@
 	}
 
 	/** `page` on the Variants page itself, and `true` on the pages inside it. Both are underlined. */
-	const variantsState = $derived(page.url.pathname === '/variants' ? 'page' : page.params.variant ? 'true' : undefined);
+	const variantsState = $derived(path === '/variants' ? 'page' : page.params.variant ? 'true' : undefined);
 </script>
 
 <header>
 	<div>
-		<a class="home" href="/">
+		<a class="home" href={to('/')}>
 			<img src={logo} alt="" width="36" height="36" />
-			<span>{en.siteName}</span>
+			<span translate="no">{t.siteName}</span>
 		</a>
-		<nav aria-label={en.nav.label}>
+		<nav aria-label={t.nav.label}>
 			<!-- The role says this box means nothing by itself. Keyboards and screen readers use the link inside. -->
 			<div class={['menu', { inside }]} role="presentation" onpointerenter={enter} onpointerleave={leave}>
-				<a href="/variants" aria-current={variantsState} onclick={close}>{en.nav.variants}</a>
+				<a href={to('/variants')} aria-current={variantsState} onclick={close}>{t.nav.variants}</a>
 				{#if open}
 					<ul>
 						{#each playable as variant (variant)}
 							<li>
-								<a href="/{variant}" aria-current={page.url.pathname === `/${variant}` ? 'page' : undefined} onclick={close}>
-									<img src={symbols[variant]} alt="" />{en.variants[variant]}
+								<a href={to(`/${variant}`)} aria-current={path === `/${variant}` ? 'page' : undefined} onclick={close}>
+									<img src={symbols[variant]} alt="" />{t.variants[variant]}
 								</a>
 							</li>
 						{/each}
 					</ul>
 				{/if}
 			</div>
-			<a href="/puzzle" aria-current={page.url.pathname === '/puzzle' ? 'page' : undefined}>{en.nav.puzzle}</a>
-			<a href={discordUrl}>{en.nav.discord}</a>
+			<a href={to('/puzzle')} aria-current={path === '/puzzle' ? 'page' : undefined}>{t.nav.puzzle}</a>
+			<a href={discordUrl}>{t.nav.discord}</a>
 		</nav>
 	</div>
 </header>
@@ -92,9 +95,12 @@
 		height: 28px;
 	}
 
+	/* Goes onto a second line if a language's words are too long for a small phone. */
 	nav {
 		display: flex;
-		gap: 16px;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 0 16px;
 	}
 
 	nav a {
@@ -176,7 +182,7 @@
 		}
 
 		nav {
-			gap: 28px;
+			gap: 0 28px;
 		}
 	}
 </style>

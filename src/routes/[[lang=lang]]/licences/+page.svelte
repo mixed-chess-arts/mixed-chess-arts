@@ -2,9 +2,10 @@
 	import Head from '#lib/site/Head.svelte';
 	import { works } from '#lib/site/licences.ts';
 	import { sourceUrl } from '#lib/site/links.ts';
-	import { en } from '#lib/text/en.ts';
+	import { words } from '#lib/text/index.ts';
 
-	const text = en.licences;
+	const t = $derived(words());
+	const text = $derived(t.licences);
 </script>
 
 <Head title={text.title} description={text.description} image="home" />
@@ -14,7 +15,7 @@
 	<p>{text.ours}</p>
 	<p>{text.name}</p>
 	<div class="actions">
-		<a class="action main" href={sourceUrl}>{en.footer.source}</a>
+		<a class="action main" href={sourceUrl}>{t.footer.source}</a>
 		<a class="action" href="{sourceUrl}/blob/main/LICENSE">{text.read}</a>
 	</div>
 
@@ -22,7 +23,7 @@
 	<ul>
 		{#each works as { id, name, url, licence, licenceUrl } (id)}
 			<li>
-				<h3><a href={url}>{name}</a></h3>
+				<h3 translate="no"><a href={url}>{name}</a></h3>
 				<p>{text.uses[id]}</p>
 				<a class="licence" href={licenceUrl}>{text.under(licence)}</a>
 			</li>

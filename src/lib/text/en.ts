@@ -4,7 +4,7 @@ import type { PlayableVariant } from '#lib/variants/playable.ts';
 const western = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 const sideName: Record<Side, string> = { white: 'White', black: 'Black' };
 const other: Record<Side, Side> = { white: 'black', black: 'white' };
-const numbers = ['zero', 'one', 'two', 'three'];
+const numbers = ['zero', 'one', 'two', 'three', 'four'];
 
 /** One step on a rules page. `picture` describes the board for people who cannot see it. */
 interface Step {
@@ -652,7 +652,11 @@ const rules = {
 	}
 } satisfies Record<PlayableVariant, VariantText>;
 
-/** Every word shown to a visitor. English only for now. */
+/**
+ * Every word shown to a visitor, on screen or by a screen reader. Another language is a file with the
+ * same shape: `const ja: Text = { ... }`. Whole sentences are functions, so each language can put its
+ * words in its own order.
+ */
 export const en = {
 	siteName: 'Mixed Chess Arts',
 
@@ -664,7 +668,16 @@ export const en = {
 		join: 'Open Discord',
 		source: 'Source code',
 		qrAlt: 'QR code that opens the Discord',
-		qrCaption: 'Scan with your phone'
+		qrCaption: 'Scan with your phone',
+		languages: 'Languages'
+	},
+
+	/** Words in the pictures shown when someone shares a link. See scripts/share-images.mjs. */
+	share: {
+		home: 'Learn and play seven kinds of chess in your browser. Free, with no account.',
+		variantsTitle: 'Seven variants',
+		variants: 'Atomic, antichess, Western chess, chaturanga, xiangqi, janggi and shogi.',
+		puzzle: 'A new one every day, from a real game. Find the checkmate.'
 	},
 
 	licences: {
@@ -768,7 +781,7 @@ export const en = {
 			p: 'pawn', l: 'lance', n: 'knight', s: 'silver', g: 'gold', b: 'bishop', r: 'rook', k: 'king',
 			'+p': 'promoted pawn', '+l': 'promoted lance', '+n': 'promoted knight', '+s': 'promoted silver', '+b': 'dragon horse', '+r': 'dragon'
 		}
-	} as Record<string, Record<string, string>>,
+	},
 
 	board: {
 		label: (variant: string) => `${variant} board`,
@@ -829,7 +842,7 @@ export const en = {
 		pass: 'Pass',
 		passed: (side: Side) => `${sideName[side]} passed. If you pass too, the game ends and points decide.`,
 		facing: 'The kings face each other. Break it, or pass and let points decide.',
-		points: ({ white, black }: Record<Side, number>) => `Points: White ${white}, Black ${black}.`,
+		points: ({ white, black }: Record<Side, string>) => `Points: White ${white}, Black ${black}.`,
 		pointsDecide: 'Points decide.',
 		setup: 'Before you move: swap a horse and elephant',
 		swap: (side: Side | null, end: 'left' | 'right') => (side ? `${sideName[side]}, ${end}` : end === 'left' ? 'Left' : 'Right'),
@@ -859,7 +872,7 @@ export const en = {
 	 * `pawn` names the piece whose moves restart the move limit, or is null if only captures do.
 	 * `onPoints` is for janggi, when the score decided it. `times` is how often a position may come up.
 	 */
-	endReason: (reason: EndReason, winner: Side | null, turn: Side, pawn: string | null, onPoints = false, times = 'three'): string => {
+	endReason: (reason: EndReason, winner: Side | null, turn: Side, pawn: string | null, onPoints = false, times = 3): string => {
 		switch (reason) {
 			case 'checkmate':
 				return 'Checkmate.';
@@ -874,8 +887,8 @@ export const en = {
 			case 'move-limit':
 				return pawn ? `Too many moves without a capture or a ${pawn} move.` : 'Too many moves without a capture.';
 			case 'repetition':
-				if (winner && !onPoints) return `The same position came up ${times} times, and ${sideName[other[winner]]} was forcing it.`;
-				return `The same position came up ${times} times.`;
+				if (winner && !onPoints) return `The same position came up ${numbers[times]} times, and ${sideName[other[winner]]} was forcing it.`;
+				return `The same position came up ${numbers[times]} times.`;
 			case 'facing-kings':
 				return 'The kings faced each other.';
 			case 'both-passed':
@@ -883,3 +896,5 @@ export const en = {
 		}
 	}
 };
+
+export type Text = typeof en;

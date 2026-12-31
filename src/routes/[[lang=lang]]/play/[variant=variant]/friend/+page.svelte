@@ -1,27 +1,28 @@
 <script lang="ts">
 	import Table from '#lib/play/Table.svelte';
 	import Head from '#lib/site/Head.svelte';
-	import { en } from '#lib/text/en.ts';
+	import { to, words } from '#lib/text/index.ts';
 	import { symbols } from '#lib/variants/symbols.ts';
 	import type { PageProps } from './$types';
 
+	const t = $derived(words());
 	let { params }: PageProps = $props();
 	// Play pages always arrive by a full load, but $derived keeps this right either way.
 	const variant = $derived(params.variant);
-	const text = $derived(en.rules[variant]);
+	const text = $derived(t.rules[variant]);
 </script>
 
-<Head title={en.variants[variant]} description={text.playIntro} image={variant} />
+<Head title={text.friendTitle} description={text.friendIntro} image={variant} />
 
 <main id="main" tabindex="-1">
-	<Table {variant} computer="engine">
+	<Table {variant}>
 		{#snippet intro()}
-			<h1 class="with-symbol"><img src={symbols[variant]} alt="" width="100" height="100" />{en.variants[variant]}</h1>
-			<p>{text.playIntro}</p>
+			<h1 class="with-symbol"><img src={symbols[variant]} alt="" width="100" height="100" />{text.friendTitle}</h1>
+			<p>{text.friendIntro}</p>
 		{/snippet}
 		{#snippet extra()}
-			<a href="/{variant}">{text.how}</a>
-			<a href="/play/{variant}/friend">{en.rulesPage.playFriend}</a>
+			<a href={to(`/${variant}`)}>{text.how}</a>
+			<a href={to(`/play/${variant}`)}>{t.rulesPage.playComputer}</a>
 		{/snippet}
 	</Table>
 </main>

@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import type { VariantId } from '#lib/rules/index.ts';
 import { playAll, withGame } from '#lib/rules/testing.ts';
+import { en } from '#lib/text/en.ts';
 import { describeMove } from './describe.ts';
 
 /** Plays every move, and says the last one. */
@@ -10,7 +11,7 @@ const say = (variant: VariantId, moves: string, fen?: string) =>
 		playAll(game, all.slice(0, -1).join(' '));
 		const before = game.fen();
 		playAll(game, all.at(-1)!);
-		return describeMove(variant, game.lastMove()!, before, game.fen());
+		return describeMove(en, variant, game.lastMove()!, before, game.fen());
 	});
 
 it.each<[VariantId, string, string, string?]>([

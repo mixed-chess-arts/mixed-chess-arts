@@ -35,7 +35,9 @@ Keep dependencies to these unless there is a clear reason.
 - `src/lib/engine/`: the only code that touches the engine
 - `src/lib/board/`: chessgroundx wrapper, piece shapes and board patterns
 - `src/lib/variants/`: one data file per variant (id, name, rules text, board size, piece names)
-- `src/lib/text/en.ts`: every word shown to a visitor. English only for now, Chinese next, so no text typed straight into pages.
+- `src/lib/text/en.ts`: every word shown or read out to a visitor, so no text typed straight into pages. Other languages are files of the same shape. In a component, `const t = $derived(words())` gives the page's words and `to('/puzzle')` makes a link in the same language.
+- `src/lib/text/languages.ts`: every language and its address. A language goes live when it gets a `load`. Pages sit in `src/routes/[[lang=lang]]/`, where no language in the address means English.
+- `src/lib/text/fake.ts`: a made-up language with longer words, built only for the browser tests. They fail if a page has English left in it or is wider than 360 px.
 
 ## Rules that must hold
 
@@ -59,6 +61,8 @@ Keep dependencies to these unless there is a clear reason.
 - **Sample positions.** The antichess and atomic positions in `Board.dc.html` are mid-game pictures. Take starting positions from ffish.
 - **The engine needs two headers:** `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Set them in the Cloudflare `_headers` file and in the dev server.
 - **Content policy.** It is in `vite.config.ts`, and the other security headers are in `static/_headers`. It has to allow `unsafe-eval`, because ffish builds functions from text. Anything new from another site needs adding there, or browsers block it.
+- **Changing language needs a full load.** A game in progress keeps the words it started with, so the language links use `data-sveltekit-reload`.
+- **Names that stay the same in every language**, such as ffish, need `translate="no"`, or the made-up language test reports them.
 - **Those headers can block YouTube embeds.** Send them only on the play pages. A page only gets them on a full load, so links into and out of play pages need `data-sveltekit-reload`. The home page board therefore uses ffish plus a simple built-in opponent, not the engine.
 - **Load the engine only when a game starts.** Never on the home or rules pages.
 - **The easiest level must be beatable by a child.** Low engine skill is still too strong, so mix in random legal moves.

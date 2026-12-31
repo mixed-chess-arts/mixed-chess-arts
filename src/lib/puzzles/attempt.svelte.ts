@@ -1,5 +1,5 @@
 import { describeMove } from '#lib/board/describe.ts';
-import { en } from '#lib/text/en.ts';
+import type { Text } from '#lib/text/en.ts';
 import type { Game, Move, Rules, Side } from '#lib/rules/index.ts';
 import { piecesIn } from '#lib/rules/position.ts';
 import type { Puzzle } from './index.ts';
@@ -25,6 +25,7 @@ const pause = 1000;
 /** One go at a puzzle. */
 export class Attempt {
 	readonly solver: Side;
+	readonly #text: Text;
 	readonly #rules: Rules;
 	readonly #puzzle: Puzzle;
 	readonly #answer: string[];
@@ -41,7 +42,8 @@ export class Attempt {
 	/** The piece to move, once a hint has been asked for. */
 	hint: { square: string; piece: string } | null = $state.raw(null);
 
-	constructor(rules: Rules, puzzle: Puzzle) {
+	constructor(text: Text, rules: Rules, puzzle: Puzzle) {
+		this.#text = text;
 		this.#rules = rules;
 		this.#puzzle = puzzle;
 		this.#answer = puzzle.solution;
@@ -62,7 +64,7 @@ export class Attempt {
 			this.#show('waiting', 'wrong');
 			this.#later(() => {
 				this.#game.undo();
-				this.#news = en.moves.takenBack;
+				this.#news = this.#text.moves.takenBack;
 				this.#show('solving', 'wrong');
 			});
 			return;
@@ -139,7 +141,7 @@ export class Attempt {
 	#push(uci: string): boolean {
 		const before = this.#game.fen();
 		if (!this.#game.play(uci)) return false;
-		this.#news = describeMove(this.#puzzle.variant, this.#game.lastMove()!, before, this.#game.fen());
+		this.#news = describeMove(this.#text, this.#puzzle.variant, this.#game.lastMove()!, before, this.#game.fen());
 		return true;
 	}
 

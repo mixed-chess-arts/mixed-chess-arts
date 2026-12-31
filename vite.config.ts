@@ -4,7 +4,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import type { Connect } from 'vite';
 import { defineConfig } from 'vitest/config';
 
-/** Reads static/_headers: an address, which may end in `*`, then its headers on indented lines. */
+/** Reads static/_headers: an address, where `*` is anything and `:name` is one part, then its headers on indented lines. */
 function readHeaders(): { path: string; headers: [name: string, value: string][] }[] {
 	const rules: ReturnType<typeof readHeaders> = [];
 	for (const line of readFileSync('static/_headers', 'utf8').split('\n')) {
@@ -21,8 +21,8 @@ const rules = readHeaders();
 const headers: Connect.NextHandleFunction = (request, response, next) => {
 	const url = request.url ?? '';
 	for (const { path, headers } of rules) {
-		const matches = path.endsWith('*') ? url.startsWith(path.slice(0, -1)) : url === path;
-		if (matches) for (const [name, value] of headers) response.setHeader(name, value);
+		const pattern = path.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replaceAll('*', '.*').replace(/:\w+/g, '[^/]+');
+		if (new RegExp(`^${pattern}$`).test(url)) for (const [name, value] of headers) response.setHeader(name, value);
 	}
 	// The dev server keeps the engine's files at another address.
 	if (url.includes('/stockfish')) response.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
@@ -30,6 +30,8 @@ const headers: Connect.NextHandleFunction = (request, response, next) => {
 };
 
 export default defineConfig({
+	// Builds the made-up language in src/lib/text/fake.ts too. playwright.config.ts turns it on.
+	define: { __TEST_LANGUAGE__: JSON.stringify(!!process.env.TEST_LANGUAGE) },
 	// puzzles/ sits outside src because other tools read it too.
 	server: { fs: { allow: ['puzzles'] } },
 	plugins: [

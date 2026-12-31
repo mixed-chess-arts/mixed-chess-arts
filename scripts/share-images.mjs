@@ -3,6 +3,7 @@
  * name or summary changes: npm run build, then npm run preview, then node scripts/share-images.mjs
  */
 import { chromium } from '@playwright/test';
+import { en } from '../src/lib/text/en.ts';
 
 const site = process.argv[2] ?? 'http://localhost:4173';
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -36,9 +37,9 @@ function draw({ cover, title, text, size = 64 }) {
 
 const covers = ['atomic', 'antichess', 'chess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'].map((cover) => [cover, { cover }]);
 const others = [
-	['home', { cover: 'atomic', title: 'Seven variants.<br>Two fighters.', size: 58, text: 'Learn and play seven kinds of chess in your browser. Free, with no account.' }],
-	['variants', { cover: 'xiangqi', title: 'Seven variants', text: 'Atomic, antichess, Western chess, chaturanga, xiangqi, janggi and shogi.' }],
-	['puzzle', { cover: 'chess', title: 'Puzzle of the day', text: 'A new one every day, from a real game. Find the checkmate.' }]
+	['home', { cover: 'atomic', title: en.home.headline.join('<br>'), size: 58, text: en.share.home }],
+	['variants', { cover: 'xiangqi', title: en.share.variantsTitle, text: en.share.variants }],
+	['puzzle', { cover: 'chess', title: en.puzzle.title, text: en.share.puzzle }]
 ];
 for (const [name, options] of [...covers, ...others]) {
 	await page.goto(`${site}/variants`);

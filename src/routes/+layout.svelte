@@ -3,16 +3,23 @@
 	import { page } from '$app/state';
 	import favicon from '#lib/assets/favicon.svg';
 	import font from '#lib/assets/fonts/archivo-latin.woff2';
-	import { en } from '#lib/text/en.ts';
+	import { languages, langOf, withoutLang } from '#lib/text/languages.ts';
+	import { words } from '#lib/text/index.ts';
 	import Footer from '#lib/site/Footer.svelte';
 	import Header from '#lib/site/Header.svelte';
 	import type { LayoutProps } from './$types';
 
+	const t = $derived(words());
 	// A layout wraps every page. `children` is the page itself, as in React.
 	let { children }: LayoutProps = $props();
 
 	// Leaving a play page needs a full load, or its headers stay behind and block YouTube.
-	const reload = $derived(page.url.pathname.startsWith('/play/') ? '' : 'off');
+	const reload = $derived(withoutLang(page.url.pathname).startsWith('/play/') ? '' : 'off');
+
+	// Each page is built with the right language. This is for 404.html, which serves every language.
+	$effect(() => {
+		document.documentElement.lang = languages[langOf(page.url.pathname)].tag;
+	});
 </script>
 
 <svelte:head>
@@ -22,7 +29,7 @@
 
 <div style="display: contents" data-sveltekit-reload={reload}>
 	<!-- Seen only when the Tab key reaches it. It jumps past the menu. -->
-	<a class="skip" href="#main">{en.nav.skip}</a>
+	<a class="skip" href="#main">{t.nav.skip}</a>
 	<Header />
 	{@render children()}
 	<Footer />

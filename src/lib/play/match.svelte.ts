@@ -1,5 +1,5 @@
 import { describeMove } from '#lib/board/describe.ts';
-import { en } from '#lib/text/en.ts';
+import type { Text } from '#lib/text/en.ts';
 import type { Blast, Game, Move, Rules, Side, Status, VariantId } from '#lib/rules/index.ts';
 
 export interface Snapshot {
@@ -43,6 +43,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * a component must end in `.svelte.ts`.
  */
 export class Match {
+	readonly #text: Text;
 	readonly #rules: Rules;
 	readonly #variant: VariantId;
 	readonly #choose: Computer['choose'] | undefined;
@@ -57,7 +58,8 @@ export class Match {
 	/** The computer could not reply. `retry()` asks it again. */
 	stuck = $state(false);
 
-	constructor(rules: Rules, variant: VariantId, computer?: Computer) {
+	constructor(text: Text, rules: Rules, variant: VariantId, computer?: Computer) {
+		this.#text = text;
 		this.#rules = rules;
 		this.#variant = variant;
 		this.#choose = computer?.choose;
@@ -70,7 +72,7 @@ export class Match {
 		const move = this.#game.legalMoves().find((legal) => legal.uci === uci);
 		const before = this.#game.fen();
 		if (!move || !this.#game.play(uci)) return false;
-		this.#refresh(describeMove(this.#variant, move, before, this.#game.fen()), move, this.#game.lastBlast());
+		this.#refresh(describeMove(this.#text, this.#variant, move, before, this.#game.fen()), move, this.#game.lastBlast());
 		return true;
 	}
 
@@ -78,7 +80,7 @@ export class Match {
 		if (!this.now.canUndo || !this.#game.undo()) return;
 		// Against the computer, go back to your own last turn.
 		if (this.#game.turn() === this.computer) this.#game.undo();
-		this.#refresh(en.moves.takenBack, this.#game.lastMove());
+		this.#refresh(this.#text.moves.takenBack, this.#game.lastMove());
 	}
 
 	/** Starts again, with the computer on another side or from another position if you say so. */
@@ -87,7 +89,7 @@ export class Match {
 		this.computer = computer;
 		this.#start = start;
 		this.#game = this.#rules.newGame(this.#variant, start);
-		this.#refresh(en.moves.newGame);
+		this.#refresh(this.#text.moves.newGame);
 	}
 
 	retry(): void {

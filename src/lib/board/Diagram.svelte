@@ -4,11 +4,12 @@
 -->
 <script lang="ts">
 	import { handsIn, piecesIn } from '#lib/rules/position.ts';
-	import { en } from '#lib/text/en.ts';
+	import { words } from '#lib/text/index.ts';
 	import { boards, boardShape, corner } from './boards.ts';
 	import { blastBurst, blastRing, circle, pieceVar, type BoardVariant } from './shapes.ts';
 	import type { Marks } from './marks.ts';
 
+	const t = $derived(words());
 	interface Props {
 		variant: BoardVariant;
 		fen: string;
@@ -94,7 +95,7 @@
 {#if hand.length}
 	<!-- The label above already describes these. -->
 	<div class="hand" style={boardShape(size)} aria-hidden="true">
-		{en.board.handLabel}
+		{t.board.handLabel}
 		{#each hand as letter, index (index)}
 			<i style="background-image:var({pieceVar(letter.toUpperCase())})"></i>
 		{/each}

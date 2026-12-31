@@ -1,13 +1,14 @@
 <!-- SvelteKit shows this for any address that does not exist, or if a page breaks. -->
 <script lang="ts">
 	import { page } from '$app/state';
-	import { en } from '#lib/text/en.ts';
+	import { to, words } from '#lib/text/index.ts';
 
-	const text = $derived(page.status === 404 ? en.notFound : en.broken);
+	const t = $derived(words());
+	const text = $derived(page.status === 404 ? t.notFound : t.broken);
 </script>
 
 <svelte:head>
-	<title>{text.title} | {en.siteName}</title>
+	<title>{text.title} | {t.siteName}</title>
 </svelte:head>
 
 <main id="main" tabindex="-1">
@@ -15,8 +16,8 @@
 	<p>{text.text}</p>
 	<!-- A full load, so this still works if the page itself is what broke. -->
 	<div class="actions">
-		<a class="action main" href="/" data-sveltekit-reload>{en.errorActions.play}</a>
-		<a class="action" href="/atomic" data-sveltekit-reload>{en.rules.atomic.how}</a>
+		<a class="action main" href={to('/')} data-sveltekit-reload>{t.errorActions.play}</a>
+		<a class="action" href={to('/atomic')} data-sveltekit-reload>{t.rules.atomic.how}</a>
 	</div>
 </main>
 

@@ -1,10 +1,19 @@
+import type { Text } from '#lib/text/en.ts';
+import type { Lang } from '#lib/text/languages.ts';
+
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
 declare global {
+	/** Whether to build the made-up test language too. Set in vite.config.ts. */
+	const __TEST_LANGUAGE__: boolean;
+
 	namespace App {
 		// interface Error {}
 		// interface Locals {}
-		// interface PageData {}
+		interface PageData {
+			lang?: Lang;
+			text?: Text;
+		}
 		// interface PageState {}
 		// interface Platform {}
 	}

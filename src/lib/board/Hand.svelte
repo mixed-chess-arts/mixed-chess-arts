@@ -1,10 +1,12 @@
 <!-- The pieces one side has captured and can drop back in. A parent must set the pictures from boardPictures(). -->
 <script lang="ts">
 	import type { Side } from '#lib/rules/index.ts';
-	import { en } from '#lib/text/en.ts';
+	import { words } from '#lib/text/index.ts';
+	import { pieceName } from '#lib/text/pieces.ts';
 	import { handOrder } from './boards.ts';
 	import { pieceVar, type BoardVariant } from './shapes.ts';
 
+	const t = $derived(words());
 	interface Props {
 		variant: BoardVariant;
 		side: Side;
@@ -25,14 +27,14 @@
 	);
 </script>
 
-<div class="hand" role="group" aria-label={en.board.hand(side)}>
+<div class="hand" role="group" aria-label={t.board.hand(side)}>
 	{#each kinds as { letter, count } (letter)}
 		<button
 			type="button"
 			data-hand={letter}
 			disabled={!usable(letter)}
 			aria-pressed={selected(letter)}
-			aria-label={en.board.inHand(en.pieces[variant][letter], count)}
+			aria-label={t.board.inHand(pieceName(t, variant, letter), count)}
 			onclick={(event) => onpick?.(letter, event.detail === 0)}
 			onkeydown={(event) => event.key === 'Escape' && oncancel?.()}
 		>
@@ -40,7 +42,7 @@
 			{#if count > 1}<span class="count">{count}</span>{/if}
 		</button>
 	{:else}
-		<p>{en.board.emptyHand(side)}</p>
+		<p>{t.board.emptyHand(side)}</p>
 	{/each}
 </div>
 

@@ -3,17 +3,19 @@
 	import { boardPictures } from '#lib/board/shapes.ts';
 	import Video from '#lib/site/Video.svelte';
 	import Head from '#lib/site/Head.svelte';
-	import { en, type VariantText } from '#lib/text/en.ts';
+	import type { VariantText } from '#lib/text/en.ts';
+	import { to, words } from '#lib/text/index.ts';
 	import { rulesPages } from '#lib/variants/index.ts';
 	import { symbols } from '#lib/variants/symbols.ts';
 	import type { PageProps } from './$types';
 
+	const t = $derived(words());
 	// `params` holds the variable parts of the address. This one page serves every variant, and
 	// moving between two of them reuses it, so everything here is $derived to stay up to date.
 	let { params }: PageProps = $props();
 
 	const variant = $derived(params.variant);
-	const text: VariantText = $derived(en.rules[variant]);
+	const text: VariantText = $derived(t.rules[variant]);
 	const { videoId, groups } = $derived(rulesPages[variant]);
 	const pictures = $derived(Object.entries(boardPictures(variant)).map(([name, value]) => `${name}:${value}`).join(';'));
 </script>
@@ -23,14 +25,14 @@
 {#snippet play()}
 	<div class="actions">
 		<!-- Play pages need a full load, so that they arrive with the engine's headers. -->
-		<a class="action main" href="/play/{variant}" data-sveltekit-reload>{en.rulesPage.playComputer}</a>
-		<a class="action" href="/play/{variant}/friend" data-sveltekit-reload>{en.rulesPage.playFriend}</a>
+		<a class="action main" href={to(`/play/${variant}`)} data-sveltekit-reload>{t.rulesPage.playComputer}</a>
+		<a class="action" href={to(`/play/${variant}/friend`)} data-sveltekit-reload>{t.rulesPage.playFriend}</a>
 	</div>
 {/snippet}
 
 <main id="main" tabindex="-1" style={pictures}>
 	<!-- The symbol is decoration: the heading already says the name. -->
-	<h1 class="with-symbol"><img src={symbols[variant]} alt="" width="100" height="100" />{en.variants[variant]}</h1>
+	<h1 class="with-symbol"><img src={symbols[variant]} alt="" width="100" height="100" />{t.variants[variant]}</h1>
 	<p class="intro">{text.intro}</p>
 	{@render play()}
 
@@ -39,7 +41,7 @@
 	{/if}
 
 	{#each groups as { title, examples }, index (index)}
-		{#if title}<h2>{en.rulesPage.groups[title]}</h2>{/if}
+		{#if title}<h2>{t.rulesPage.groups[title]}</h2>{/if}
 		<ol>
 			{#each examples as { id, fen, marks } (id)}
 				<li>

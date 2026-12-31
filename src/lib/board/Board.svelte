@@ -12,11 +12,13 @@
 	import './board.css';
 	import { handsIn, piecesIn } from '#lib/rules/position.ts';
 	import type { Blast, Move, Side } from '#lib/rules/index.ts';
-	import { en } from '#lib/text/en.ts';
+	import { words } from '#lib/text/index.ts';
+	import { pieceName } from '#lib/text/pieces.ts';
 	import { boards, boardShape, files as fileNames, handOrder } from './boards.ts';
 	import Hand from './Hand.svelte';
 	import { blastBurst, blastRing, boardPictures, circle, pieceUrl, type BoardVariant } from './shapes.ts';
 
+	const t = $derived(words());
 	interface Props {
 		variant: BoardVariant;
 		fen: string;
@@ -179,7 +181,7 @@
 	}
 
 	function cancel() {
-		if (selected) note = { text: en.board.putDown };
+		if (selected) note = { text: t.board.putDown };
 		cg?.selectSquare(null);
 		selected = undefined;
 	}
@@ -217,7 +219,7 @@
 		cg?.selectSquare(origin() === square ? null : toKey(square));
 		selected = origin();
 		if (selected || moving) return;
-		const { putDown, cannotGo, cannotMove, noPiece } = en.board;
+		const { putDown, cannotGo, cannotMove, noPiece } = t.board;
 		note = { text: from === square ? putDown : from ? cannotGo : pieces.has(square) ? cannotMove : noPiece };
 	}
 
@@ -248,7 +250,7 @@
 		const letter = pieces.get(square);
 		const side = !letter ? null : letter === letter.toUpperCase() ? 'white' : 'black';
 		const canMoveHere = !!selected && !!targets.get(selected)?.includes(square);
-		return en.board.square(square, side, letter ? en.pieces[variant][letter.toLowerCase()] : '', canMoveHere, noteOn(square, letter));
+		return t.board.square(square, side, letter ? pieceName(t, variant, letter) : '', canMoveHere, noteOn(square, letter));
 	}
 
 	/** The marks on the board, for people who can't see them. */
@@ -262,7 +264,7 @@
 		if (!selected) return '';
 		const square = selected.endsWith('@') ? null : selected;
 		const letter = square ? (pieces.get(square) ?? '') : selected[0];
-		return en.board.held(en.pieces[variant][letter.toLowerCase()], square, [...(targets.get(selected) ?? [])].sort());
+		return t.board.held(pieceName(t, variant, letter), square, [...(targets.get(selected) ?? [])].sort());
 	});
 
 	/** In shogi you may promote or not. Elsewhere you must, and choose what the pawn becomes. */
@@ -270,7 +272,7 @@
 	const letterFor = ({ from, promotion = '' }: { from: string; promotion?: string }) =>
 		optional ? promotion + pieces.get(from) : turn === 'white' ? promotion.toUpperCase() : promotion;
 	const wordsFor = (promotion = '') =>
-		optional ? en.board.promoteOr[promotion ? 'yes' : 'no'] : en.pieces[variant][promotion];
+		optional ? t.board.promoteOr[promotion ? 'yes' : 'no'] : pieceName(t, variant, promotion);
 
 	const blastAt = $derived.by(() => {
 		if (!shownBlast) return null;
@@ -323,7 +325,7 @@
 		{/if}
 
 		<!-- chessgroundx has no keyboard support. These squares add it. Taps pass through them. -->
-		<div class="squares" role="grid" aria-label={en.board.label(en.variants[variant])} aria-describedby="{id}-keys">
+		<div class="squares" role="grid" aria-label={t.board.label(t.variants[variant])} aria-describedby="{id}-keys">
 			{#each rows as row, y (row[0])}
 				<div role="row">
 					{#each row as square, x (square)}
@@ -348,7 +350,7 @@
 		</p>
 
 		<dialog bind:this={picker} onclose={pickerClosed} aria-labelledby="{id}-promote">
-			<h2 id="{id}-promote">{optional ? en.board.promoteOr.title : en.board.promote}</h2>
+			<h2 id="{id}-promote">{optional ? t.board.promoteOr.title : t.board.promote}</h2>
 			<div class="choices">
 				{#each choices as move (move.uci)}
 					<button type="button" onclick={() => promote(move.uci)}>
@@ -357,11 +359,11 @@
 					</button>
 				{/each}
 			</div>
-			<button type="button" class="cancel" onclick={() => picker.close()}>{en.board.cancel}</button>
+			<button type="button" class="cancel" onclick={() => picker.close()}>{t.board.cancel}</button>
 		</dialog>
 	</div>
 	{@render hand(orientation)}
-	<p class={['keys', { shown: byKeys }]} id="{id}-keys">{en.board.keys(!!size.hands)}</p>
+	<p class={['keys', { shown: byKeys }]} id="{id}-keys">{t.board.keys(!!size.hands)}</p>
 </div>
 
 <style>

@@ -2,41 +2,43 @@
 	import Table from '#lib/play/Table.svelte';
 	import { discordUrl } from '#lib/site/links.ts';
 	import Head from '#lib/site/Head.svelte';
-	import { en } from '#lib/text/en.ts';
+	import { to, words } from '#lib/text/index.ts';
+
+	const t = $derived(words());
 </script>
 
-<Head description={en.home.description} image="home" />
+<Head description={t.home.description} image="home" />
 
 <main id="main" tabindex="-1">
 	<Table variant="atomic" computer="simple">
 		{#snippet intro()}
 			<h1>
-				{#each en.home.headline as line (line)}<span>{line} </span>{/each}
+				{#each t.home.headline as line (line)}<span>{line} </span>{/each}
 			</h1>
-			<p>{en.home.hint}</p>
+			<p>{t.home.hint}</p>
 		{/snippet}
 		{#snippet extra()}
 			<div class="actions">
-				<a class="action main" href="/atomic">{en.rules.atomic.how}</a>
-				<a class="action" href={discordUrl}>{en.home.discord}</a>
+				<a class="action main" href={to('/atomic')}>{t.rules.atomic.how}</a>
+				<a class="action" href={discordUrl}>{t.home.discord}</a>
 			</div>
-			<p class="about">{en.home.about}</p>
+			<p class="about">{t.home.about}</p>
 		{/snippet}
 	</Table>
 
 	<section aria-labelledby="variants">
 		<div>
-			<h2 id="variants">{en.variantsPage.title}</h2>
-			<p>{en.variantsPage.teaser}</p>
-			<a class="action" href="/variants">{en.variantsPage.see}</a>
+			<h2 id="variants">{t.variantsPage.title}</h2>
+			<p>{t.variantsPage.teaser}</p>
+			<a class="action" href={to('/variants')}>{t.variantsPage.see}</a>
 		</div>
 	</section>
 
 	<section aria-labelledby="puzzle">
 		<div>
-			<h2 id="puzzle">{en.puzzle.title}</h2>
-			<p>{en.puzzle.teaser}</p>
-			<a class="action" href="/puzzle">{en.puzzle.solveToday}</a>
+			<h2 id="puzzle">{t.puzzle.title}</h2>
+			<p>{t.puzzle.teaser}</p>
+			<a class="action" href={to('/puzzle')}>{t.puzzle.solveToday}</a>
 		</div>
 	</section>
 </main>

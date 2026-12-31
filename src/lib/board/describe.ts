@@ -1,11 +1,12 @@
 import type { Move, Side, VariantId } from '#lib/rules/index.ts';
 import { piecesIn } from '#lib/rules/position.ts';
-import { en } from '#lib/text/en.ts';
+import type { Text } from '#lib/text/en.ts';
+import { pieceName } from '#lib/text/pieces.ts';
 
 /** Says a move in words, for people who can't see the board. `before` and `after` are FENs. */
-export function describeMove(variant: VariantId, move: Move, before: string, after: string): string {
-	const say = en.moves;
-	const name = (letter: string) => en.pieces[variant][letter.toLowerCase()];
+export function describeMove(text: Text, variant: VariantId, move: Move, before: string, after: string): string {
+	const say = text.moves;
+	const name = (letter: string) => pieceName(text, variant, letter);
 	const side: Side = before.split(' ')[1] === 'w' ? 'white' : 'black';
 	if (move.kind === 'pass') return say.pass(side);
 	if (move.kind === 'drop') return say.drop(side, name(move.piece), move.to);

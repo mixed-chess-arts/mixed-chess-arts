@@ -7,10 +7,12 @@
 	import { mateIn, puzzleFor, type Puzzle } from '#lib/puzzles/index.ts';
 	import { loadRules } from '#lib/rules/index.ts';
 	import Head from '#lib/site/Head.svelte';
-	import { en } from '#lib/text/en.ts';
+	import { pieceName } from '#lib/text/pieces.ts';
+	import { words } from '#lib/text/index.ts';
 	import { symbols } from '#lib/variants/symbols.ts';
 
-	const text = en.puzzle;
+	const t = $derived(words());
+	const text = $derived(t.puzzle);
 	const pictures = Object.entries(boardPictures('chess')).map(([name, value]) => `${name}:${value}`).join(';');
 
 	// The page is built once, so today's puzzle has to be chosen in the browser.
@@ -36,7 +38,7 @@
 			if (today === puzzle) return;
 			attempt?.dispose();
 			puzzle = today;
-			attempt = new Attempt(rules, today);
+			attempt = new Attempt(t, rules, today);
 		} catch (error) {
 			console.error(error);
 			failed = true;
@@ -49,8 +51,8 @@
 	}
 
 	const say = $derived.by(() => {
-		if (failed) return en.play.failed;
-		if (!attempt || !puzzle) return en.play.loading;
+		if (failed) return t.play.failed;
+		if (!attempt || !puzzle) return t.play.loading;
 		const { solver, message, hint, wrong, hinted } = attempt;
 		switch (message) {
 			case 'watch':
@@ -64,7 +66,7 @@
 			case 'next':
 				return text.next(solver);
 			case 'hint':
-				return hint ? text.hinted(en.pieces[puzzle.variant][hint.piece], hint.square) : '';
+				return hint ? text.hinted(pieceName(t, puzzle.variant, hint.piece), hint.square) : '';
 			case 'showing':
 				return text.showing;
 			case 'solved':
@@ -106,7 +108,7 @@
 			{#if puzzle}
 				<!-- The symbol is decoration: the name beside it says the same. -->
 				<strong class="with-symbol">
-					<img src={symbols[puzzle.variant]} alt="" width="100" height="100" />{en.variants[puzzle.variant]}
+					<img src={symbols[puzzle.variant]} alt="" width="100" height="100" />{t.variants[puzzle.variant]}
 				</strong>
 			{/if}
 			{#if attempt && puzzle}<span>{text.goal(attempt.solver, mateIn(puzzle))}</span>{/if}
@@ -118,7 +120,7 @@
 		<div class="actions">
 			<!-- aria-disabled, not disabled: a disabled button drops the keyboard's place on the page. -->
 			{#if failed}
-				<button type="button" class="action main" onclick={load}>{en.play.retry}</button>
+				<button type="button" class="action main" onclick={load}>{t.play.retry}</button>
 			{:else}
 				<button
 					type="button"

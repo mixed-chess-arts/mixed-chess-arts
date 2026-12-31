@@ -13,5 +13,10 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
 
+# The same pages in other languages, such as /ja/play/atomic.
+/:lang/play/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
 /_app/immutable/assets/stockfish*
   Cross-Origin-Embedder-Policy: require-corp

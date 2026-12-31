@@ -3,11 +3,12 @@
 	import { boards, boardShape } from '#lib/board/boards.ts';
 	import { boardPictures } from '#lib/board/shapes.ts';
 	import Head from '#lib/site/Head.svelte';
-	import { en } from '#lib/text/en.ts';
+	import { to, words } from '#lib/text/index.ts';
 	import { playable, rulesPages, type PlayableVariant } from '#lib/variants/index.ts';
 	import { symbols } from '#lib/variants/symbols.ts';
 
-	const text = en.variantsPage;
+	const t = $derived(words());
+	const text = $derived(t.variantsPage);
 	const pictures = (variant: PlayableVariant) =>
 		Object.entries(boardPictures(variant)).map(([name, value]) => `${name}:${value}`).join(';');
 </script>
@@ -23,11 +24,11 @@
 			<li>
 				<!-- Decoration: the words below say the same thing. -->
 				<div class="cover" style="{pictures(variant)};{boardShape(boards[variant])}"><Diagram {variant} {...rulesPages[variant].cover} /></div>
-				<h2 class="with-symbol"><img src={symbols[variant]} alt="" width="100" height="100" />{en.variants[variant]}</h2>
-				<p>{en.rules[variant].summary}</p>
+				<h2 class="with-symbol"><img src={symbols[variant]} alt="" width="100" height="100" />{t.variants[variant]}</h2>
+				<p>{t.rules[variant].summary}</p>
 				<div class="actions">
-					<a class="action main" href="/play/{variant}" data-sveltekit-reload>{en.rules[variant].play}</a>
-					<a class="action" href="/{variant}">{en.rules[variant].how}</a>
+					<a class="action main" href={to(`/play/${variant}`)} data-sveltekit-reload>{t.rules[variant].play}</a>
+					<a class="action" href={to(`/${variant}`)}>{t.rules[variant].how}</a>
 				</div>
 			</li>
 		{/each}

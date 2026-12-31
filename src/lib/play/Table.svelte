@@ -8,10 +8,12 @@
 	import { boardPictures, type BoardVariant } from '#lib/board/shapes.ts';
 	import { forgetEngine, levelsFor, loadEngine, pickMove } from '#lib/engine/index.ts';
 	import { janggiStart, loadRules, type Game, type Side } from '#lib/rules/index.ts';
-	import { en } from '#lib/text/en.ts';
+	import { number, words } from '#lib/text/index.ts';
+	import { pieceName } from '#lib/text/pieces.ts';
 	import { Match } from './match.svelte.ts';
 	import { chooseMove } from './opponent.ts';
 
+	const t = $derived(words());
 	interface Props {
 		/** Fixed for the life of the component. Moving to another variant is a full page load. */
 		variant: BoardVariant;
@@ -51,7 +53,7 @@
 		failed = false;
 		try {
 			const rules = await loadRules();
-			if (!closed) match = new Match(rules, variant, computer && { side: 'black', choose: computer === 'engine' ? askEngine : (game) => chooseMove(game) });
+			if (!closed) match = new Match(t, rules, variant, computer && { side: 'black', choose: computer === 'engine' ? askEngine : (game) => chooseMove(game) });
 		} catch (error) {
 			console.error(error);
 			failed = true;
@@ -93,7 +95,7 @@
 	}
 
 	function mayRestart({ now }: Match): boolean {
-		return !now.canUndo || now.status.over || confirm(en.play.confirmNewGame);
+		return !now.canUndo || now.status.over || confirm(t.play.confirmNewGame);
 	}
 
 	// Janggi: before you move, you may swap the horse and elephant on either side.
@@ -105,7 +107,7 @@
 		const sides: Side[] = computer && match?.computer ? [other(match.computer)] : ['white', 'black'];
 		const ends = orientation === 'white' ? (['a', 'i'] as const) : (['i', 'a'] as const);
 		return sides.flatMap((side) =>
-			ends.map((end, index) => ({ side, end, label: en.play.swap(computer ? null : side, index === 0 ? 'left' : 'right') }))
+			ends.map((end, index) => ({ side, end, label: t.play.swap(computer ? null : side, index === 0 ? 'left' : 'right') }))
 		);
 	});
 
@@ -119,18 +121,18 @@
 	const other = (side: Side): Side => (side === 'white' ? 'black' : 'white');
 
 	const headline = $derived.by(() => {
-		if (failed) return en.play.failed;
-		if (!match) return en.play.loading;
-		if (match.stuck) return en.play.stuck;
+		if (failed) return t.play.failed;
+		if (!match) return t.play.loading;
+		if (match.stuck) return t.play.stuck;
 		const { status } = match.now;
 		if (!status.over) {
-			if (!computer) return en.play.toMove(status.turn);
-			if (status.turn !== match.computer) return en.play.yourMove;
-			return preparing ? en.play.preparing : en.play.thinking(status.turn);
+			if (!computer) return t.play.toMove(status.turn);
+			if (status.turn !== match.computer) return t.play.yourMove;
+			return preparing ? t.play.preparing : t.play.thinking(status.turn);
 		}
-		if (!status.winner) return en.play.draw;
-		if (!computer) return en.play.wins(status.winner);
-		return status.winner === match.computer ? en.play.youLose : en.play.youWin;
+		if (!status.winner) return t.play.draw;
+		if (!computer) return t.play.wins(status.winner);
+		return status.winner === match.computer ? t.play.youLose : t.play.youWin;
 	});
 	const detail = $derived.by(() => {
 		if (!match) return '';
@@ -139,13 +141,13 @@
 			// Endless checks lose whatever the score, so compare rather than assume.
 			const onPoints = !!points && status.reason !== 'checkmate' && status.winner === (points.white > points.black ? 'white' : 'black');
 			const onlyCaptures = variant === 'xiangqi' || variant === 'janggi';
-			const reason = en.endReason(status.reason, status.winner, turn, onlyCaptures ? null : en.pieces[variant].p, onPoints, variant === 'shogi' ? 'four' : 'three');
-			return onPoints ? `${reason} ${en.play.pointsDecide}` : reason;
+			const reason = t.endReason(status.reason, status.winner, turn, onlyCaptures ? null : pieceName(t, variant, 'p'), onPoints, variant === 'shogi' ? 4 : 3);
+			return onPoints ? `${reason} ${t.play.pointsDecide}` : reason;
 		}
-		if (mustCapture) return en.play.mustCapture;
-		if (facing) return en.play.facing;
-		if (status.check) return en.play.check;
-		return lastMove?.kind === 'pass' ? en.play.passed(other(turn)) : '';
+		if (mustCapture) return t.play.mustCapture;
+		if (facing) return t.play.facing;
+		if (status.check) return t.play.check;
+		return lastMove?.kind === 'pass' ? t.play.passed(other(turn)) : '';
 	});
 	const over = $derived(match?.now.status.over ?? false);
 </script>
@@ -186,35 +188,35 @@
 		</p>
 		<div class="buttons">
 			{#if failed}
-				<button type="button" class="main" onclick={retry}>{en.play.retry}</button>
+				<button type="button" class="main" onclick={retry}>{t.play.retry}</button>
 			{:else}
 				{#if match?.stuck}
-					<button type="button" class="main" onclick={retry}>{en.play.retry}</button>
+					<button type="button" class="main" onclick={retry}>{t.play.retry}</button>
 				{/if}
 				<!-- aria-disabled, not disabled: a disabled button drops the keyboard's place on the page. -->
-				<button type="button" aria-disabled={!match?.now.canUndo} onclick={() => match?.undo()}>{en.play.undo}</button>
+				<button type="button" aria-disabled={!match?.now.canUndo} onclick={() => match?.undo()}>{t.play.undo}</button>
 				{#if variant === 'janggi'}
-					<button type="button" aria-disabled={!pass} onclick={() => pass && match?.play(pass.uci)}>{en.play.pass}</button>
+					<button type="button" aria-disabled={!pass} onclick={() => pass && match?.play(pass.uci)}>{t.play.pass}</button>
 				{/if}
 				{#if !computer}
 					<button type="button" disabled={!match} onclick={() => (orientation = other(orientation))}>
-						{en.play.flip}
+						{t.play.flip}
 					</button>
 				{/if}
 				<button type="button" class={{ main: over }} aria-disabled={!match?.now.lastMove} onclick={newGame}>
-					{en.play.newGame}
+					{t.play.newGame}
 				</button>
 				{#if computer === 'engine'}
-					<button type="button" disabled={!match} onclick={swapSides}>{en.play.playAs(match?.computer ?? 'black')}</button>
+					<button type="button" disabled={!match} onclick={swapSides}>{t.play.playAs(match?.computer ?? 'black')}</button>
 				{/if}
 			{/if}
 		</div>
 		{#if match?.now.points}
-			<p class="points">{en.play.points(match.now.points)}</p>
+			<p class="points">{t.play.points({ white: number(match.now.points.white), black: number(match.now.points.black) })}</p>
 		{/if}
 		{#if choosing}
 			<fieldset>
-				<legend>{en.play.setup}</legend>
+				<legend>{t.play.setup}</legend>
 				<div class="buttons">
 					{#each swapButtons as { side, end, label } (side + end)}
 						<button type="button" aria-pressed={swaps[side][end]} onclick={() => swap(side, end)}>{label}</button>
@@ -225,13 +227,13 @@
 		{#if computer === 'engine'}
 			<!-- A new level counts from the computer's next move, so there is no need to start again. -->
 			<fieldset>
-				<legend>{en.play.level}</legend>
+				<legend>{t.play.level}</legend>
 				<div class="levels">
 					{#each levels as _, index (index)}
 						<label><input type="radio" name="level" value={index} bind:group={level} /><span>{index + 1}</span></label>
 					{/each}
 				</div>
-				<p aria-live="polite">{en.play.levels[levels[level].text]}</p>
+				<p aria-live="polite">{t.play.levels[levels[level].text]}</p>
 			</fieldset>
 		{/if}
 		{#if extra}

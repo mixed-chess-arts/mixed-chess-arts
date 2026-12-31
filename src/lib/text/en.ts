@@ -669,7 +669,10 @@ export const en = {
 		source: 'Source code',
 		qrAlt: 'QR code that opens the Discord',
 		qrCaption: 'Scan with your phone',
-		languages: 'Languages'
+		languages: 'Languages',
+		/** Shown below a translation until a fluent player has checked it. The second part is a link. */
+		unreviewed: 'This translation is new.',
+		tellUs: 'Tell us if something is wrong.'
 	},
 
 	/** Words in the pictures shown when someone shares a link. See scripts/share-images.mjs. */
@@ -897,4 +900,7 @@ export const en = {
 	}
 };
 
-export type Text = typeof en;
+type Pieces = typeof en.pieces;
+
+/** A translation may add a capital letter where White's piece has its own name, as in xiangqi: `k: '将', K: '帅'`. */
+export type Text = Omit<typeof en, 'pieces'> & { pieces: { [V in keyof Pieces]: Pieces[V] & { [white: Uppercase<string>]: string } } };

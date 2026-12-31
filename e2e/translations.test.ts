@@ -1,0 +1,81 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { overflowing } from './layout.ts';
+
+/** Update this when a language goes live. */
+const languages = [{ prefix: '/zh-hans', tag: 'zh-Hans', isNew: '这份翻译是新的。' }];
+
+const variants = ['atomic', 'antichess', 'chess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'];
+const paths = ['', '/variants', '/puzzle', '/licences', '/no-such-page', ...variants.flatMap((id) => [`/${id}`, `/play/${id}`, `/play/${id}/friend`])];
+
+test.beforeEach(({ context }) =>
+	context.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '' }))
+);
+
+async function open(page: Page, path: string, hasBoard: boolean) {
+	await page.goto(path);
+	if (hasBoard) await expect(page.locator('cg-board piece').first()).toBeVisible();
+}
+
+/** English words on screen or for screen readers, apart from names that stay in English. For languages that don't use our letters. */
+const english = (page: Page) =>
+	page.evaluate(() => {
+		const same = 'script, style, [translate=no], [lang]:not(html)';
+		const texts: (string | null)[] = [document.title];
+		const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+		while (walker.nextNode()) if (!walker.currentNode.parentElement!.closest(same)) texts.push(walker.currentNode.textContent);
+		for (const name of ['aria-label', 'alt', 'title']) {
+			for (const each of document.querySelectorAll(`[${name}]`)) if (!each.closest(same)) texts.push(each.getAttribute(name));
+		}
+		for (const each of document.querySelectorAll('meta[name=description], meta[property^="og:"]:is([property$=title], [property$=description], [property$=alt])')) {
+			texts.push(each.getAttribute('content'));
+		}
+		const names = /Mixed Chess Arts|Discord|Lichess|GNU Affero|SIL Open Font License|GPL|MIT|CC0|Esc/g;
+		return texts.filter((text) => /[a-z]{3}/i.test((text ?? '').replace(names, '')));
+	});
+
+for (const { prefix, tag, isNew } of languages) {
+	for (const path of paths) {
+		test(`${prefix}${path} has no English, fits a phone, and says it is new`, async ({ page }) => {
+			await open(page, prefix + path, path === '' || path === '/puzzle' || path.startsWith('/play'));
+			await expect(page.locator('html')).toHaveAttribute('lang', tag);
+			await expect(page.getByRole('contentinfo').getByText(isNew)).toBeVisible();
+			expect(await english(page)).toEqual([]);
+			expect(await overflowing(page)).toEqual([]);
+			const { violations } = await new AxeBuilder({ page }).exclude('iframe').analyze();
+			expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`)).toEqual([]);
+		});
+	}
+}
+
+async function press(page: Page, squares: string) {
+	for (const square of squares.split(' ')) {
+		await page.locator(`[data-square=${square}]`).focus();
+		await page.keyboard.press('Enter');
+		await page.waitForTimeout(150);
+	}
+}
+
+test('Chinese games are spoken in Chinese, with each side’s own names', async ({ page }) => {
+	const status = page.getByRole('status');
+	await open(page, '/zh-hans/play/xiangqi/friend', true);
+	await expect(page.locator('[data-square=e1]')).toHaveAccessibleName('e1，白方帅');
+	await expect(page.locator('[data-square=e10]')).toHaveAccessibleName('e10，黑方将');
+	await press(page, 'e4 e5 e7 e6');
+	await expect(status).toHaveText(/黑方卒，e7 到 e6。\s*轮到白方走。/);
+	await press(page, 'e5 e6');
+	await expect(status).toContainText('白方兵从 e5 吃 e6 的卒。');
+
+	await open(page, '/zh-hans/play/atomic/friend', true);
+	await press(page, 'g1 f3 a7 a6 f3 e5 a6 a5 e5 f7');
+	await expect(status).toContainText('它们爆炸了，一起炸掉的还有');
+	await expect(status).toContainText('白方获胜。');
+	await expect(status).toContainText('黑方的王被炸掉了。');
+
+	await open(page, '/zh-hans/play/shogi/friend', true);
+	await press(page, 'c3 c4 g7 g6 b2 h8');
+	await expect(page.getByRole('dialog')).toHaveAccessibleName('要升变吗？');
+	await page.keyboard.press('Enter');
+	await expect(status).toContainText('变成龙马。');
+	expect(await english(page)).toEqual([]);
+});

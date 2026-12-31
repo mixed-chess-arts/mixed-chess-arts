@@ -1,9 +1,13 @@
 /**
  * Makes the pictures shown when someone shares a link, in static/share. Run it again if a cover,
- * name or summary changes: npm run build, then npm run preview, then node scripts/share-images.mjs
+ * name or summary changes, or a language is added: npm run build, then npm run preview, then
+ * node scripts/share-images.mjs
  */
 import { chromium } from '@playwright/test';
-import { en } from '../src/lib/text/en.ts';
+import { mkdirSync } from 'node:fs';
+
+globalThis.__TEST_LANGUAGE__ = false; // vite.config.ts sets this in the site itself
+const { inLang, loadText, published } = await import('../src/lib/text/languages.ts');
 
 const site = process.argv[2] ?? 'http://localhost:4173';
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -12,13 +16,13 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 async function card(name, make) {
 	await page.evaluate(make.run, make.with);
 	await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((image) => image.decode())]));
-	await page.screenshot({ path: `static/share/${name}.png` });
+	await page.screenshot({ path: `static/share${name}.png` });
 }
 
 /** Runs in the page. Reuses the Variants page's own covers, so the pictures match the site. */
-function draw({ cover, title, text, size = 64 }) {
+function draw({ play, title, text, size = 64 }) {
 	const items = [...document.querySelectorAll('main li')];
-	const item = items.find((each) => each.querySelector('a').getAttribute('href') === `/play/${cover}`);
+	const item = items.find((each) => each.querySelector('a').getAttribute('href') === play);
 	const logo = document.querySelector('header img').src;
 	const symbol = title ? logo : item.querySelector('h2 img').src;
 	const name = title ?? item.querySelector('h2').textContent;
@@ -35,14 +39,19 @@ function draw({ cover, title, text, size = 64 }) {
 	document.body.replaceChildren(box);
 }
 
-const covers = ['atomic', 'antichess', 'chess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'].map((cover) => [cover, { cover }]);
-const others = [
-	['home', { cover: 'atomic', title: en.home.headline.join('<br>'), size: 58, text: en.share.home }],
-	['variants', { cover: 'xiangqi', title: en.share.variantsTitle, text: en.share.variants }],
-	['puzzle', { cover: 'chess', title: en.puzzle.title, text: en.share.puzzle }]
-];
-for (const [name, options] of [...covers, ...others]) {
-	await page.goto(`${site}/variants`);
-	await card(name, { run: draw, with: options });
+const variants = ['atomic', 'antichess', 'chess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'];
+for (const lang of published) {
+	const { home, puzzle, share } = await loadText(lang);
+	const cards = [
+		...variants.map((id) => [id, { cover: id }]),
+		['home', { cover: 'atomic', title: home.headline.join('<br>'), size: 58, text: share.home }],
+		['variants', { cover: 'xiangqi', title: share.variantsTitle, text: share.variants }],
+		['puzzle', { cover: 'chess', title: puzzle.title, text: share.puzzle }]
+	];
+	mkdirSync(`static/share${inLang(lang, '/')}`, { recursive: true });
+	for (const [name, { cover, ...words }] of cards) {
+		await page.goto(site + inLang(lang, '/variants'));
+		await card(inLang(lang, `/${name}`), { run: draw, with: { ...words, play: inLang(lang, `/play/${cover}`) } });
+	}
 }
 await browser.close();

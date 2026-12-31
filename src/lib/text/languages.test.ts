@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { en } from './en.ts';
 import fakeText, { fakeWords } from './fake.ts';
+import { pieceName } from './pieces.ts';
 import { inLang, languages, langOf, loadText, published, withFallback, withoutLang } from './languages.ts';
 
 /** The path of every word English has and `text` does not. */
@@ -45,4 +46,12 @@ it('treats an address in an unknown language as English', () => {
 it('makes fake words that are longer, and keeps squares', () => {
 	expect(fakeWords('Undo')).toBe('[Ûñdö öö]');
 	expect(fakeText.moves.move('white', fakeText.pieces.chess.p, 'e2', 'e4')).toMatch(/^\[Whîté \[páwñ öö\], e2 tö e4\. [ö ]+\]$/);
+});
+
+it('gives each side its own names in Chinese xiangqi and janggi, and one name elsewhere', async () => {
+	const text = await loadText('zh-hans');
+	expect(['K', 'k', 'P', 'p', 'R', 'r'].map((letter) => pieceName(text, 'xiangqi', letter))).toEqual(['帅', '将', '兵', '卒', '车', '车']);
+	expect(['K', 'k', 'P', 'p'].map((letter) => pieceName(text, 'janggi', letter))).toEqual(['楚将', '汉将', '卒', '兵']);
+	expect(['K', 'k', '+R', '+r'].map((letter) => pieceName(text, 'shogi', letter))).toEqual(['玉将', '玉将', '龙王', '龙王']);
+	expect(pieceName(en, 'xiangqi', 'K')).toBe('king');
 });

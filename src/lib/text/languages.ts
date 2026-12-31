@@ -9,12 +9,14 @@ interface Language {
 	name: string;
 	/** Fetches its words. Adding this publishes the language: its pages, its links and its place in the sitemap. */
 	load?: () => Promise<{ default: Text }>;
+	/** The fluent player who checked it. Until then, the footer says the translation is new. */
+	reviewedBy?: string;
 }
 
 /** Every language, in the order the footer lists them. The key is the first part of its addresses. */
 export const languages: Record<Lang, Language> = {
 	en: { tag: 'en', name: 'English', load: async () => ({ default: en }) },
-	'zh-hans': { tag: 'zh-Hans', name: '简体中文' },
+	'zh-hans': { tag: 'zh-Hans', name: '简体中文', load: () => import('./zh-hans.ts') },
 	'zh-hant': { tag: 'zh-Hant', name: '繁體中文' },
 	ja: { tag: 'ja', name: '日本語' },
 	ko: { tag: 'ko', name: '한국어' },
@@ -47,7 +49,7 @@ export function withFallback<T extends object>(text: Partial<T> | undefined, eng
 		const isGroup = typeof value === 'object' && !Array.isArray(value);
 		return [key, isGroup ? withFallback(own as object | undefined, value) : own || value];
 	});
-	return Object.fromEntries(filled) as T;
+	return { ...text, ...(Object.fromEntries(filled) as T) };
 }
 
 export async function loadText(lang: Lang): Promise<Text> {

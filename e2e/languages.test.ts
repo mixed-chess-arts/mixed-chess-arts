@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { overflowing } from './layout.ts';
 
 // The browser tests build one extra, made-up language with longer words. The live site does not have it.
 test.skip(!process.env.TEST_LANGUAGE, 'needs a build with TEST_LANGUAGE');
@@ -41,20 +42,6 @@ const leftovers = (page: Page) =>
 			look(document.querySelector(`meta[name="${name}"], meta[property="${name}"]`)?.getAttribute('content') ?? 'missing');
 		}
 		return found;
-	});
-
-/** Anything wider than the screen, and any button or link whose words do not fit in it. */
-const overflowing = (page: Page) =>
-	page.evaluate(() => {
-		const screen = 360; // not innerWidth, which grows to fit a page that is too wide
-		const wide = document.documentElement.scrollWidth > screen ? [`page is ${document.documentElement.scrollWidth}px wide`] : [];
-		const boxes = [...document.querySelectorAll<HTMLElement>('h1, h2, h3, p, a, button, legend, label')];
-		const out = boxes.filter((each) => {
-			if (!each.checkVisibility() || each.closest('.sr-only, .skip, .squares')) return false;
-			const { left, right } = each.getBoundingClientRect();
-			return left < -1 || right > screen + 1 || each.scrollWidth > each.clientWidth + 1 && getComputedStyle(each).display !== 'inline';
-		});
-		return [...wide, ...out.map((each) => each.outerHTML.slice(0, 160))];
 	});
 
 for (const path of paths) {

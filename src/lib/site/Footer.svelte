@@ -36,6 +36,9 @@
 			{/each}
 		</nav>
 	{/if}
+	{#if lang() !== 'en' && !languages[lang()].reviewedBy}
+		<p class="new">{t.footer.unreviewed} <a href={discordUrl}>{t.footer.tellUs}</a></p>
+	{/if}
 </footer>
 
 <style>
@@ -75,6 +78,20 @@
 	nav a[aria-current] {
 		font-weight: 700;
 		text-decoration: none;
+	}
+
+	.new {
+		box-sizing: border-box;
+		max-width: 1360px;
+		margin: 0 auto;
+		padding: 0 16px 24px;
+		font-size: 15px;
+	}
+
+	.new a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
 	}
 
 	h2 {
@@ -118,6 +135,10 @@
 
 		nav {
 			padding: 12px 40px;
+		}
+
+		.new {
+			padding: 0 40px 24px;
 		}
 
 		figure {

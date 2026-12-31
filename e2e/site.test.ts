@@ -1,0 +1,93 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const status = (page: Page) => page.getByRole('status');
+const pieces = (page: Page) => page.locator('cg-board piece:not(.fading)');
+const square = (page: Page, name: string) => page.locator(`[data-square=${name}]`);
+
+async function tap(page: Page, name: string) {
+	const box = (await page.locator('cg-board').boundingBox())!;
+	const size = box.width / 8;
+	await page.touchscreen.tap(box.x + ('abcdefgh'.indexOf(name[0]) + 0.5) * size, box.y + (8.5 - Number(name[1])) * size);
+}
+
+async function move(page: Page, uci: string) {
+	await tap(page, uci.slice(0, 2));
+	await expect(page.locator('cg-board square.selected')).toHaveCount(1);
+	await tap(page, uci.slice(2));
+}
+
+test.beforeEach(({ page }) => {
+	page.on('pageerror', (error) => {
+		throw error;
+	});
+});
+
+test('the home page board can be played straight away, and the computer replies', async ({ page }) => {
+	await page.goto('/');
+	await expect(pieces(page)).toHaveCount(32);
+	await expect(status(page)).toContainText('Your move.');
+
+	await move(page, 'e2e4');
+	await expect(status(page)).toContainText('Black is thinking.');
+	await expect(status(page)).toContainText('Your move.');
+	await expect(square(page, 'e4')).toHaveAccessibleName('e4, white pawn');
+
+	// Undo goes back to your own last turn, not the computer's.
+	await page.getByRole('button', { name: 'Undo' }).tap();
+	await expect(status(page)).toContainText('Your move.');
+	await expect(square(page, 'e2')).toHaveAccessibleName('e2, white pawn');
+	await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
+});
+
+test('undo while the computer is thinking cancels its reply', async ({ page }) => {
+	await page.goto('/');
+	await expect(pieces(page)).toHaveCount(32);
+	await move(page, 'e2e4');
+	await page.getByRole('button', { name: 'Undo' }).tap();
+	await page.waitForTimeout(1000);
+	await expect(status(page)).toContainText('Your move.');
+	await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
+});
+
+test('the home page game can be won', async ({ page }) => {
+	// The same "random" numbers every time, so the computer plays the same game.
+	await page.addInitScript(() => (Math.random = () => 0));
+	await page.goto('/');
+	await expect(pieces(page)).toHaveCount(32);
+	for (const uci of ['g1f3', 'f3e5']) {
+		await move(page, uci);
+		await expect(status(page)).toContainText('Black is thinking.');
+		await expect(status(page)).toContainText('Your move.');
+		await page.waitForTimeout(300);
+	}
+	await move(page, 'e5f7');
+	await expect(status(page)).toContainText('You win.');
+	await expect(status(page)).toContainText('The black king exploded.');
+});
+
+test('the rules page shows seven pictures and leads to both boards', async ({ page }) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: 'How atomic works' }).tap();
+	await expect(page).toHaveURL('/atomic');
+	await expect(page.getByRole('img', { name: /./ }).filter({ has: page.locator('svg') })).toHaveCount(7);
+	await expect(page.getByRole('link', { name: 'Atomic', exact: true })).toHaveAttribute('aria-current', 'page');
+
+	await page.getByRole('link', { name: 'Play a friend on one screen' }).first().tap();
+	await expect(status(page)).toContainText('White to move.');
+	await page.goBack();
+	await page.getByRole('link', { name: 'Play the computer' }).first().tap();
+	await expect(status(page)).toContainText('Your move.');
+});
+
+for (const path of ['/', '/atomic', '/play/atomic']) {
+	test(`${path} fits 360 px, uses Archivo and links to the Discord`, async ({ page }) => {
+		await page.goto(path);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+		await page.evaluate(() => document.fonts.ready);
+		expect(await page.evaluate(() => [...document.fonts].some((font) => font.family.includes('Archivo') && font.status === 'loaded'))).toBe(true);
+		for (const link of await page.locator('header a, a.action').all()) {
+			expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+		}
+		await expect(page.getByRole('link', { name: 'Open Discord' })).toHaveAttribute('href', 'https://discord.gg/7dsdcS5m85');
+	});
+}

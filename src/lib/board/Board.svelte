@@ -25,13 +25,15 @@
 		lastMove?: Move | null;
 		/** Atomic: the explosion the last move caused. */
 		blast?: Blast | null;
+		/** The game has ended, so the last explosion stays on the board. */
+		over?: boolean;
 		orientation?: Side;
 		onmove: (uci: string) => void;
 	}
 
 	// $props() reads what the parent passes in, like a React component's props.
 	let {
-		variant, fen, turn, moves, check = false, lastMove = null, blast = null, orientation = 'white', onmove
+		variant, fen, turn, moves, check = false, lastMove = null, blast = null, over = false, orientation = 'white', onmove
 	}: Props = $props();
 
 	/** Time for the capturing piece to arrive before it blows up. */
@@ -203,7 +205,7 @@
 	<div class="ground" bind:this={ground}></div>
 
 	{#if blastAt}
-		<svg class={['blast', { stays: moves.length === 0 }]} viewBox="0 0 8 8" aria-hidden="true">
+		<svg class={['blast', { stays: over }]} viewBox="0 0 8 8" aria-hidden="true">
 			<g transform="translate({blastAt.x} {blastAt.y})">
 				<g class="mark">
 					<path class="edge" d={blastRing + blastBurst} />

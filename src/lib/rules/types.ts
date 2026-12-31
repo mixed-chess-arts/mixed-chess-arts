@@ -48,7 +48,7 @@ export type EndReason =
 	| 'move-limit'
 	/**
 	 * The same position came up too often. Usually a draw. If there is a winner, janggi
-	 * decided it on points, and xiangqi and shogi punished the side forcing the repeat.
+	 * decided it on points, or the side forcing the repeat was punished.
 	 */
 	| 'repetition';
 

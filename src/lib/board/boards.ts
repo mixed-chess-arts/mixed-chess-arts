@@ -14,7 +14,8 @@ export const boards: Record<BoardVariant, BoardSize & { start: string }> = {
 	antichess: { ...western, start: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR' },
 	atomic: { ...western, start: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR' },
 	chaturanga: { ...western, start: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR' },
-	xiangqi: { width: 9, height: 10, start: 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR' }
+	xiangqi: { width: 9, height: 10, start: 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR' },
+	janggi: { width: 9, height: 10, start: 'rnba1abnr/4k4/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/4K4/RNBA1ABNR' }
 };
 
 export const files = 'abcdefghi';

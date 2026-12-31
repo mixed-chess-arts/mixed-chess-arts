@@ -48,6 +48,15 @@ const variants: Variant[] = [
 		ending: ['White wins.', 'Checkmate.']
 	},
 	{
+		id: 'janggi',
+		name: 'Janggi',
+		steps: 21,
+		opening: 'a4a5',
+		// From src/lib/rules/janggi.test.ts.
+		game: 'e2d3 e9e10 i1i2 d10d9 i2f2 e10d10 f2f10',
+		ending: ['White wins.', 'Checkmate.']
+	},
+	{
 		id: 'chaturanga',
 		name: 'Chaturanga',
 		steps: 12,
@@ -195,7 +204,7 @@ test('xiangqi: points on rank 10 work by touch, keyboard and on a flipped board'
 	await expect(square(page, 'e10')).toHaveAccessibleName('e10, black king');
 	await expect(square(page, 'h3')).toHaveAccessibleName('h3, white cannon');
 
-	// The cannon jumps its own side's target, and captures on rank 10.
+	// The white cannon jumps the black one, and captures on rank 10.
 	await tap(page, 'h3');
 	await expect(square(page, 'h10')).toHaveAccessibleName('h10, black horse, can move here');
 	await expect(square(page, 'h8')).toHaveAccessibleName('h8, black cannon');
@@ -224,4 +233,57 @@ test('xiangqi: points are as big as a 360 px phone allows, and square', async ({
 	for (const each of await page.locator('.buttons button, .levels label').all()) {
 		expect((await each.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 	}
+});
+
+test('janggi: choose a setup, and the computer plays on from it', async ({ page }) => {
+	await open(page, '/play/janggi');
+	const left = page.getByRole('button', { name: 'Left', exact: true });
+	await expect(square(page, 'b1')).toHaveAccessibleName('b1, white horse');
+	await left.tap();
+	await expect(left).toHaveAttribute('aria-pressed', 'true');
+	await expect(square(page, 'b1')).toHaveAccessibleName('b1, white elephant');
+	await expect(square(page, 'c1')).toHaveAccessibleName('c1, white horse');
+	await expect(square(page, 'g1')).toHaveAccessibleName('g1, white elephant');
+
+	await page.locator('cg-board').evaluate((board) => board.scrollIntoView({ block: 'center' }));
+	await move(page, 'a4a5');
+	await expect(left).toHaveCount(0);
+	await expect(status(page)).toContainText('Your move.', { timeout: 10_000 });
+	await page.getByRole('button', { name: 'Undo' }).tap();
+	await expect(square(page, 'b1')).toHaveAccessibleName('b1, white elephant');
+	await left.tap();
+	await expect(square(page, 'b1')).toHaveAccessibleName('b1, white horse');
+});
+
+test('janggi: Black can choose a setup too, and left is as you see it', async ({ page }) => {
+	await open(page, '/play/janggi');
+	await page.getByRole('button', { name: 'Play Black' }).tap();
+	await expect(status(page)).toContainText('Your move.', { timeout: 10_000 });
+	await page.getByRole('button', { name: 'Left', exact: true }).tap();
+	await expect(square(page, 'h10')).toHaveAccessibleName('h10, black elephant');
+	await expect(square(page, 'b10')).toHaveAccessibleName('b10, black horse');
+	await expect(status(page)).toContainText('Your move.', { timeout: 10_000 });
+});
+
+test('janggi: two passes end the game on points', async ({ page }) => {
+	await open(page, '/play/janggi/friend');
+	const pass = page.getByRole('button', { name: 'Pass', exact: true });
+	await expect(page.getByText('Points: White 72, Black 73.5.')).toBeVisible();
+	await pass.tap();
+	await expect(status(page)).toContainText('Black to move. White passed.');
+	await pass.tap();
+	await expect(status(page)).toContainText('Black wins.');
+	await expect(status(page)).toContainText('Points decide.');
+	await expect(pass).toBeDisabled();
+	await page.getByRole('button', { name: 'Undo' }).tap();
+	await expect(status(page)).toContainText('Black to move. White passed.');
+});
+
+test('janggi: when the kings face, break it or pass', async ({ page }) => {
+	await open(page, '/play/janggi/friend');
+	await playBoth(page, 'e4d4 e7d7');
+	await expect(status(page)).toContainText('White to move. The kings face each other.');
+	await page.getByRole('button', { name: 'Pass', exact: true }).tap();
+	await expect(status(page)).toContainText('Black wins.');
+	await expect(status(page)).toContainText('Points decide.');
 });

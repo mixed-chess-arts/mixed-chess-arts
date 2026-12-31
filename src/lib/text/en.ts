@@ -401,6 +401,124 @@ const rules = {
 				picture: 'Each side has a king and a rook.'
 			}
 		}
+	},
+
+	janggi: {
+		how: 'How janggi works',
+		play: 'Play janggi',
+		summary: 'Korean chess. No river, and cannons always jump. You can pass, and points can decide the game.',
+		description: 'The rules of janggi, or Korean chess, in short steps with pictures. No need to read Korean or Chinese characters.',
+		intro: 'Janggi is Korean chess. It looks like xiangqi, but there is no river, cannons always jump, and you can pass.',
+		playIntro: 'Korean chess against the computer. Trap its king, or win on points.',
+		friendTitle: 'Janggi for two',
+		friendIntro: 'Korean chess for two players on one screen. Trap the enemy king, or win on points.',
+		steps: {
+			setup: {
+				title: 'Sixteen pieces each',
+				text: 'Pieces sit where the lines cross. White moves first. Trap the enemy king to win.',
+				picture: 'The starting position. From left to right along the back row: rook, horse, elephant, guard, gap, guard, elephant, horse, rook. The king stands in front of the gap, with two cannons and five soldiers ahead.'
+			},
+			palace: {
+				title: 'The palace',
+				text: 'The king starts in the centre. He and his guards never leave this box with the diagonal lines.',
+				picture: 'The two palaces are outlined. Each is three points wide and three deep, with a king in the centre and two guards behind him.'
+			},
+			chooseSetup: {
+				title: 'Choose your setup',
+				text: 'Before your first move, you may swap the horse and elephant on either side.',
+				picture: 'The starting position, but White has swapped the horse and elephant on the left. The elephant is now on b1 and the horse on c1.'
+			},
+			king: {
+				title: 'King',
+				text: 'One step along any line in the palace, diagonals too.',
+				picture: 'A white king on e2, the centre of the palace, can move to all eight points around him.'
+			},
+			guard: {
+				title: 'Guard',
+				text: 'It moves like the king. The diagonals only touch the corners and the centre.',
+				picture: 'A white guard on d3, a corner of the palace, can move to d2, e2 and e3.'
+			},
+			rook: {
+				title: 'Rook',
+				text: 'Any distance in a straight line. The strongest piece.',
+				picture: 'A white rook on c4 can move along its row and column, and can take the horse on h4.'
+			},
+			rookPalace: {
+				title: 'Palace diagonals',
+				text: 'Inside a palace, rooks and cannons can also use the diagonal lines.',
+				picture: 'A white rook on d8, a corner of the black palace, can slide through the centre to take the guard on f10.'
+			},
+			horse: {
+				title: 'Horse',
+				text: 'One point straight, then one diagonally outward.',
+				picture: 'A white horse on e4 can move to eight points.'
+			},
+			horseBlocked: {
+				title: 'Horses can be blocked',
+				text: 'It can’t jump like a chess knight. Block the first step, and those moves are gone.',
+				picture: 'A white soldier on e5 stops the white horse on e4 from reaching d6 and f6. The other six moves are still there.'
+			},
+			elephant: {
+				title: 'Elephant',
+				text: 'One point straight, then two diagonally outward. There is no river, so it can go anywhere.',
+				picture: 'A white elephant on e4 can move to eight points, each three rows or three columns away.'
+			},
+			elephantBlocked: {
+				title: 'Elephants can be blocked',
+				text: 'Any piece along that path blocks it.',
+				picture: 'A black soldier on f6 stops the white elephant on e4 from reaching g7. The other seven moves are still there.'
+			},
+			cannon: {
+				title: 'Cannon',
+				text: 'It must jump exactly one piece. Not only to capture. Even to move.',
+				picture: 'A white cannon on c1 jumps the soldier on c4. It can land on c5, c6 or c7, or take the horse on c8.'
+			},
+			cannonLimits: {
+				title: 'Cannons ignore cannons',
+				text: 'A cannon can never jump another cannon, and can never capture one.',
+				picture: 'A white cannon on g2 can’t jump the black cannon on g5 to take the soldier on g8. It can jump the soldier on e2, but can’t take the cannon on b2.'
+			},
+			soldier: {
+				title: 'Soldier',
+				text: 'One step forward or sideways, right from the start. Never backwards.',
+				picture: 'A white soldier on e4 can move to d4, e5 or f4.'
+			},
+			soldierPalace: {
+				title: 'Soldiers in the palace',
+				text: 'In the enemy palace, a soldier can go forward along the diagonals too.',
+				picture: 'A white soldier on d8, a corner of the black palace, can move to c8, d9, e8 or e9.'
+			},
+			pass: {
+				title: 'You can pass',
+				text: 'Skip your turn any time you are not in check. If both players pass in a row, the game ends and points decide.',
+				picture: 'White has a king and a soldier against a king and a rook. The white king is not in check, so White may pass.'
+			},
+			facingKings: {
+				title: 'When the kings face',
+				text: 'This is called bikjang. The next player must break it, or pass. A pass ends the game right there, and points decide.',
+				picture: 'The kings stand on e2 and e9 with nothing between them. The black king can step to d9, d10, f8, f9 or f10.'
+			},
+			points: {
+				title: 'Count the points',
+				text: 'Add up what each player has left. Whoever moves second gets 1.5 extra, so nobody ties.',
+				picture: 'Rook 13, cannon 7, horse 5, elephant 3, guard 3, soldier 2.'
+			},
+			checkmate: {
+				title: 'Checkmate wins',
+				text: 'The king is attacked and has no way out. There is no stalemate, because you can pass instead.',
+				picture: 'A white rook on i10 attacks the black king on e10, and a rook on a9 guards the row in front of him.'
+			},
+			noDraws: {
+				title: 'There are no draws',
+				text: 'Points also decide after the same position three times, fifty moves each with no capture, or too few pieces left to win.',
+				picture: 'Each side has a king and a rook. The points are level, so the 1.5 extra decides it for Black.'
+			},
+			endlessChecks: {
+				title: 'No endless checks',
+				text: 'Keep repeating the same check, and you lose, whatever the points say.',
+				picture: 'A white rook on i10 checks the black king on e10. He can only step to e9, where the rook can check him again.'
+			}
+		}
 	}
 } satisfies Record<PlayableVariant, VariantText>;
 
@@ -457,10 +575,10 @@ export const en = {
 
 	variantsPage: {
 		title: 'Variants',
-		description: 'Play atomic, antichess, Western chess, chaturanga and xiangqi in your browser, free and with no account.',
-		intro: 'Five of the seven are ready to play. White always moves first.',
-		next: 'Coming next: janggi (Korean chess) and shogi (Japanese chess).',
-		teaser: 'Lose all your pieces to win, or fire a cannon across a river. Five variants are ready to play.',
+		description: 'Play atomic, antichess, Western chess, chaturanga, xiangqi and janggi in your browser, free and with no account.',
+		intro: 'Six of the seven are ready to play. White always moves first.',
+		next: 'Coming next: shogi (Japanese chess).',
+		teaser: 'Lose all your pieces to win, or fire a cannon across a river. Six variants are ready to play.',
 		see: 'See the variants'
 	},
 
@@ -472,6 +590,7 @@ export const en = {
 			pieces: 'The pieces',
 			special: 'Special moves',
 			limits: 'Two special rules',
+			points: 'Passing and points',
 			endings: 'How it ends'
 		}
 	},
@@ -483,7 +602,8 @@ export const en = {
 		antichess: 'Antichess',
 		atomic: 'Atomic',
 		chaturanga: 'Chaturanga',
-		xiangqi: 'Xiangqi'
+		xiangqi: 'Xiangqi',
+		janggi: 'Janggi'
 	},
 
 	/** Piece names by ffish's letters. ffish writes chaturanga's elephant as b and minister as q. */
@@ -492,7 +612,8 @@ export const en = {
 		antichess: western,
 		atomic: western,
 		chaturanga: { p: 'soldier', n: 'horse', b: 'elephant', r: 'rook', q: 'minister', k: 'king' },
-		xiangqi: { p: 'soldier', a: 'guard', b: 'elephant', c: 'cannon', n: 'horse', r: 'rook', k: 'king' }
+		xiangqi: { p: 'soldier', a: 'guard', b: 'elephant', c: 'cannon', n: 'horse', r: 'rook', k: 'king' },
+		janggi: { p: 'soldier', a: 'guard', b: 'elephant', c: 'cannon', n: 'horse', r: 'rook', k: 'king' }
 	} as Record<string, Record<string, string>>,
 
 	board: {
@@ -514,6 +635,13 @@ export const en = {
 		toMove: (side: Side) => `${sideName[side]} to move.`,
 		check: 'Check.',
 		mustCapture: 'You must capture.',
+		pass: 'Pass',
+		passed: (side: Side) => `${sideName[side]} passed. If you pass too, the game ends and points decide.`,
+		facing: 'The kings face each other. Break it, or pass and let points decide.',
+		points: ({ white, black }: Record<Side, number>) => `Points: White ${white}, Black ${black}.`,
+		pointsDecide: 'Points decide.',
+		setup: 'Before you move: swap a horse and elephant',
+		swap: (side: Side | null, end: 'left' | 'right') => (side ? `${sideName[side]}, ${end}` : end === 'left' ? 'Left' : 'Right'),
 		wins: (side: Side) => `${sideName[side]} wins.`,
 		draw: 'Draw.',
 		yourMove: 'Your move.',
@@ -538,8 +666,9 @@ export const en = {
 	/**
 	 * Why a game ended. `winner` is null for a draw, and `turn` is the side to move.
 	 * `pawn` names the piece whose moves restart the move limit, or is null if only captures do.
+	 * `onPoints` is for janggi, when the score decided it.
 	 */
-	endReason: (reason: EndReason, winner: Side | null, turn: Side, pawn: string | null): string => {
+	endReason: (reason: EndReason, winner: Side | null, turn: Side, pawn: string | null, onPoints = false): string => {
 		switch (reason) {
 			case 'checkmate':
 				return 'Checkmate.';
@@ -554,7 +683,7 @@ export const en = {
 			case 'move-limit':
 				return pawn ? `Too many moves without a capture or a ${pawn} move.` : 'Too many moves without a capture.';
 			case 'repetition':
-				if (winner) return `The same position came up three times, and ${sideName[other[winner]]} was forcing it.`;
+				if (winner && !onPoints) return `The same position came up three times, and ${sideName[other[winner]]} was forcing it.`;
 				return 'The same position came up three times.';
 			case 'facing-kings':
 				return 'The kings faced each other.';

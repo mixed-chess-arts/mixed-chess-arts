@@ -31,8 +31,8 @@ const antichess: Level[] = [
 	usual[4]
 ];
 
-/** In xiangqi the usual level 4 never loses to level 3, so both mix in more random moves. */
-const xiangqi: Level[] = [
+/** In xiangqi and janggi the usual level 4 never loses to level 3, so both mix in more random moves. */
+const lineBoards: Level[] = [
 	usual[0],
 	usual[1],
 	{ text: 'mixed', randomness: 0.7, skill: 0, depth: 2 },
@@ -40,12 +40,14 @@ const xiangqi: Level[] = [
 	usual[4]
 ];
 
-const special: Partial<Record<VariantId, Level[]>> = { antichess, xiangqi };
+const special: Partial<Record<VariantId, Level[]>> = { antichess, xiangqi: lineBoards, janggi: lineBoards };
 
 export const levelsFor = (variant: VariantId): Level[] => special[variant] ?? usual;
 
 export interface Position {
 	variant: VariantId;
+	/** The position the game began from, if not the usual one. */
+	start?: string;
 	/** Moves played so far. */
 	history: string[];
 	/** Every legal move, from our rules module. */
@@ -59,10 +61,10 @@ export async function pickMove(
 	level: Level,
 	random: () => number = Math.random
 ): Promise<string> {
-	const { variant, history, legal } = position;
+	const { variant, start, history, legal } = position;
 	if (legal.length === 0) throw new Error('There is no move to choose');
 	const anyMove = () => legal[Math.floor(random() * legal.length)];
 	if (random() < level.randomness) return anyMove();
-	const best = await engine.bestMove(variant, history, level);
+	const best = await engine.bestMove(variant, history, level, start);
 	return legal.includes(best) ? best : anyMove();
 }

@@ -12,6 +12,7 @@ import { Game } from './game.ts';
 import type { VariantId } from './types.ts';
 
 export type { Game } from './game.ts';
+export { janggiStart, type Swaps } from './janggi.ts';
 export { variantIds } from './types.ts';
 export type { Blast, EndReason, Hands, Move, Side, Status, VariantId } from './types.ts';
 

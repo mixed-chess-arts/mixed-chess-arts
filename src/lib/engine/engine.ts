@@ -40,22 +40,22 @@ export class Engine {
 		return engine;
 	}
 
-	/** The engine's move after `moves`, played from the usual start. Check that it is legal. */
-	bestMove(variant: VariantId, moves: string[], strength: Strength): Promise<string> {
+	/** The engine's move after `moves`, played from `start` or else the usual start. Check that it is legal. */
+	bestMove(variant: VariantId, moves: string[], strength: Strength, start?: string): Promise<string> {
 		const question = ++this.#newest;
 		this.#stockfish.postMessage('stop'); // ends an older search, if one is running
-		const answer = this.#last.then(() => this.#search(question, variant, moves, strength));
+		const answer = this.#last.then(() => this.#search(question, variant, moves, strength, start));
 		this.#last = answer.catch(() => {});
 		return answer;
 	}
 
-	async #search(question: number, variant: VariantId, moves: string[], strength: Strength): Promise<string> {
+	async #search(question: number, variant: VariantId, moves: string[], strength: Strength, start?: string): Promise<string> {
 		const { skill, depth, milliseconds } = strength;
 		const send = (command: string) => this.#stockfish.postMessage(command);
 		send(`setoption name UCI_Variant value ${variant}`);
 		send(`setoption name Skill Level value ${skill}`);
 		await this.#ask('isready', 'readyok');
-		send(`position startpos${moves.length ? ` moves ${moves.join(' ')}` : ''}`);
+		send(`position ${start ? `fen ${start}` : 'startpos'}${moves.length ? ` moves ${moves.join(' ')}` : ''}`);
 		const limits = [depth && `depth ${depth}`, milliseconds && `movetime ${milliseconds}`].filter(Boolean);
 		// `stop` does nothing to a search that has not begun, so keep an outdated one short.
 		const line = await this.#ask(question === this.#newest ? `go ${limits.join(' ')}` : 'go depth 1', 'bestmove');

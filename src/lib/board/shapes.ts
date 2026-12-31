@@ -1,6 +1,6 @@
 /** Piece shapes and board patterns, copied from design/screens/Board.dc.html. */
 
-export const boardVariants = ['chess', 'antichess', 'atomic', 'chaturanga', 'xiangqi'] as const;
+export const boardVariants = ['chess', 'antichess', 'atomic', 'chaturanga', 'xiangqi', 'janggi'] as const;
 export type BoardVariant = (typeof boardVariants)[number];
 
 type Shape = [outline: string, detail: string];
@@ -31,10 +31,12 @@ const glyphs = {
 } satisfies Record<string, Shape>;
 
 interface TokenSet {
-	/** The shape every piece sits on, and a thin line inside it. */
+	/** The shape every piece sits on, and perhaps a thin line inside it. */
 	outline: string;
-	rim: string;
+	rim?: string;
 	scale: number;
+	/** Pieces that are not the usual size. */
+	scales?: Record<string, number>;
 	glyphScale: number;
 	/** Keyed by ffish's letters. `middle` is the height each picture is centred on. */
 	roles: Record<string, { shape: Shape; middle: number }>;
@@ -43,16 +45,25 @@ interface TokenSet {
 const glyph = (shape: Shape) => ({ shape, middle: 22.5 });
 const piece = (shape: Shape) => ({ shape, middle: 23 });
 
+const xiangqiRoles = {
+	k: glyph(glyphs.crown), a: glyph(glyphs.shield), c: glyph(glyphs.cannon), b: piece(shapes.elephant),
+	n: piece(shapes.knight), r: piece(shapes.rook), p: piece(shapes.pawn)
+};
+
 const tokens: Partial<Record<BoardVariant, TokenSet>> = {
 	xiangqi: {
 		outline: 'M22.500 3a19.500 19.500 0 1 0 .01 0Z',
 		rim: 'M22.500 6.500a16 16 0 1 0 .01 0Z',
 		scale: 0.9,
 		glyphScale: 0.66,
-		roles: {
-			k: glyph(glyphs.crown), a: glyph(glyphs.shield), c: glyph(glyphs.cannon), b: piece(shapes.elephant),
-			n: piece(shapes.knight), r: piece(shapes.rook), p: piece(shapes.pawn)
-		}
+		roles: xiangqiRoles
+	},
+	janggi: {
+		outline: 'M14.500 3.500h16l11 11v16l-11 11h-16l-11-11v-16Z',
+		scale: 0.92,
+		scales: { k: 1.04, a: 0.76, p: 0.76 },
+		glyphScale: 0.74,
+		roles: xiangqiRoles
 	}
 };
 
@@ -77,11 +88,12 @@ function pieceSvg(variant: BoardVariant, letter: string): string {
 	);
 }
 
-function tokenSvg({ outline, rim, scale, glyphScale, roles }: TokenSet, letter: string): string {
-	const { shape, middle } = roles[letter.toLowerCase()];
+function tokenSvg({ outline, rim = '', scale, scales, glyphScale, roles }: TokenSet, letter: string): string {
+	const role = letter.toLowerCase();
+	const { shape, middle } = roles[role];
 	const isWhite = letter === letter.toUpperCase();
 	const [fill, ink] = isWhite ? ['#fff', '#000'] : ['#000', '#fff'];
-	const side = 45 / scale;
+	const side = 45 / (scales?.[role] ?? scale);
 	const edge = 22.5 - side / 2;
 	return svg(
 		`${edge} ${edge} ${side} ${side}`,
@@ -93,10 +105,10 @@ function tokenSvg({ outline, rim, scale, glyphScale, roles }: TokenSet, letter: 
 }
 
 /** Pieces sit where the lines cross, so the lines run through the middle of each square. */
-function riverBoardSvg(): string {
+function lineBoardSvg(river: boolean): string {
 	let lines = 'M3.5.5l2 2M5.5.5l-2 2M3.5 7.5l2 2M5.5 7.5l-2 2';
 	for (let y = 1; y < 9; y++) lines += `M.5 ${y + 0.5}H8.5`;
-	for (let x = 1; x < 8; x++) lines += `M${x + 0.5} .5V4.5M${x + 0.5} 5.5V9.5`;
+	for (let x = 1; x < 8; x++) lines += river ? `M${x + 0.5} .5V4.5M${x + 0.5} 5.5V9.5` : `M${x + 0.5} .5V9.5`;
 	return svg(
 		'0 0 9 10',
 		`<path fill="#fff" d="M0 0h9v10H0Z"/><g fill="none" stroke="#000"><path d="${lines}" stroke-width=".028"/>` +
@@ -106,7 +118,7 @@ function riverBoardSvg(): string {
 
 /** The board without pieces. It looks the same from both sides, so flipping needs nothing extra. */
 function patternSvg(variant: BoardVariant): string {
-	if (variant === 'xiangqi') return riverBoardSvg();
+	if (variant === 'xiangqi' || variant === 'janggi') return lineBoardSvg(variant === 'xiangqi');
 	let hatch = '';
 	let lines = '';
 	if (variant === 'chaturanga') {

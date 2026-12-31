@@ -9,6 +9,10 @@ export interface Snapshot {
 	lastMove: Move | null;
 	/** Antichess: the person at the screen has to capture. */
 	mustCapture: boolean;
+	/** Janggi: the kings face each other, so the side to move must break it or pass. */
+	facing: boolean;
+	/** Janggi: the score so far. Null in every other variant. */
+	points: Record<Side, number> | null;
 	/** Set only just after an explosion, so taking a move back does not replay an old one. */
 	blast: Blast | null;
 	/** Whether a person has played a move that can be taken back. */
@@ -39,6 +43,8 @@ export class Match {
 	readonly #variant: VariantId;
 	readonly #choose: Computer['choose'] | undefined;
 	#game: Game;
+	/** Where each game begins, if not in the usual place. */
+	#start: string | undefined;
 	/** Goes up with every change, so a reply to an older position can be ignored. */
 	#change = 0;
 	/** The side the computer plays, if any. */
@@ -70,11 +76,12 @@ export class Match {
 		this.#refresh(this.#game.lastMove());
 	}
 
-	/** Starts again, with the computer on another side if you say so. */
-	restart(computer = this.computer): void {
+	/** Starts again, with the computer on another side or from another position if you say so. */
+	restart(computer = this.computer, start = this.#start): void {
 		this.#game.dispose();
 		this.computer = computer;
-		this.#game = this.#rules.newGame(this.#variant);
+		this.#start = start;
+		this.#game = this.#rules.newGame(this.#variant, start);
 		this.#refresh();
 	}
 
@@ -93,8 +100,9 @@ export class Match {
 		const waiting = !status.over && status.turn === this.computer;
 		const moves = waiting ? [] : game.legalMoves();
 		const canUndo = game.history().length > (this.computer === 'white' ? 1 : 0);
+		const facing = !status.over && game.facingKings();
 		const mustCapture = !waiting && game.mustCapture();
-		this.now = { fen: game.fen(), turn: game.turn(), status, moves, lastMove, mustCapture, blast, canUndo };
+		this.now = { fen: game.fen(), turn: game.turn(), status, moves, lastMove, mustCapture, facing, points: game.points(), blast, canUndo };
 
 		this.#change++;
 		this.stuck = false;

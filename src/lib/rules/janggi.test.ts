@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { janggiStart } from './janggi.ts';
+import { piecesIn } from './position.ts';
 import * as t from './testing.ts';
 import type { Cell, Piece } from './testing.ts';
 
@@ -62,9 +64,55 @@ describe('janggi special rules', () => {
 			expect(game.legalMoves().filter((move) => move.kind === 'pass')).toEqual([]);
 		});
 	});
-	it('the other starting setups work', () => {
-		const setup = 'rbna1anbr/4k4/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/4K4/RBNA1ANBR w - - 0 1';
-		expect(t.movesIn(v, setup).length).toBeGreaterThan(0);
+	it('all sixteen starting setups work', () => {
+		const choices = [false, true].flatMap((a) => [false, true].map((i) => ({ a, i })));
+		const seen = new Set<string>();
+		for (const white of choices) {
+			for (const black of choices) {
+				const start = janggiStart({ white, black });
+				seen.add(start);
+				expect(t.movesIn(v, start)).toHaveLength(32);
+			}
+		}
+		expect(seen.size).toBe(16);
+		const usual = { a: false, i: false };
+		t.withGame(v, undefined, (game) => expect(game.fen()).toBe(janggiStart({ white: usual, black: usual })));
+		const pieces = piecesIn(janggiStart({ white: { a: true, i: false }, black: { a: false, i: true } }));
+		expect(['b1', 'c1', 'g1', 'h1', 'b10', 'c10', 'g10', 'h10'].map((at) => pieces.get(at)).join('')).toBe('BNBNnbnb');
+	});
+	it('says when the kings face, and only while you can pass', () => {
+		t.withGame(v, undefined, (game) => {
+			expect(game.facingKings()).toBe(false);
+			t.playAll(game, 'e4d4 e7d7');
+			expect(game.facingKings()).toBe(true);
+			t.playAll(game, 'e2d2');
+			expect(game.facingKings()).toBe(false);
+		});
+	});
+	it('our points agree with who ffish says has won', () => {
+		// The same "random" games every time.
+		let seed = 7;
+		const pick = <T>(from: T[]) => from[(seed = (seed * 48271) % 2147483647) % from.length];
+		const winners = { white: 0, black: 0 };
+		for (let n = 0; n < 60; n++) {
+			t.withGame(v, undefined, (game) => {
+				const passes = () => game.legalMoves().filter((move) => move.kind === 'pass');
+				while (!game.status().over && game.history().length < n * 3) {
+					const pieces = piecesIn(game.fen());
+					const moves = game.legalMoves().filter((move) => move.kind === 'move');
+					if (!moves.length) break; // only a pass is left
+					const captures = moves.filter((move) => pieces.has(move.to));
+					game.play(pick(captures.length ? captures : moves).uci);
+				}
+				while (!game.status().over && passes().length) game.play(passes()[0].uci);
+				const status = game.status();
+				if (!status.over || status.reason === 'checkmate') return;
+				const { white, black } = game.points()!;
+				expect(status.winner, game.fen()).toBe(white > black ? 'white' : 'black');
+				winners[status.winner!]++;
+			});
+		}
+		expect(Math.min(winners.white, winners.black)).toBeGreaterThan(5);
 	});
 });
 

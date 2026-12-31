@@ -4,6 +4,8 @@ export interface Marks {
 	line?: [from: string, to: string];
 	/** Thick frames, drawn through the middle of two opposite corner squares. */
 	boxes?: [from: string, to: string][];
+	/** Short words or numbers, centred on a square. */
+	labels?: [square: string, text: string][];
 	rings?: string[];
 	/** Empty squares a piece can move to. */
 	dots?: string[];

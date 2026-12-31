@@ -71,6 +71,9 @@
 		<path class="line" d={solid} />
 		<path class="dot-edge" d={dots(0.18)} />
 		<path class="dot" d={dots(0.12)} />
+		{#each marks.labels ?? [] as [square, text] (square)}
+			<text x={middle(square).x} y={middle(square).y}>{text}</text>
+		{/each}
 		{#if marks.blast}
 			<g transform="translate({middle(marks.blast).x} {middle(marks.blast).y})">
 				<path class="edge" d={blastRing + blastBurst} />
@@ -103,6 +106,17 @@
 		position: absolute;
 		inset: 0;
 		overflow: visible;
+	}
+
+	text {
+		font-size: 0.6px;
+		font-weight: 700;
+		text-anchor: middle;
+		dominant-baseline: central;
+		stroke: #fff;
+		stroke-width: 0.2;
+		stroke-linejoin: round;
+		paint-order: stroke;
 	}
 
 	path {

@@ -11,6 +11,7 @@ const engine = await startEngine();
 const quick = (level: Level): Level => (level.milliseconds ? { ...level, milliseconds: 100 } : level);
 const read = (game: Game): Position => ({
 	variant: game.variant,
+	start: game.start,
 	history: game.history(),
 	legal: game.legalMoves().map((move) => move.uci)
 });
@@ -76,7 +77,8 @@ const target = (uci: string) => /^[a-i]\d+([a-i]\d+)/.exec(uci)![1];
 const worth: Partial<Record<VariantId, Record<string, number>>> = {
 	chess: { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 },
 	chaturanga: { p: 1, n: 3, b: 1.5, r: 5, q: 1.5, k: 0 },
-	xiangqi: { p: 1, a: 2, b: 2, n: 4, c: 4.5, r: 9, k: 0 }
+	xiangqi: { p: 1, a: 2, b: 2, n: 4, c: 4.5, r: 9, k: 0 },
+	janggi: { p: 2, a: 3, b: 3, n: 5, c: 7, r: 13, k: 0 }
 };
 
 /**
@@ -134,7 +136,7 @@ describe('the five levels', () => {
 		expect(await winsAgainstLevel1('antichess', giver, 10)).toBeGreaterThan(5);
 	}, 30_000);
 
-	it.each(['chess', 'chaturanga', 'xiangqi'] as const)('level 1 of %s falls behind a beginner who takes what is free', async (variant) => {
+	it.each(['chess', 'chaturanga', 'xiangqi', 'janggi'] as const)('level 1 of %s falls behind a beginner who takes what is free', async (variant) => {
 		expect(await aheadOfLevel1(variant, 10)).toBeGreaterThan(5);
 	}, 30_000);
 
@@ -146,6 +148,16 @@ describe('the five levels', () => {
 			});
 			expect(['e5f7', 'e5d7']).toContain(uci);
 		}
+	});
+
+	it('knows where the game began, if not in the usual place', async () => {
+		await Promise.all(
+			[levelsFor('janggi')[4]].map(async (level) => {
+				const start = '4k4/R8/9/9/8R/9/9/9/9/3K5 w - - 0 1';
+				const uci = await withGame('janggi', start, (game) => pickMove(engine, read(game), quick(level)));
+				expect(uci).toBe('i6i10');
+			})
+		);
 	});
 
 	it('a newer question replaces an older one', async () => {

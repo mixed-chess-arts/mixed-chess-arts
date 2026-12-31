@@ -1,4 +1,5 @@
 import type { Board, FairyStockfish } from 'ffish-es6';
+import { janggiPoints } from './janggi.ts';
 import { parseMove } from './moves.ts';
 import { piecesIn } from './position.ts';
 import type { Blast, EndReason, Hands, Move, Side, Status, VariantId } from './types.ts';
@@ -9,6 +10,8 @@ import type { Blast, EndReason, Hands, Move, Side, Status, VariantId } from './t
  */
 export class Game {
 	readonly variant: VariantId;
+	/** The position it began from, if not the usual one. */
+	readonly start: string | undefined;
 	readonly #ffish: FairyStockfish;
 	readonly #board: Board;
 	readonly #played: string[] = [];
@@ -20,6 +23,7 @@ export class Game {
 			throw new Error(`Not a valid ${variant} position: ${fen}`);
 		}
 		this.variant = variant;
+		this.start = fen;
 		this.#ffish = ffish;
 		this.#board = fen === undefined ? new ffish.Board(variant) : new ffish.Board(variant, fen);
 	}
@@ -34,6 +38,17 @@ export class Game {
 		if (this.variant !== 'antichess') return false;
 		const moves = this.#legalUci();
 		return moves.length > 0 && moves.every((uci) => this.#board.isCapture(uci));
+	}
+
+	/** Janggi: the kings face each other, and the side to move may still pass. ffish also calls this check. */
+	facingKings(): boolean {
+		if (this.variant !== 'janggi' || !this.#live().isBikjang()) return false;
+		return this.legalMoves().some((move) => move.kind === 'pass');
+	}
+
+	/** Janggi: what each side's pieces add up to. Null in every other variant. */
+	points(): Record<Side, number> | null {
+		return this.variant === 'janggi' ? janggiPoints(this.fen()) : null;
 	}
 
 	/** Plays a move. Returns false, and changes nothing, if it is not legal. */

@@ -1,0 +1,22 @@
+import { defineConfig } from '@playwright/test';
+
+/** Plays real games in the built site, on a small phone screen. Uses the Chrome on this computer. */
+export default defineConfig({
+	testDir: 'e2e',
+	fullyParallel: true,
+	workers: 6,
+	reporter: 'list',
+	use: {
+		channel: 'chrome',
+		baseURL: 'http://localhost:4173',
+		viewport: { width: 360, height: 640 },
+		deviceScaleFactor: 2,
+		isMobile: true,
+		hasTouch: true
+	},
+	webServer: {
+		command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+		url: 'http://localhost:4173/play/atomic',
+		reuseExistingServer: false
+	}
+});

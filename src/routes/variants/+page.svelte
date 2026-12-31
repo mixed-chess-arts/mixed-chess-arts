@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Diagram from '#lib/board/Diagram.svelte';
+	import { boards, boardShape } from '#lib/board/boards.ts';
 	import { boardPictures } from '#lib/board/shapes.ts';
 	import { en } from '#lib/text/en.ts';
 	import { playable, rulesPages, type PlayableVariant } from '#lib/variants/index.ts';
@@ -23,7 +24,7 @@
 		{#each playable as variant (variant)}
 			<li>
 				<!-- Decoration: the words below say the same thing. -->
-				<div style={pictures(variant)}><Diagram {variant} {...rulesPages[variant].cover} /></div>
+				<div class="cover" style="{pictures(variant)};{boardShape(boards[variant])}"><Diagram {variant} {...rulesPages[variant].cover} /></div>
 				<h2 class="with-symbol"><img src={symbols[variant]} alt="" width="100" height="100" />{en.variants[variant]}</h2>
 				<p>{en.rules[variant].summary}</p>
 				<div class="actions">
@@ -71,6 +72,12 @@
 	li {
 		display: flex;
 		flex-direction: column;
+	}
+
+	/* Every cover takes up a square, so the headings line up beside a taller board. */
+	.cover {
+		aspect-ratio: 1;
+		padding: 0 calc((1 - min(1, var(--cols) / var(--rows))) * 50%);
 	}
 
 	h2 {

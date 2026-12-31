@@ -100,7 +100,7 @@
 	const detail = $derived.by(() => {
 		if (!match) return '';
 		const { status, turn, mustCapture } = match.now;
-		if (status.over) return en.endReason(status.reason, status.winner, turn, en.pieces[variant].p);
+		if (status.over) return en.endReason(status.reason, status.winner, turn, variant === 'xiangqi' ? null : en.pieces[variant].p);
 		if (mustCapture) return en.play.mustCapture;
 		return status.check ? en.play.check : '';
 	});
@@ -165,7 +165,7 @@
 						<label><input type="radio" name="level" value={index} bind:group={level} /><span>{index + 1}</span></label>
 					{/each}
 				</div>
-				<p aria-live="polite">{en.play.levels[level]}</p>
+				<p aria-live="polite">{en.play.levels[levels[level].text]}</p>
 			</fieldset>
 		{/if}
 		{#if extra}

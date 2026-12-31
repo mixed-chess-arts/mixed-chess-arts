@@ -50,6 +50,8 @@ Keep dependencies to these unless there is a clear reason.
 - **ffish needs a first board.** Until one has been made, it calls every position invalid and lists no variants. `loadRules()` makes one, so always go through it.
 - **Shogi pawn drops.** ffish offers a pawn drop that gives checkmate, then scores it as a loss for whoever dropped it. The rules module leaves those drops out. The engine may still suggest one, so check its moves with the rules module.
 - **Chaturanga letters differ.** ffish writes the elephant as `b` and the minister as `q`. `Board.dc.html` draws them as `e` and `m`. Map them.
+- **Rank 10.** ffish writes `h10`, but chessgroundx writes `h:`. Only `Board.svelte` translates. Never cut a move up by counting characters.
+- **Xiangqi draws.** In ffish only a capture restarts the fifty-move count, not a soldier move. Chasing the same piece for ever loses, like checking for ever.
 - **Sample positions.** The antichess and atomic positions in `Board.dc.html` are mid-game pictures. Take starting positions from ffish.
 - **The engine needs two headers:** `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Set them in the Cloudflare `_headers` file and in the dev server.
 - **Those headers can block YouTube embeds.** Send them only on the play pages. A page only gets them on a full load, so links into and out of play pages need `data-sveltekit-reload`. The home page board therefore uses ffish plus a simple built-in opponent, not the engine.
@@ -64,7 +66,7 @@ Keep dependencies to these unless there is a clear reason.
 - Eastern pieces use the universal symbols, never characters.
 - Say "variants" for the seven, not "games".
 - Write "xiangqi", "shogi" and "janggi", with a short line saying what each is.
-- Phone first, 360 px wide and up. Touch targets at least 44 px.
+- Phone first, 360 px wide and up. Touch targets at least 44 px, except squares on nine-column boards, which are 40 px on a 360 px screen.
 - Works with a keyboard. Never signal something by colour alone.
 - Plain, short sentences. No em dashes.
 - `.dc.html` files are pictures of the design. Copy their sizes and paths, and never ship them.

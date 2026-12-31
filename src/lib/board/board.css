@@ -17,12 +17,16 @@
 .cg-wrap piece.white.r-piece { background-image: var(--piece-R); }
 .cg-wrap piece.white.q-piece { background-image: var(--piece-Q); }
 .cg-wrap piece.white.k-piece { background-image: var(--piece-K); }
+.cg-wrap piece.white.a-piece { background-image: var(--piece-A); }
+.cg-wrap piece.white.c-piece { background-image: var(--piece-C); }
 .cg-wrap piece.black.p-piece { background-image: var(--piece-p); }
 .cg-wrap piece.black.n-piece { background-image: var(--piece-n); }
 .cg-wrap piece.black.b-piece { background-image: var(--piece-b); }
 .cg-wrap piece.black.r-piece { background-image: var(--piece-r); }
 .cg-wrap piece.black.q-piece { background-image: var(--piece-q); }
 .cg-wrap piece.black.k-piece { background-image: var(--piece-k); }
+.cg-wrap piece.black.a-piece { background-image: var(--piece-a); }
+.cg-wrap piece.black.c-piece { background-image: var(--piece-c); }
 
 /* The base file assumes 8 by 8. */
 .cg-wrap piece,

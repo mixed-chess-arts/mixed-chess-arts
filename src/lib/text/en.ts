@@ -23,8 +23,8 @@ export interface VariantText {
 	/** For search engines. */
 	description: string;
 	intro: string;
-	/** The title of the video. */
-	video: string;
+	/** The title of the video, if there is one. */
+	video?: string;
 	playIntro: string;
 	friendTitle: string;
 	friendIntro: string;
@@ -297,6 +297,109 @@ const rules = {
 				picture: 'Each side has a king and a rook.'
 			}
 		}
+	},
+
+	xiangqi: {
+		how: 'How xiangqi works',
+		play: 'Play xiangqi',
+		summary: 'Chinese chess. Cannons need a piece to jump over before they can capture. Kings never leave the palace.',
+		description: 'The rules of xiangqi, or Chinese chess, in short steps with pictures. No need to read Chinese characters.',
+		intro: 'Xiangqi is Chinese chess. Two armies face each other across a river, and cannons capture by jumping.',
+		playIntro: 'Chinese chess against the computer. Trap its king to win.',
+		friendTitle: 'Xiangqi for two',
+		friendIntro: 'Chinese chess for two players on one screen. Trap the enemy king to win.',
+		steps: {
+			setup: {
+				title: 'Sixteen pieces each',
+				text: 'Pieces sit where the lines cross, not in the squares. White moves first. Trap the enemy king to win.',
+				picture: 'The starting position. From left to right along the back row: rook, horse, elephant, guard, king, guard, elephant, horse, rook. Two cannons and five soldiers stand in front.'
+			},
+			palace: {
+				title: 'The palace and the river',
+				text: 'The king and his two guards never leave the palace, the box with the diagonal lines. The gap in the middle is the river.',
+				picture: 'The two palaces are outlined. Each is three points wide and three deep, in the middle of a player’s back rows.'
+			},
+			king: {
+				title: 'King',
+				text: 'One step: up, down or sideways. Never diagonally, and never out of the palace.',
+				picture: 'A white king on e2 can move to d2, e1, e3 and f2.'
+			},
+			guard: {
+				title: 'Guard',
+				text: 'One step diagonally, inside the palace.',
+				picture: 'A white guard on e2, the middle of the palace, can move to its four corners.'
+			},
+			elephant: {
+				title: 'Elephant',
+				text: 'Exactly two points diagonally. It can never cross the river.',
+				picture: 'A white elephant on e3 can move to c1, c5, g1 and g5.'
+			},
+			elephantBlocked: {
+				title: 'Elephants can be blocked',
+				text: 'Put any piece on the point in between, and that move is gone.',
+				picture: 'A black soldier on f4 stops the white elephant on e3 from reaching g5.'
+			},
+			horse: {
+				title: 'Horse',
+				text: 'One point straight, then one diagonally outward.',
+				picture: 'A white horse on e4 can move to eight points.'
+			},
+			horseBlocked: {
+				title: 'Horses can be blocked',
+				text: 'It can’t jump like a chess knight. Block the first step, and those moves are gone.',
+				picture: 'A white soldier on e5 stops the white horse on e4 from reaching d6 and f6. The other six moves are still there.'
+			},
+			rook: {
+				title: 'Rook',
+				text: 'Any distance in a straight line. The strongest piece.',
+				picture: 'A white rook on c4 can move along its row and column, and can take the horse on h4.'
+			},
+			cannon: {
+				title: 'Cannon',
+				text: 'It moves just like the rook.',
+				picture: 'A white cannon on h3 can move along its row and column.'
+			},
+			cannonCapture: {
+				title: 'To capture, it must jump',
+				text: 'Exactly one piece in between, yours or theirs. But look first: here the rook takes it straight back.',
+				picture: 'A white cannon on h3 jumps the black cannon on h8 to take the horse on h10. A black rook stands beside it on i10.'
+			},
+			soldier: {
+				title: 'Soldier',
+				text: 'One step forward at a time. It captures the same way it moves.',
+				picture: 'A white soldier on e4 has not crossed the river. It can only move to e5.'
+			},
+			soldierCrossed: {
+				title: 'Past the river',
+				text: 'Now it can also step sideways. Never backwards, and it never becomes another piece.',
+				picture: 'A white soldier on e6 has crossed the river. It can move to d6, e7 or f6.'
+			},
+			facingKings: {
+				title: 'The kings can never face each other',
+				text: 'Not on an open line, with nothing in between. So this horse is stuck. Any move would open the line.',
+				picture: 'A white horse on e5 stands between the two kings, on e1 and e10. All eight of its moves are crossed out.'
+			},
+			endlessChecks: {
+				title: 'No endless checks',
+				text: 'Keep repeating the same check, or keep chasing the same piece, and you lose.',
+				picture: 'A white rook on i10 checks the black king on e10. He can only step to e9, where the rook can check him again.'
+			},
+			checkmate: {
+				title: 'Checkmate wins',
+				text: 'The king is attacked and has no way out.',
+				picture: 'A white rook on i10 attacks the black king on e10, and a rook on a9 guards the row in front of him.'
+			},
+			stalemate: {
+				title: 'Stalemate wins too',
+				text: 'No check here, but Black has no legal move, so Black loses.',
+				picture: 'The black king on d10 is not attacked. A white soldier guards d9, and stepping to e10 would face the white king.'
+			},
+			draws: {
+				title: 'Ways to draw',
+				text: 'The same position three times, if nobody is forcing it. Fifty moves each with no capture. Or too few pieces left to win.',
+				picture: 'Each side has a king and a rook.'
+			}
+		}
 	}
 } satisfies Record<PlayableVariant, VariantText>;
 
@@ -353,17 +456,23 @@ export const en = {
 
 	variantsPage: {
 		title: 'Variants',
-		description: 'Play atomic, antichess, Western chess and chaturanga in your browser, free and with no account.',
-		intro: 'Four of the seven are ready to play. White always moves first.',
-		next: 'Coming next: xiangqi (Chinese chess), janggi (Korean chess) and shogi (Japanese chess).',
-		teaser: 'Lose all your pieces to win, or send elephants jumping over the board. Four variants are ready to play.',
+		description: 'Play atomic, antichess, Western chess, chaturanga and xiangqi in your browser, free and with no account.',
+		intro: 'Five of the seven are ready to play. White always moves first.',
+		next: 'Coming next: janggi (Korean chess) and shogi (Japanese chess).',
+		teaser: 'Lose all your pieces to win, or fire a cannon across a river. Five variants are ready to play.',
 		see: 'See the variants'
 	},
 
 	rulesPage: {
 		playComputer: 'Play the computer',
 		playFriend: 'Play a friend on one screen',
-		groups: { pieces: 'The pieces', special: 'Special moves', endings: 'How it ends' }
+		groups: {
+			board: 'The board',
+			pieces: 'The pieces',
+			special: 'Special moves',
+			limits: 'Two special rules',
+			endings: 'How it ends'
+		}
 	},
 
 	rules,
@@ -372,7 +481,8 @@ export const en = {
 		chess: 'Western chess',
 		antichess: 'Antichess',
 		atomic: 'Atomic',
-		chaturanga: 'Chaturanga'
+		chaturanga: 'Chaturanga',
+		xiangqi: 'Xiangqi'
 	},
 
 	/** Piece names by ffish's letters. ffish writes chaturanga's elephant as b and minister as q. */
@@ -380,7 +490,8 @@ export const en = {
 		chess: western,
 		antichess: western,
 		atomic: western,
-		chaturanga: { p: 'soldier', n: 'horse', b: 'elephant', r: 'rook', q: 'minister', k: 'king' }
+		chaturanga: { p: 'soldier', n: 'horse', b: 'elephant', r: 'rook', q: 'minister', k: 'king' },
+		xiangqi: { p: 'soldier', a: 'guard', b: 'elephant', c: 'cannon', n: 'horse', r: 'rook', k: 'king' }
 	} as Record<string, Record<string, string>>,
 
 	board: {
@@ -410,19 +521,24 @@ export const en = {
 		stuck: 'The computer could not reply. Check your connection and try again.',
 		playAs: (side: Side) => `Play ${sideName[side]}`,
 		level: 'Level',
-		levels: [
-			'Plays mostly random moves. Start here.',
-			'Still plays a lot of random moves.',
-			'Mixes good moves with random ones.',
-			'No random moves, but it does not look far ahead.',
-			'Full strength. Very hard to beat.'
-		],
+		/** What a level is like. Each level picks one of these in src/lib/engine/levels.ts. */
+		levels: {
+			mostlyRandom: 'Plays mostly random moves. Start here.',
+			manyRandom: 'Still plays a lot of random moves.',
+			mixed: 'Mixes good moves with random ones.',
+			someRandom: 'Mostly good moves, with some random ones.',
+			shallow: 'No random moves, but it does not look far ahead.',
+			full: 'Full strength. Very hard to beat.'
+		},
 		youWin: 'You win.',
 		youLose: 'You lose.'
 	},
 
-	/** Why an 8x8 game ended. `winner` is null for a draw, and `turn` is the side to move. */
-	endReason: (reason: EndReason, winner: Side | null, turn: Side, pawn: string): string => {
+	/**
+	 * Why a game ended. `winner` is null for a draw, and `turn` is the side to move.
+	 * `pawn` names the piece whose moves restart the move limit, or is null if only captures do.
+	 */
+	endReason: (reason: EndReason, winner: Side | null, turn: Side, pawn: string | null): string => {
 		switch (reason) {
 			case 'checkmate':
 				return 'Checkmate.';
@@ -435,8 +551,9 @@ export const en = {
 			case 'insufficient-material':
 				return 'Neither side has enough pieces left to win.';
 			case 'move-limit':
-				return `Too many moves without a capture or a ${pawn} move.`;
+				return pawn ? `Too many moves without a capture or a ${pawn} move.` : 'Too many moves without a capture.';
 			case 'repetition':
+				if (winner) return `The same position came up three times, and ${sideName[other[winner]]} was forcing it.`;
 				return 'The same position came up three times.';
 			case 'facing-kings':
 				return 'The kings faced each other.';

@@ -2,6 +2,8 @@
 export interface Marks {
 	/** A dashed line between two squares. */
 	line?: [from: string, to: string];
+	/** Thick frames, drawn through the middle of two opposite corner squares. */
+	boxes?: [from: string, to: string][];
 	rings?: string[];
 	/** Empty squares a piece can move to. */
 	dots?: string[];

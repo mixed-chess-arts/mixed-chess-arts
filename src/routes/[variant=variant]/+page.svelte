@@ -36,7 +36,9 @@
 	<p class="intro">{text.intro}</p>
 	{@render play()}
 
-	<div class="video"><Video id={videoId} title={text.video} /></div>
+	{#if videoId && text.video}
+		<div class="video"><Video id={videoId} title={text.video} /></div>
+	{/if}
 
 	{#each groups as { title, examples }, index (index)}
 		{#if title}<h2>{en.rulesPage.groups[title]}</h2>{/if}

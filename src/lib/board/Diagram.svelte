@@ -32,6 +32,12 @@
 		const at = (t: number) => `${from.x + (to.x - from.x) * t} ${from.y + (to.y - from.y) * t}`;
 		return `M${at(gap)}L${at(1 - gap)}`;
 	});
+	const boxes = $derived(
+		(marks.boxes ?? [])
+			.map((box) => box.map(middle))
+			.map(([from, to]) => `M${from.x} ${from.y}H${to.x}V${to.y}H${from.x}Z`)
+			.join('')
+	);
 	const dots = (radius: number) =>
 		(marks.dots ?? []).map((square) => circle(middle(square).x, middle(square).y, radius)).join('');
 	const solid = $derived(
@@ -48,6 +54,12 @@
 </script>
 
 <div class="diagram" style={boardShape(size)} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+	<!-- Under the pieces, because a line can pass through one. -->
+	<svg viewBox="0 0 {size.width} {size.height}">
+		<path class="line" d={boxes} />
+		<path class="edge" d={lines} />
+		<path class="line dashed" d={lines} />
+	</svg>
 	{#each piecesIn(fen) as [square, letter] (square)}
 		<span
 			class={{ gone: marks.gone?.includes(square) }}
@@ -55,8 +67,7 @@
 		></span>
 	{/each}
 	<svg viewBox="0 0 {size.width} {size.height}">
-		<path class="edge" d={lines + solid} />
-		<path class="line dashed" d={lines} />
+		<path class="edge" d={solid} />
 		<path class="line" d={solid} />
 		<path class="dot-edge" d={dots(0.18)} />
 		<path class="dot" d={dots(0.12)} />

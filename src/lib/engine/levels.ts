@@ -1,9 +1,12 @@
 import type { VariantId } from '#lib/rules/index.ts';
+import type { en } from '#lib/text/en.ts';
 import type { Engine, Strength } from './engine.ts';
 
 export interface Level extends Strength {
 	/** How often it plays any legal move at all. Even the engine's lowest skill is too strong. */
 	randomness: number;
+	/** Which words describe it, in en.ts. */
+	text: keyof typeof en.play.levels;
 }
 
 /**
@@ -12,23 +15,34 @@ export interface Level extends Strength {
  * chaturanga too, each level clearly beats the one below.
  */
 const usual: Level[] = [
-	{ randomness: 0.8, skill: -20, depth: 1 },
-	{ randomness: 0.45, skill: -20, depth: 1 },
-	{ randomness: 0.5, skill: 0, depth: 2 },
-	{ randomness: 0, skill: 0, depth: 2 },
-	{ randomness: 0, skill: 20, milliseconds: 1000 }
+	{ text: 'mostlyRandom', randomness: 0.8, skill: -20, depth: 1 },
+	{ text: 'manyRandom', randomness: 0.45, skill: -20, depth: 1 },
+	{ text: 'mixed', randomness: 0.5, skill: 0, depth: 2 },
+	{ text: 'shallow', randomness: 0, skill: 0, depth: 2 },
+	{ text: 'full', randomness: 0, skill: 20, milliseconds: 1000 }
 ];
 
 /** In antichess skill -20 is hardly better than random, so levels 2 and 3 use skill 0 throughout. */
 const antichess: Level[] = [
 	usual[0],
-	{ randomness: 0.5, skill: 0, depth: 2 },
-	{ randomness: 0.3, skill: 0, depth: 2 },
+	{ text: 'manyRandom', randomness: 0.5, skill: 0, depth: 2 },
+	{ text: 'mixed', randomness: 0.3, skill: 0, depth: 2 },
 	usual[3],
 	usual[4]
 ];
 
-export const levelsFor = (variant: VariantId): Level[] => (variant === 'antichess' ? antichess : usual);
+/** In xiangqi the usual level 4 never loses to level 3, so both mix in more random moves. */
+const xiangqi: Level[] = [
+	usual[0],
+	usual[1],
+	{ text: 'mixed', randomness: 0.7, skill: 0, depth: 2 },
+	{ text: 'someRandom', randomness: 0.4, skill: 0, depth: 2 },
+	usual[4]
+];
+
+const special: Partial<Record<VariantId, Level[]>> = { antichess, xiangqi };
+
+export const levelsFor = (variant: VariantId): Level[] => special[variant] ?? usual;
 
 export interface Position {
 	variant: VariantId;

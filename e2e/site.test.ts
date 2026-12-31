@@ -143,7 +143,7 @@ test('from the home page to any variant through the Variants page', async ({ pag
 	await page.getByRole('link', { name: 'See the variants' }).tap();
 	await expect(page).toHaveURL('/variants');
 	await expect(page.getByRole('link', { name: 'Variants', exact: true })).toHaveAttribute('aria-current', 'page');
-	const names = ['Atomic', 'Antichess', 'Western chess', 'Chaturanga'];
+	const names = ['Atomic', 'Antichess', 'Western chess', 'Chaturanga', 'Xiangqi'];
 	await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText(names);
 
 	await page.getByRole('link', { name: 'Play chaturanga' }).tap();
@@ -194,9 +194,9 @@ test('the Variants menu opens on hover only, and leads to each variant', async (
 	};
 	await expect(items).toHaveCount(0);
 
-	for (const [name, path] of [['Atomic', '/atomic'], ['Antichess', '/antichess'], ['Western chess', '/chess'], ['Chaturanga', '/chaturanga']]) {
+	for (const [name, path] of [['Atomic', '/atomic'], ['Antichess', '/antichess'], ['Western chess', '/chess'], ['Chaturanga', '/chaturanga'], ['Xiangqi', '/xiangqi']]) {
 		await variants.hover();
-		await expect(items).toHaveText(['Atomic', 'Antichess', 'Western chess', 'Chaturanga']);
+		await expect(items).toHaveText(['Atomic', 'Antichess', 'Western chess', 'Chaturanga', 'Xiangqi']);
 		await nav.getByRole('link', { name, exact: true }).click();
 		await expect(page).toHaveURL(path);
 		await expect(items).toHaveCount(0);
@@ -205,12 +205,12 @@ test('the Variants menu opens on hover only, and leads to each variant', async (
 	}
 
 	await variants.hover();
-	await expect(items).toHaveCount(4);
+	await expect(items).toHaveCount(5);
 	await page.keyboard.press('Escape');
 	await expect(items).toHaveCount(0);
 	await moveTo(400, 700); // onto the video
 	await variants.hover();
-	await expect(items).toHaveCount(4);
+	await expect(items).toHaveCount(5);
 	await moveTo(400, 700);
 	await expect(items).toHaveCount(0);
 
@@ -218,7 +218,7 @@ test('the Variants menu opens on hover only, and leads to each variant', async (
 	await page.goto('/chess');
 	await expect(page.frameLocator('iframe').getByText('video')).toBeVisible();
 	await variants.hover();
-	await expect(items).toHaveCount(4);
+	await expect(items).toHaveCount(5);
 	await moveTo(400, 700);
 	await expect(items).toHaveCount(0);
 

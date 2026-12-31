@@ -1,5 +1,5 @@
 /** Helpers for the tests of rules pages. Not used by the site. */
-import { movesIn } from '#lib/rules/testing.ts';
+import { withGame } from '#lib/rules/testing.ts';
 import { rulesPages, type PlayableVariant } from './index.ts';
 
 export const examplesOf = (variant: PlayableVariant) => rulesPages[variant].groups.flatMap((group) => [...group.examples]);
@@ -11,7 +11,8 @@ export function exampleOf(variant: PlayableVariant, id: string) {
 }
 
 /** Every square the piece on `from` can move to. */
-export function targets(variant: PlayableVariant, fen: string, from: string): string[] {
-	const found = movesIn(variant, fen).filter((move) => move.startsWith(from));
-	return found.map((move) => move.slice(2, 4)).sort();
-}
+export const targets = (variant: PlayableVariant, fen: string, from: string): string[] =>
+	withGame(variant, fen, (game) => {
+		const found = game.legalMoves().flatMap((move) => (move.kind === 'move' && move.from === from ? [move.to] : []));
+		return found.sort();
+	});

@@ -1,7 +1,20 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /** Every variant but atomic, which has its own tests. */
-const variants = [
+interface Variant {
+	id: string;
+	name: string;
+	steps: number;
+	/** The YouTube video on its rules page. */
+	video?: string;
+	/** A first move that the computer then replies to. */
+	opening?: string;
+	/** A full game for two. */
+	game: string;
+	ending: string[];
+}
+
+const variants: Variant[] = [
 	{
 		id: 'antichess',
 		name: 'Antichess',
@@ -25,6 +38,15 @@ const variants = [
 		ending: ['White wins.', 'Checkmate.']
 	},
 	{
+		id: 'xiangqi',
+		name: 'Xiangqi',
+		steps: 18,
+		opening: 'a4a5',
+		// From src/lib/rules/xiangqi.test.ts. It uses rank 10.
+		game: 'h3h5 h8h1 b3e3 b8b7 e3e7 a10a9 h5e5',
+		ending: ['White wins.', 'Checkmate.']
+	},
+	{
 		id: 'chaturanga',
 		name: 'Chaturanga',
 		steps: 12,
@@ -39,16 +61,19 @@ const status = (page: Page) => page.getByRole('status');
 const pieces = (page: Page) => page.locator('cg-board piece:not(.fading)');
 const square = (page: Page, name: string) => page.locator(`[data-square=${name}]`);
 
+/** Taps a square such as `e4` or `h10`, on a board of any size. */
 async function tap(page: Page, name: string) {
 	const box = (await page.locator('cg-board').boundingBox())!;
-	const size = box.width / 8;
-	await page.touchscreen.tap(box.x + ('abcdefgh'.indexOf(name[0]) + 0.5) * size, box.y + (8.5 - Number(name[1])) * size);
+	const rows = await page.locator('.squares [role=row]').count();
+	const size = box.height / rows;
+	await page.touchscreen.tap(box.x + ('abcdefghi'.indexOf(name[0]) + 0.5) * size, box.y + (rows + 0.5 - Number(name.slice(1))) * size);
 }
 
 async function move(page: Page, uci: string) {
-	await tap(page, uci.slice(0, 2));
+	const [from, to] = uci.match(/[a-i]\d+/g)!;
+	await tap(page, from);
 	await expect(page.locator('cg-board square.selected')).toHaveCount(1);
-	await tap(page, uci.slice(2, 4));
+	await tap(page, to);
 }
 
 /** Plays moves for both sides, waiting for each piece to stop sliding. */
@@ -76,12 +101,13 @@ test.beforeEach(async ({ page, context }) => {
 	await context.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'video' }));
 });
 
-for (const { id, name, steps, video, game, ending } of variants) {
+for (const { id, name, steps, video, opening = 'a2a3', game, ending } of variants) {
 	test(`${id}: the rules page has its pictures and video, and leads to both boards`, async ({ page }) => {
 		await page.goto(`/${id}`);
 		await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
 		await expect(page.getByRole('img', { name: /./ }).filter({ has: page.locator('svg') })).toHaveCount(steps);
-		await expect(page.locator('iframe')).toHaveAttribute('src', new RegExp(`/embed/${video}`));
+		if (video) await expect(page.locator('iframe')).toHaveAttribute('src', new RegExp(`/embed/${video}`));
+		else await expect(page.locator('iframe')).toHaveCount(0);
 
 		await page.getByRole('link', { name: 'Play a friend on one screen' }).first().tap();
 		await expect(page).toHaveURL(`/play/${id}/friend`);
@@ -91,7 +117,7 @@ for (const { id, name, steps, video, game, ending } of variants) {
 		await expect(status(page)).toContainText('Your move.');
 		await page.getByRole('link', { name: /^How .* works$/ }).tap();
 		await expect(page).toHaveURL(`/${id}`);
-		await expect(page.frameLocator('iframe').getByText('video')).toBeVisible();
+		if (video) await expect(page.frameLocator('iframe').getByText('video')).toBeVisible();
 	});
 
 	for (const path of [`/${id}`, `/play/${id}`, `/play/${id}/friend`]) {
@@ -119,11 +145,11 @@ for (const { id, name, steps, video, game, ending } of variants) {
 		for (const level of ['1', '2', '3', '4', '5']) {
 			await page.getByRole('radio', { name: level }).check();
 			await page.locator('cg-board').evaluate((board) => board.scrollIntoView({ block: 'center' }));
-			await move(page, 'a2a3');
+			await move(page, opening);
 			await expect(status(page)).toContainText(/is thinking|Getting the computer ready/);
 			await expect(status(page)).toContainText('Your move.', { timeout: 10_000 });
 			await page.getByRole('button', { name: 'Undo' }).tap();
-			await expect(square(page, 'a2')).toHaveAccessibleName(/^a2, white/);
+			await expect(square(page, opening.slice(0, 2))).toHaveAccessibleName(/, white (pawn|soldier)$/);
 			await page.waitForTimeout(300);
 		}
 	});
@@ -161,4 +187,40 @@ test('chaturanga: its own pieces, and no double step', async ({ page }) => {
 	await expect(square(page, 'e4')).toHaveAccessibleName('e4, empty');
 	await tap(page, 'c1');
 	await expect(square(page, 'e3')).toHaveAccessibleName('e3, empty, can move here');
+});
+
+test('xiangqi: points on rank 10 work by touch, keyboard and on a flipped board', async ({ page }) => {
+	await open(page, '/play/xiangqi/friend');
+	await expect(square(page, 'e10')).toHaveAccessibleName('e10, black king');
+	await expect(square(page, 'h3')).toHaveAccessibleName('h3, white cannon');
+
+	// The cannon jumps its own side's target, and captures on rank 10.
+	await tap(page, 'h3');
+	await expect(square(page, 'h10')).toHaveAccessibleName('h10, black horse, can move here');
+	await expect(square(page, 'h8')).toHaveAccessibleName('h8, black cannon');
+	await tap(page, 'h10');
+	await expect(square(page, 'h10')).toHaveAccessibleName('h10, white cannon');
+	await expect(pieces(page)).toHaveCount(31);
+
+	await square(page, 'i10').focus();
+	await page.keyboard.press('Enter');
+	await page.keyboard.press('ArrowLeft');
+	await page.keyboard.press('Enter');
+	await expect(status(page)).toContainText('White to move.');
+	await expect(square(page, 'h10')).toHaveAccessibleName('h10, black rook');
+
+	await page.getByRole('button', { name: 'Flip board' }).tap();
+	const top = (await square(page, 'e1').boundingBox())!;
+	const bottom = (await square(page, 'e10').boundingBox())!;
+	expect(top.y).toBeLessThan(bottom.y);
+});
+
+test('xiangqi: points are as big as a 360 px phone allows, and square', async ({ page }) => {
+	await open(page, '/play/xiangqi');
+	const { width, height } = (await square(page, 'e4').boundingBox())!;
+	expect(width).toBeCloseTo(40, 0);
+	expect(height).toBeCloseTo(width, 0);
+	for (const each of await page.locator('.buttons button, .levels label').all()) {
+		expect((await each.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+	}
 });

@@ -11,8 +11,8 @@ export interface Example<V extends PlayableVariant> {
 
 /** What a variant's rules page shows, apart from its words. */
 export interface RulesPage<V extends PlayableVariant> {
-	/** The rules video on the Mixed Chess Arts YouTube channel. */
-	videoId: string;
+	/** The rules video on the Mixed Chess Arts YouTube channel, if there is one. */
+	videoId?: string;
 	/** The picture on the Variants page. */
 	cover: { fen: string; marks: Marks };
 	/** The rules in order. Only variants with many rules need titled groups. */

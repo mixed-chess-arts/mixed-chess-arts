@@ -1,6 +1,6 @@
 /** Piece shapes and board patterns, copied from design/screens/Board.dc.html. */
 
-export const boardVariants = ['chess', 'antichess', 'atomic', 'chaturanga'] as const;
+export const boardVariants = ['chess', 'antichess', 'atomic', 'chaturanga', 'xiangqi'] as const;
 export type BoardVariant = (typeof boardVariants)[number];
 
 type Shape = [outline: string, detail: string];
@@ -23,6 +23,39 @@ const western: Record<string, Shape> = {
 /** Keyed by ffish's letters, which are b for the elephant and q for the minister. */
 const chaturanga: Record<string, Shape> = { ...western, b: shapes.elephant, q: shapes.minister };
 
+/** Pictures that sit inside a token. The rest of a token's pictures are pieces from above. */
+const glyphs = {
+	crown: ['M8.5 13 16 20.5 22.5 8 29 20.5 36.5 13 33.5 37h-22Z', 'M14 31.5h17'],
+	shield: ['M22.5 7 35 11.5V22c0 8-5.500 13-12.500 16C15.500 35 10 30 10 22V11.500Z', 'M22.500 13.500v18'],
+	cannon: ['M7 19.500 30.500 7 36 17 18 27.500ZM19 21a8.500 8.500 0 1 0 .01 0Z', 'M19 25.500a4 4 0 1 0 .01 0Z']
+} satisfies Record<string, Shape>;
+
+interface TokenSet {
+	/** The shape every piece sits on, and a thin line inside it. */
+	outline: string;
+	rim: string;
+	scale: number;
+	glyphScale: number;
+	/** Keyed by ffish's letters. `middle` is the height each picture is centred on. */
+	roles: Record<string, { shape: Shape; middle: number }>;
+}
+
+const glyph = (shape: Shape) => ({ shape, middle: 22.5 });
+const piece = (shape: Shape) => ({ shape, middle: 23 });
+
+const tokens: Partial<Record<BoardVariant, TokenSet>> = {
+	xiangqi: {
+		outline: 'M22.500 3a19.500 19.500 0 1 0 .01 0Z',
+		rim: 'M22.500 6.500a16 16 0 1 0 .01 0Z',
+		scale: 0.9,
+		glyphScale: 0.66,
+		roles: {
+			k: glyph(glyphs.crown), a: glyph(glyphs.shield), c: glyph(glyphs.cannon), b: piece(shapes.elephant),
+			n: piece(shapes.knight), r: piece(shapes.rook), p: piece(shapes.pawn)
+		}
+	}
+};
+
 const svg = (viewBox: string, body: string) =>
 	`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${body}</svg>`;
 
@@ -31,6 +64,8 @@ const pieceBox = '2.41 2.41 40.18 40.18';
 
 /** `letter` is as in a FEN: a capital for White. */
 function pieceSvg(variant: BoardVariant, letter: string): string {
+	const set = tokens[variant];
+	if (set) return tokenSvg(set, letter);
 	const [outline, detail] = (variant === 'chaturanga' ? chaturanga : western)[letter.toLowerCase()];
 	const isWhite = letter === letter.toUpperCase();
 	const fill = isWhite ? '#fff' : '#000';
@@ -42,8 +77,36 @@ function pieceSvg(variant: BoardVariant, letter: string): string {
 	);
 }
 
+function tokenSvg({ outline, rim, scale, glyphScale, roles }: TokenSet, letter: string): string {
+	const { shape, middle } = roles[letter.toLowerCase()];
+	const isWhite = letter === letter.toUpperCase();
+	const [fill, ink] = isWhite ? ['#fff', '#000'] : ['#000', '#fff'];
+	const side = 45 / scale;
+	const edge = 22.5 - side / 2;
+	return svg(
+		`${edge} ${edge} ${side} ${side}`,
+		`<path d="${outline}" fill="${fill}" stroke="${ink}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>` +
+			`<path d="${rim}" fill="none" stroke="${ink}" stroke-width="1.6"/>` +
+			`<g transform="translate(22.5 22.5) scale(${glyphScale}) translate(-22.5 -${middle})"><path d="${shape[0]}" fill="${ink}"/>` +
+			`<path d="${shape[1]}" fill="none" stroke="${fill}" stroke-width="2.4" stroke-linecap="round"/></g>`
+	);
+}
+
+/** Pieces sit where the lines cross, so the lines run through the middle of each square. */
+function riverBoardSvg(): string {
+	let lines = 'M3.5.5l2 2M5.5.5l-2 2M3.5 7.5l2 2M5.5 7.5l-2 2';
+	for (let y = 1; y < 9; y++) lines += `M.5 ${y + 0.5}H8.5`;
+	for (let x = 1; x < 8; x++) lines += `M${x + 0.5} .5V4.5M${x + 0.5} 5.5V9.5`;
+	return svg(
+		'0 0 9 10',
+		`<path fill="#fff" d="M0 0h9v10H0Z"/><g fill="none" stroke="#000"><path d="${lines}" stroke-width=".028"/>` +
+			'<path d="M.5.5H8.5V9.5H.5Z" stroke-width=".06"/></g>'
+	);
+}
+
 /** The board without pieces. It looks the same from both sides, so flipping needs nothing extra. */
 function patternSvg(variant: BoardVariant): string {
+	if (variant === 'xiangqi') return riverBoardSvg();
 	let hatch = '';
 	let lines = '';
 	if (variant === 'chaturanga') {
@@ -98,12 +161,14 @@ export function boardPictures(variant: BoardVariant): Record<string, string> {
 		'--board': url(patternSvg(variant)),
 		'--mark-selected': url(markSvg(ringBox, circle(0, 0, 0.56))),
 		'--mark-check': url(markSvg(ringBox, circle(0, 0, 0.56), ' stroke-dasharray=".12 .17"')),
-		'--mark-capture': url(markSvg(ringBox, circle(0, 0, 0.42))),
+		// Tokens are wide, so their ring is too.
+		'--mark-capture': url(markSvg(ringBox, circle(0, 0, tokens[variant] ? 0.48 : 0.42))),
 		'--mark-move': url(svg(ringBox, '<circle r=".18" fill="#fff"/><circle r=".12"/>')),
 		'--mark-last': url(
 			svg('0 0 1 1', `<g fill="none"><path d="${cornerMarks}" stroke="#fff" stroke-width=".14"/><path d="${cornerMarks}" stroke="#000" stroke-width=".07"/></g>`)
 		)
 	};
-	for (const letter of 'PNBRQKpnbrqk') pictures[`--piece-${letter}`] = pieceUrl(variant, letter);
+	const letters = Object.keys(tokens[variant]?.roles ?? western);
+	for (const letter of letters.flatMap((each) => [each, each.toUpperCase()])) pictures[`--piece-${letter}`] = pieceUrl(variant, letter);
 	return pictures;
 }

@@ -278,7 +278,7 @@
 	.board {
 		position: relative;
 		width: 100%;
-		aspect-ratio: 1;
+		aspect-ratio: var(--cols) / var(--rows);
 		background: var(--board) 0 0 / var(--cg-width, 100%) var(--cg-height, 100%) no-repeat;
 	}
 

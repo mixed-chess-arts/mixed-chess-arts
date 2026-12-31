@@ -13,7 +13,7 @@ import type { VariantId } from './types.ts';
 
 export type { Game } from './game.ts';
 export { variantIds } from './types.ts';
-export type { EndReason, Hands, Move, Side, Status, VariantId } from './types.ts';
+export type { Blast, EndReason, Hands, Move, Side, Status, VariantId } from './types.ts';
 
 export interface Rules {
 	/** Starts a game, from the usual starting position or from a FEN. */

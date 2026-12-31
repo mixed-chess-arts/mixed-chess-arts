@@ -33,6 +33,45 @@ describe('atomic special rules', () => {
 	});
 });
 
+describe('atomic blasts', () => {
+	const blast = (fen: string, move: string) =>
+		t.withGame(v, fen, (game) => {
+			t.playAll(game, move);
+			const after = game.fen();
+			const found = game.lastBlast();
+			expect(game.fen(), 'looking must not change the game').toBe(after);
+			return found && { centre: found.centre, emptied: found.emptied.sort() };
+		});
+
+	it('names the emptied squares, and leaves out pawns that survive', () => {
+		expect(blast('7k/8/2b1r3/2pnN3/4P3/8/8/3R3K w - - 0 1', 'd1d5')).toEqual({
+			centre: 'd5', emptied: ['c6', 'd1', 'd5', 'e5', 'e6']
+		});
+	});
+	it('works for en passant and for a capture that promotes', () => {
+		expect(blast('7k/8/2n1n3/3pP3/8/8/8/K7 w - d6 0 1', 'e5d6')).toEqual({
+			centre: 'd6', emptied: ['c6', 'd5', 'e5', 'e6']
+		});
+		expect(blast('1n5k/P7/8/8/8/8/8/K7 w - - 0 1', 'a7b8q')).toEqual({ centre: 'b8', emptied: ['a7', 'b8'] });
+	});
+	it('is null for castling, a quiet move, and before any move', () => {
+		expect(blast('4k3/8/8/8/8/8/P7/4K2R w K - 0 1', 'e1g1')).toBeNull();
+		t.withGame(v, undefined, (game) => {
+			expect(game.lastBlast()).toBeNull();
+			t.playAll(game, 'g1f3 a7a6 f3g5 a6a5 g5f7');
+			expect(game.lastBlast()?.centre).toBe('f7');
+			game.undo();
+			expect(game.lastBlast()).toBeNull();
+		});
+	});
+	it('is null in other variants', () => {
+		t.withGame('chess', undefined, (game) => {
+			t.playAll(game, 'e2e4 d7d5 e4d5');
+			expect(game.lastBlast()).toBeNull();
+		});
+	});
+});
+
 describe('atomic endings', () => {
 	it('a full game, won by exploding the king', () => {
 		t.withGame(v, undefined, (game) => {

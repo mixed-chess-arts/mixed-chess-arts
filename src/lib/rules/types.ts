@@ -56,5 +56,13 @@ export type Status =
 	| { over: false; turn: Side; check: boolean }
 	| { over: true; winner: Side | null; reason: EndReason; check: boolean };
 
+/** Atomic: what the last capture blew up. */
+export interface Blast {
+	/** The square where the capture happened. */
+	centre: string;
+	/** Every square that lost its piece, including where the capturing piece came from. */
+	emptied: string[];
+}
+
 /** Pieces in hand, as lower case letters, one per piece. Only shogi has them. */
 export type Hands = Record<Side, string[]>;

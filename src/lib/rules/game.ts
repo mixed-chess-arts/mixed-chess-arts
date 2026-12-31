@@ -1,6 +1,7 @@
 import type { Board, FairyStockfish } from 'ffish-es6';
 import { parseMove } from './moves.ts';
-import type { EndReason, Hands, Move, Side, Status, VariantId } from './types.ts';
+import { piecesIn } from './position.ts';
+import type { Blast, EndReason, Hands, Move, Side, Status, VariantId } from './types.ts';
 
 /**
  * One game. Every ruling comes from ffish: this class only asks questions and names the answers.
@@ -49,6 +50,27 @@ export class Game {
 	history(): string[] {
 		this.#live();
 		return [...this.#played];
+	}
+
+	/**
+	 * Atomic: what the last move blew up, or null if it was not a capture. Found by comparing
+	 * ffish's position before and after the move, so pawns that survive are already left out.
+	 */
+	lastBlast(): Blast | null {
+		const board = this.#live();
+		const last = this.#played.at(-1);
+		if (this.variant !== 'atomic' || last === undefined) return null;
+
+		const after = piecesIn(board.fen());
+		board.pop();
+		const wasCapture = board.isCapture(last);
+		const before = piecesIn(board.fen());
+		board.push(last);
+		if (!wasCapture) return null;
+
+		const move = parseMove(last);
+		if (move.kind !== 'move') return null;
+		return { centre: move.to, emptied: [...before.keys()].filter((square) => !after.has(square)) };
 	}
 
 	turn(): Side {

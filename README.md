@@ -1,3 +1,5 @@
+<img src="src/lib/assets/favicon.svg" alt="Mixed Chess Arts logo" width="96" height="96">
+
 # Mixed Chess Arts website
 
 Seven chess variants to learn and play in your browser: xiangqi, shogi, janggi, Western chess, antichess, atomic and chaturanga. Atomic comes first.

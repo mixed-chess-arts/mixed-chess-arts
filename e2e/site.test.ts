@@ -22,6 +22,11 @@ test.beforeEach(({ page }) => {
 	});
 });
 
+// The tests should not depend on YouTube being up.
+test.beforeEach(({ context }) =>
+	context.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'video' }))
+);
+
 test('the home page board can be played straight away, and the computer replies', async ({ page }) => {
 	await page.goto('/');
 	await expect(pieces(page)).toHaveCount(32);
@@ -77,6 +82,20 @@ test('the rules page shows seven pictures and leads to both boards', async ({ pa
 	await page.goBack();
 	await page.getByRole('link', { name: 'Play the computer' }).first().tap();
 	await expect(status(page)).toContainText('Your move.');
+});
+
+test('the rules video keeps its shape and fits every screen', async ({ page }) => {
+	await page.goto('/atomic');
+	const video = page.getByTitle('Video: atomic chess rules in 1 minute');
+	await expect(video).toHaveAttribute('src', /\/embed\/q-BrlAWd2ZA/);
+	for (const [width, height] of [[320, 568], [360, 640], [640, 360], [768, 1024], [1360, 860]]) {
+		await page.setViewportSize({ width, height });
+		const box = (await video.boundingBox())!;
+		expect(box.width / box.height, `shape at ${width} px`).toBeCloseTo(16 / 9, 1);
+		expect(box.x + box.width, `width at ${width} px`).toBeLessThanOrEqual(width);
+		expect(box.height, `height at ${width} px`).toBeLessThanOrEqual(height);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+	}
 });
 
 for (const path of ['/', '/atomic', '/play/atomic']) {

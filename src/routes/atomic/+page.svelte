@@ -1,8 +1,9 @@
 <script lang="ts">
 	import Diagram from '#lib/board/Diagram.svelte';
 	import { boardPictures } from '#lib/board/shapes.ts';
+	import Video from '#lib/site/Video.svelte';
 	import { en } from '#lib/text/en.ts';
-	import { atomicExamples } from '#lib/variants/atomic.ts';
+	import { atomicExamples, atomicVideoId } from '#lib/variants/atomic.ts';
 
 	const text = en.atomicRules;
 	const pictures = Object.entries(boardPictures('atomic')).map(([name, value]) => `${name}:${value}`).join(';');
@@ -24,6 +25,8 @@
 	<h1>{en.variants.atomic}</h1>
 	<p class="intro">{text.intro}</p>
 	{@render play()}
+
+	<div class="video"><Video id={atomicVideoId} title={text.video} /></div>
 
 	<ol>
 		{#each atomicExamples as { id, fen, marks } (id)}
@@ -58,6 +61,10 @@
 		max-width: 34em;
 		margin: 16px 0 24px;
 		font-size: 20px;
+	}
+
+	.video {
+		margin-top: 40px;
 	}
 
 	ol {

@@ -33,6 +33,7 @@ export const en = {
 		intro: 'Same board, same pieces, same moves as Western chess. But now captures explode. Blow up the enemy king to win.',
 		playComputer: 'Play the computer',
 		playFriend: 'Play a friend on one screen',
+		video: 'Video: atomic chess rules in 1 minute',
 		steps: {
 			blast: {
 				title: 'The blast',

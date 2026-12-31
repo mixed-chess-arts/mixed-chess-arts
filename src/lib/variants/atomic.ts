@@ -8,6 +8,9 @@ interface Example {
 	marks: Marks;
 }
 
+/** The rules video on the Mixed Chess Arts YouTube channel. */
+export const atomicVideoId = 'q-BrlAWd2ZA';
+
 /**
  * The rules in order, with the positions from design/rules/atomic.js.
  * atomic.test.ts checks with ffish that each one shows what the words say.

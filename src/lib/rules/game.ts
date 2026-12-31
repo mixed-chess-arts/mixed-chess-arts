@@ -1,0 +1,172 @@
+import type { Board, FairyStockfish } from 'ffish-es6';
+import { parseMove } from './moves.ts';
+import type { EndReason, Hands, Move, Side, Status, VariantId } from './types.ts';
+
+/**
+ * One game. Every ruling comes from ffish: this class only asks questions and names the answers.
+ * Call `dispose()` when finished, because ffish's memory is not cleaned up by the browser.
+ */
+export class Game {
+	readonly variant: VariantId;
+	readonly #ffish: FairyStockfish;
+	readonly #board: Board;
+	readonly #played: string[] = [];
+	#disposed = false;
+
+	/** Use `rules.newGame()` rather than calling this directly. */
+	constructor(ffish: FairyStockfish, variant: VariantId, fen?: string) {
+		if (fen !== undefined && ffish.validateFen(fen, variant) !== 1) {
+			throw new Error(`Not a valid ${variant} position: ${fen}`);
+		}
+		this.variant = variant;
+		this.#ffish = ffish;
+		this.#board = fen === undefined ? new ffish.Board(variant) : new ffish.Board(variant, fen);
+	}
+
+	/** The moves available now. Empty once the game is over. */
+	legalMoves(): Move[] {
+		return this.#legalUci().map(parseMove);
+	}
+
+	/** Plays a move. Returns false, and changes nothing, if it is not legal. */
+	play(uci: string): boolean {
+		if (!this.#legalUci().includes(uci)) return false;
+		this.#live().push(uci);
+		this.#played.push(uci);
+		return true;
+	}
+
+	/** Takes back the last move. Returns false if there is none. */
+	undo(): boolean {
+		const board = this.#live();
+		if (this.#played.length === 0) return false;
+		board.pop();
+		this.#played.pop();
+		return true;
+	}
+
+	/** Moves played so far, oldest first. */
+	history(): string[] {
+		this.#live();
+		return [...this.#played];
+	}
+
+	turn(): Side {
+		return this.#live().turn() ? 'white' : 'black';
+	}
+
+	fen(): string {
+		return this.#live().fen();
+	}
+
+	hands(): Hands {
+		const board = this.#live();
+		return { white: [...board.pocket(true)], black: [...board.pocket(false)] };
+	}
+
+	status(): Status {
+		const board = this.#live();
+		const check = board.isCheck();
+		if (!this.#isOver()) return { over: false, turn: this.turn(), check };
+		return { over: true, winner: this.#winner(), reason: this.#reason(), check };
+	}
+
+	/** Frees ffish's memory. The game cannot be used afterwards. */
+	dispose(): void {
+		if (this.#disposed) return;
+		this.#disposed = true;
+		this.#board.delete();
+	}
+
+	#live(): Board {
+		if (this.#disposed) throw new Error('This game has been disposed');
+		return this.#board;
+	}
+
+	#legalUci(): string[] {
+		const board = this.#live();
+		if (this.#isOver()) return [];
+		const moves = board.legalMoves().split(' ').filter(Boolean);
+		return this.variant === 'shogi' ? moves.filter((uci) => !this.#isLosingPawnDrop(uci)) : moves;
+	}
+
+	/**
+	 * Shogi forbids dropping a pawn to give checkmate. ffish offers the drop, then scores it as a
+	 * loss for whoever made it. So try each pawn drop, and leave out any that ffish scores that way.
+	 */
+	#isLosingPawnDrop(uci: string): boolean {
+		if (!uci.startsWith('P@')) return false;
+		const board = this.#board;
+		const lost = board.turn() ? '0-1' : '1-0';
+		board.push(uci);
+		const forbidden = board.numberLegalMoves() === 0 && board.result() === lost;
+		board.pop();
+		return forbidden;
+	}
+
+	/**
+	 * `true` asks ffish to claim draws. Without it, ffish lets a game run on past
+	 * repetitions and move limits.
+	 */
+	#isOver(): boolean {
+		return this.#live().isGameOver(true);
+	}
+
+	#winner(): Side | null {
+		const result = this.#board.result(true);
+		if (result === '1-0') return 'white';
+		if (result === '0-1') return 'black';
+		if (result === '1/2-1/2') return null;
+		throw new Error(`Unexpected result "${result}"`);
+	}
+
+	/** ffish gives a result but no reason, so work it out from its other answers. */
+	#reason(): EndReason {
+		const board = this.#board;
+
+		if (board.numberLegalMoves() === 0) {
+			if (board.isCheck()) return 'checkmate';
+			if (this.variant === 'atomic' && !this.#bothKingsOnBoard()) return 'king-exploded';
+			if (this.variant === 'antichess' && !this.#bothSidesHavePieces()) return 'no-pieces';
+			if (this.variant === 'janggi' && this.#lastMoveWasPass()) {
+				return board.isBikjang() ? 'facing-kings' : 'both-passed';
+			}
+			return 'stalemate';
+		}
+
+		if (board.isInsufficientMaterial()) return 'insufficient-material';
+		return this.#isOverWithoutHistory() ? 'move-limit' : 'repetition';
+	}
+
+	/**
+	 * Sets up the same position with no past. The move counter is part of the position, so a
+	 * move limit still ends the game there. A repetition does not.
+	 */
+	#isOverWithoutHistory(): boolean {
+		const fresh = new this.#ffish.Board(this.variant, this.#board.fen());
+		try {
+			return fresh.isGameOver(true);
+		} finally {
+			fresh.delete();
+		}
+	}
+
+	#placement(): string {
+		return this.#board.fen().split(' ')[0];
+	}
+
+	#bothKingsOnBoard(): boolean {
+		const placement = this.#placement();
+		return placement.includes('K') && placement.includes('k');
+	}
+
+	#bothSidesHavePieces(): boolean {
+		const placement = this.#placement();
+		return /[A-Z]/.test(placement) && /[a-z]/.test(placement);
+	}
+
+	#lastMoveWasPass(): boolean {
+		const last = this.#played.at(-1);
+		return last !== undefined && parseMove(last).kind === 'pass';
+	}
+}

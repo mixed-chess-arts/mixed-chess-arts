@@ -1,26 +1,31 @@
-<!-- An atomic game with its status and buttons, for two people or against the simple opponent. -->
+<!-- An atomic game with its status and buttons, for two people or against the computer. -->
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 	import Board from '#lib/board/Board.svelte';
 	import Diagram from '#lib/board/Diagram.svelte';
 	import { boardPictures } from '#lib/board/shapes.ts';
-	import { loadRules, type Side } from '#lib/rules/index.ts';
+	import { forgetEngine, levels, loadEngine, pickMove } from '#lib/engine/index.ts';
+	import { loadRules, type Game, type Side } from '#lib/rules/index.ts';
 	import { en } from '#lib/text/en.ts';
 	import { Match } from './match.svelte.ts';
+	import { chooseMove } from './opponent.ts';
 
 	interface Props {
-		/** Play Black with the simple opponent. Otherwise two people share the screen. */
-		computer?: boolean;
+		/** `engine` works only on pages under /play. Leave out for two people sharing the screen. */
+		computer?: 'simple' | 'engine';
 		// A snippet is a piece of markup passed in by the parent, like a render prop.
 		intro: Snippet;
 		extra?: Snippet;
 	}
 
-	let { computer = false, intro, extra }: Props = $props();
+	let { computer, intro, extra }: Props = $props();
 
 	let match: Match | undefined = $state.raw();
 	let failed = $state(false);
 	let orientation: Side = $state('white');
+	/** Counted from 0, as in `levels`. */
+	let level = $state(0);
+	let preparing = $state(false);
 	let closed = false;
 
 	/** Shown until ffish has loaded, so the page never has a hole in it. */
@@ -40,26 +45,51 @@
 		failed = false;
 		try {
 			const rules = await loadRules();
-			if (!closed) match = new Match(rules, 'atomic', computer ? 'black' : undefined);
+			if (!closed) match = new Match(rules, 'atomic', computer && { side: 'black', choose: computer === 'engine' ? askEngine : (game) => chooseMove(game) });
 		} catch (error) {
 			console.error(error);
 			failed = true;
 		}
 	}
 
-	function newGame() {
-		if (!match) return;
-		if (match.now.lastMove && !match.now.status.over && !confirm(en.play.confirmNewGame)) return;
-		match.restart();
+	/** Loads the engine the first time it is needed, so just looking at the page stays quick. */
+	async function askEngine(game: Game): Promise<string> {
+		const position = { variant: game.variant, history: game.history(), legal: game.legalMoves().map((move) => move.uci) };
+		try {
+			preparing = true;
+			const engine = await loadEngine().finally(() => (preparing = false));
+			return await pickMove(engine, position, levels[level]);
+		} catch (error) {
+			forgetEngine();
+			throw error;
+		}
 	}
+
+	function newGame() {
+		if (match && mayRestart(match)) match.restart();
+	}
+
+	function swapSides() {
+		if (!match?.computer || !mayRestart(match)) return;
+		orientation = match.computer;
+		match.restart(other(match.computer));
+	}
+
+	function mayRestart({ now }: Match): boolean {
+		return !now.canUndo || now.status.over || confirm(en.play.confirmNewGame);
+	}
+
+	const other = (side: Side): Side => (side === 'white' ? 'black' : 'white');
 
 	const headline = $derived.by(() => {
 		if (failed) return en.play.failed;
 		if (!match) return en.play.loading;
+		if (match.stuck) return en.play.stuck;
 		const { status } = match.now;
 		if (!status.over) {
 			if (!computer) return en.play.toMove(status.turn);
-			return status.turn === match.computer ? en.play.thinking : en.play.yourMove;
+			if (status.turn !== match.computer) return en.play.yourMove;
+			return preparing ? en.play.preparing : en.play.thinking(status.turn);
 		}
 		if (!status.winner) return en.play.draw;
 		if (!computer) return en.play.wins(status.winner);
@@ -74,7 +104,7 @@
 	const over = $derived(match?.now.status.over ?? false);
 </script>
 
-<div class={['table', { computer }]}>
+<div class="table">
 	<div class="intro">{@render intro()}</div>
 
 	<div class="board">
@@ -105,17 +135,35 @@
 			{#if failed}
 				<button type="button" class="main" onclick={load}>{en.play.retry}</button>
 			{:else}
-				<button type="button" disabled={!match?.now.lastMove} onclick={() => match?.undo()}>{en.play.undo}</button>
+				{#if match?.stuck}
+					<button type="button" class="main" onclick={() => match?.retry()}>{en.play.retry}</button>
+				{/if}
+				<button type="button" disabled={!match?.now.canUndo} onclick={() => match?.undo()}>{en.play.undo}</button>
 				{#if !computer}
-					<button type="button" disabled={!match} onclick={() => (orientation = orientation === 'white' ? 'black' : 'white')}>
+					<button type="button" disabled={!match} onclick={() => (orientation = other(orientation))}>
 						{en.play.flip}
 					</button>
 				{/if}
 				<button type="button" class={{ main: over }} disabled={!match?.now.lastMove} onclick={newGame}>
 					{en.play.newGame}
 				</button>
+				{#if computer === 'engine'}
+					<button type="button" disabled={!match} onclick={swapSides}>{en.play.playAs(match?.computer ?? 'black')}</button>
+				{/if}
 			{/if}
 		</div>
+		{#if computer === 'engine'}
+			<!-- A new level counts from the computer's next move, so there is no need to start again. -->
+			<fieldset>
+				<legend>{en.play.level}</legend>
+				<div class="levels">
+					{#each levels as _, index (index)}
+						<label><input type="radio" name="level" value={index} bind:group={level} /><span>{index + 1}</span></label>
+					{/each}
+				</div>
+				<p aria-live="polite">{en.play.levels[level]}</p>
+			</fieldset>
+		{/if}
 		{#if extra}
 			<div class="extra">{@render extra()}</div>
 		{/if}
@@ -198,6 +246,63 @@
 		border-color: #999;
 		color: #767676;
 		cursor: default;
+	}
+
+	fieldset {
+		margin: 24px 0 0;
+		padding: 0;
+		border: 0;
+	}
+
+	legend {
+		margin-bottom: 8px;
+		padding: 0;
+		font-weight: 600;
+	}
+
+	fieldset p {
+		margin: 8px 0 0;
+	}
+
+	.levels {
+		display: grid;
+		grid-template-columns: repeat(5, 1fr);
+		gap: 8px;
+	}
+
+	label {
+		position: relative;
+		cursor: pointer;
+	}
+
+	/* The real radio button covers the box unseen, so taps, keys and screen readers all work. */
+	input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+
+	label span {
+		box-sizing: border-box;
+		display: grid;
+		place-items: center;
+		height: 48px;
+		border: 1px solid #000;
+		font-weight: 600;
+	}
+
+	input:checked + span {
+		background: #000;
+		color: #fff;
+	}
+
+	input:focus-visible + span {
+		outline: 3px solid #000;
+		outline-offset: 2px;
 	}
 
 	button:focus-visible {

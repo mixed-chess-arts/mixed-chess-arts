@@ -10,7 +10,7 @@
 </svelte:head>
 
 <main>
-	<AtomicTable computer>
+	<AtomicTable computer="simple">
 		{#snippet intro()}
 			<h1>
 				{#each en.home.headline as line (line)}<span>{line} </span>{/each}

@@ -5,7 +5,7 @@ const pieces = (page: Page) => page.locator('cg-board piece:not(.fading)');
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
 async function open(page: Page) {
-	await page.goto('/play/atomic');
+	await page.goto('/play/atomic/friend');
 	await expect(pieces(page)).toHaveCount(32);
 }
 
@@ -188,7 +188,7 @@ test('explosions still work with animations turned off', async ({ page }) => {
 
 test('says so when the rules cannot load, and can try again', async ({ page }) => {
 	await page.route('**/*.wasm', (route) => route.abort());
-	await page.goto('/play/atomic');
+	await page.goto('/play/atomic/friend');
 	await expect(status(page)).toContainText('The board did not load.');
 	await page.unroute('**/*.wasm');
 	await button(page, 'Try again').tap();

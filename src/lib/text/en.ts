@@ -101,7 +101,9 @@ export const en = {
 	},
 
 	play: {
-		atomicIntro: 'Two players, one screen. Every capture explodes.',
+		atomicIntro: 'You against the computer. Capture next to its king to blow him up.',
+		friendIntro: 'Two players, one screen. Every capture explodes.',
+		friendTitle: 'Atomic for two',
 		loading: 'Setting up the board.',
 		failed: 'The board did not load. Check your connection and try again.',
 		retry: 'Try again',
@@ -114,7 +116,18 @@ export const en = {
 		wins: (side: Side) => `${sideName[side]} wins.`,
 		draw: 'Draw.',
 		yourMove: 'Your move.',
-		thinking: 'Black is thinking.',
+		thinking: (side: Side) => `${sideName[side]} is thinking.`,
+		preparing: 'Getting the computer ready.',
+		stuck: 'The computer could not reply. Check your connection and try again.',
+		playAs: (side: Side) => `Play ${sideName[side]}`,
+		level: 'Level',
+		levels: [
+			'Plays mostly random moves. Start here.',
+			'Still plays a lot of random moves.',
+			'Mixes good moves with random ones.',
+			'No random moves, but it does not look far ahead.',
+			'Full strength. Very hard to beat.'
+		],
 		youWin: 'You win.',
 		youLose: 'You lose.'
 	},

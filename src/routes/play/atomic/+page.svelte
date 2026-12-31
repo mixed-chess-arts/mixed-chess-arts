@@ -9,13 +9,14 @@
 </svelte:head>
 
 <main>
-	<AtomicTable>
+	<AtomicTable computer="engine">
 		{#snippet intro()}
 			<h1>{en.variants.atomic}</h1>
 			<p>{en.play.atomicIntro}</p>
 		{/snippet}
 		{#snippet extra()}
 			<a href="/atomic">{en.home.howItWorks}</a>
+			<a href="/play/atomic/friend">{en.atomicRules.playFriend}</a>
 		{/snippet}
 	</AtomicTable>
 </main>
@@ -34,5 +35,6 @@
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
+		margin-right: 24px;
 	}
 </style>

@@ -81,6 +81,7 @@ test('the rules page shows seven pictures and leads to both boards', async ({ pa
 	await expect(status(page)).toContainText('White to move.');
 	await page.goBack();
 	await page.getByRole('link', { name: 'Play the computer' }).first().tap();
+	await expect(page).toHaveURL('/play/atomic');
 	await expect(status(page)).toContainText('Your move.');
 });
 
@@ -121,7 +122,7 @@ test('the rules video keeps its shape and fits every screen', async ({ page }) =
 	}
 });
 
-for (const path of ['/', '/atomic', '/play/atomic']) {
+for (const path of ['/', '/atomic', '/play/atomic', '/play/atomic/friend']) {
 	test(`${path} fits 360 px, uses Archivo and links to the Discord and the source`, async ({ page }) => {
 		await page.goto(path);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);

@@ -17,8 +17,9 @@
 
 {#snippet play()}
 	<div class="actions">
-		<a class="action main" href="/">{text.playComputer}</a>
-		<a class="action" href="/play/atomic">{text.playFriend}</a>
+		<!-- Play pages need a full load, so that they arrive with the engine's headers. -->
+		<a class="action main" href="/play/atomic" data-sveltekit-reload>{text.playComputer}</a>
+		<a class="action" href="/play/atomic/friend" data-sveltekit-reload>{text.playFriend}</a>
 	</div>
 {/snippet}
 

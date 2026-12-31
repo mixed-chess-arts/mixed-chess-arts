@@ -14,6 +14,7 @@ export const en = {
 		title: 'Join the Discord',
 		text: 'Ask about the rules, or find someone to play.',
 		join: 'Open Discord',
+		source: 'Source code',
 		qrAlt: 'QR code that opens the Discord',
 		qrCaption: 'Scan with your phone'
 	},

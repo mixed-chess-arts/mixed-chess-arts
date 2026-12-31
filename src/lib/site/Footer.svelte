@@ -1,7 +1,7 @@
 <script lang="ts">
 	import qr from '#lib/assets/discord-qr.png';
 	import { en } from '#lib/text/en.ts';
-	import { discordUrl } from './links.ts';
+	import { discordUrl, sourceUrl } from './links.ts';
 </script>
 
 <footer>
@@ -10,6 +10,7 @@
 			<h2 id="discord">{en.footer.title}</h2>
 			<p>{en.footer.text}</p>
 			<a class="action" href={discordUrl}>{en.footer.join}</a>
+			<a class="source" href={sourceUrl}>{en.footer.source}</a>
 		</section>
 		<!-- For someone at a computer who wants Discord on their phone. -->
 		<figure>
@@ -42,6 +43,15 @@
 
 	p {
 		margin: 12px 0 20px;
+	}
+
+	.source {
+		display: flex;
+		align-items: center;
+		width: fit-content;
+		min-height: 44px;
+		margin-top: 16px;
+		font-size: 15px;
 	}
 
 	figure {

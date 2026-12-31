@@ -80,7 +80,7 @@ test('the rules page shows seven pictures and leads to both boards', async ({ pa
 });
 
 for (const path of ['/', '/atomic', '/play/atomic']) {
-	test(`${path} fits 360 px, uses Archivo and links to the Discord`, async ({ page }) => {
+	test(`${path} fits 360 px, uses Archivo and links to the Discord and the source`, async ({ page }) => {
 		await page.goto(path);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 		await page.evaluate(() => document.fonts.ready);
@@ -89,5 +89,6 @@ for (const path of ['/', '/atomic', '/play/atomic']) {
 			expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 		}
 		await expect(page.getByRole('link', { name: 'Open Discord' })).toHaveAttribute('href', 'https://discord.gg/7dsdcS5m85');
+		await expect(page.getByRole('link', { name: 'Source code' })).toHaveAttribute('href', 'https://github.com/edward-hong/mixed-chess-arts');
 	});
 }

@@ -25,4 +25,5 @@ Other people's work used here:
 
 - [ffish](https://github.com/fairy-stockfish/Fairy-Stockfish) (rules) and [chessgroundx](https://github.com/gbtami/chessgroundx) (board), both GPL-3.0
 - [Fairy-Stockfish for the browser](https://github.com/fairy-stockfish/fairy-stockfish.wasm) (computer opponent), GPL-3.0
+- [Lichess puzzle database](https://database.lichess.org/#puzzles) (puzzles), CC0
 - [Archivo](https://github.com/Omnibus-Type/Archivo) (font), SIL Open Font License 1.1

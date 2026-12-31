@@ -409,6 +409,7 @@ const rules = {
 		summary: 'Korean chess. No river, and cannons always jump. You can pass, and points can decide the game.',
 		description: 'The rules of janggi, or Korean chess, in short steps with pictures. No need to read Korean or Chinese characters.',
 		intro: 'Janggi is Korean chess. It looks like xiangqi, but there is no river, cannons always jump, and you can pass.',
+		video: 'Video: janggi rules in 2 minutes',
 		playIntro: 'Korean chess against the computer. Trap its king, or win on points.',
 		friendTitle: 'Janggi for two',
 		friendIntro: 'Korean chess for two players on one screen. Trap the enemy king, or win on points.',

@@ -9,6 +9,7 @@ const enemyPalace: [string, string] = ['d8', 'f10'];
  * janggi.test.ts checks with ffish that each one shows what the words say.
  */
 export const janggi: RulesPage<'janggi'> = {
+	videoId: 'PS_ATmOBLMA',
 	cover: { fen: start, marks: {} },
 	groups: [
 		{

@@ -51,6 +51,7 @@ const variants: Variant[] = [
 		id: 'janggi',
 		name: 'Janggi',
 		steps: 21,
+		video: 'PS_ATmOBLMA',
 		opening: 'a4a5',
 		// From src/lib/rules/janggi.test.ts.
 		game: 'e2d3 e9e10 i1i2 d10d9 i2f2 e10d10 f2f10',

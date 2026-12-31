@@ -6,7 +6,8 @@ import { overflowing } from './layout.ts';
 const languages = [
 	{ prefix: '/zh-hans', tag: 'zh-Hans', isNew: '这份翻译是新的。' },
 	{ prefix: '/zh-hant', tag: 'zh-Hant', isNew: '這份翻譯是新的。' },
-	{ prefix: '/ja', tag: 'ja', isNew: 'この翻訳は新しいものです。' }
+	{ prefix: '/ja', tag: 'ja', isNew: 'この翻訳は新しいものです。' },
+	{ prefix: '/ko', tag: 'ko', isNew: '새로 만든 번역입니다.' }
 ];
 
 const variants = ['atomic', 'antichess', 'chess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'];
@@ -120,5 +121,19 @@ test('Japanese games are spoken in Japanese, with shogi’s own word for check',
 	await press(page, 'f2 f3 e7 e5 g2 g4 d8 h4');
 	await expect(status).toContainText('チェックメイトです。');
 	await expect(status).toContainText('黒の勝ちです。');
+	expect(await english(page)).toEqual([]);
+});
+
+test('Korean games use the right particles, and janggi’s own words', async ({ page }) => {
+	const status = page.getByRole('status');
+	await open(page, '/ko/play/janggi/friend', true);
+	await expect(page.locator('[data-square=e2]')).toHaveAccessibleName('e2, 백 초 왕');
+	await page.getByRole('button', { name: '한수쉼' }).tap();
+	await expect(status).toContainText('백이 한 수 쉬었습니다.');
+
+	await open(page, '/ko/play/atomic/friend', true);
+	await press(page, 'g1 f3 a7 a6 f3 e5 a6 a5 e5 f7');
+	await expect(status).toContainText('e5의 백 나이트가 f7의 폰을 잡았습니다.');
+	await expect(status).toContainText('흑 킹이 폭발했습니다.');
 	expect(await english(page)).toEqual([]);
 });

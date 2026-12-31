@@ -15,6 +15,10 @@ npm test           # rules tests
 npm run test:e2e   # play real games in Chrome
 ```
 
+## Puzzles
+
+The daily puzzles are in [`puzzles/puzzles.json`](puzzles/README.md), a plain data file that other tools can read too.
+
 ## Licence
 
 The code is free software under the [GNU Affero General Public License, version 3](LICENSE). You may use, change and share it. If you share a changed version, or let people use one over a network, you must offer them its source under the same licence.

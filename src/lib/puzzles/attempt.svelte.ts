@@ -22,8 +22,8 @@ const pause = 1000;
 export class Attempt {
 	readonly solver: Side;
 	readonly #rules: Rules;
+	readonly #puzzle: Puzzle;
 	readonly #answer: string[];
-	readonly #fen: string;
 	#game: Game;
 	/** Which move of the answer comes next. */
 	#next = 0;
@@ -38,10 +38,10 @@ export class Attempt {
 
 	constructor(rules: Rules, puzzle: Puzzle) {
 		this.#rules = rules;
-		this.#fen = puzzle.fen;
-		this.#answer = puzzle.moves.split(' ');
-		this.#game = rules.newGame('chess', puzzle.fen);
-		this.solver = this.#game.turn() === 'white' ? 'black' : 'white';
+		this.#puzzle = puzzle;
+		this.#answer = puzzle.solution;
+		this.solver = puzzle.position.split(' ')[1] === 'w' ? 'white' : 'black';
+		this.#game = this.#newGame();
 		this.#begin();
 	}
 
@@ -92,7 +92,7 @@ export class Attempt {
 
 	restart(): void {
 		this.dispose();
-		this.#game = this.#rules.newGame('chess', this.#fen);
+		this.#game = this.#newGame();
 		this.#begin();
 	}
 
@@ -101,20 +101,31 @@ export class Attempt {
 		this.#game.dispose();
 	}
 
+	/** Starts one move early if we know the opponent's last move, so it can be shown. */
+	#newGame(): Game {
+		const { variant, position, setup } = this.#puzzle;
+		return this.#rules.newGame(variant, setup?.position ?? position);
+	}
+
 	#begin(): void {
 		this.#next = 0;
 		this.wrong = 0;
 		this.hinted = false;
 		this.hint = null;
+		const { setup } = this.#puzzle;
+		if (!setup) return this.#show('solving', 'start');
 		this.#show('waiting', 'watch');
 		this.#later(() => {
-			this.#playAnswer();
+			this.#play(setup.move);
 			this.#show('solving', 'start');
 		});
 	}
 
 	#playAnswer(): void {
-		const uci = this.#answer[this.#next++];
+		this.#play(this.#answer[this.#next++]);
+	}
+
+	#play(uci: string): void {
 		if (!this.#game.play(uci)) throw new Error(`Not a legal move in this puzzle: ${uci}`);
 	}
 

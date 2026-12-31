@@ -14,6 +14,8 @@ const headers: Connect.NextHandleFunction = (request, response, next) => {
 };
 
 export default defineConfig({
+	// puzzles/ sits outside src because other tools read it too.
+	server: { fs: { allow: ['puzzles'] } },
 	plugins: [
 		{
 			name: 'engine-headers',

@@ -62,7 +62,7 @@
 			case 'next':
 				return text.next(solver);
 			case 'hint':
-				return hint ? text.hinted(en.pieces.chess[hint.piece], hint.square) : '';
+				return hint ? text.hinted(en.pieces[puzzle.variant][hint.piece], hint.square) : '';
 			case 'showing':
 				return text.showing;
 			case 'solved':
@@ -84,9 +84,9 @@
 
 <main>
 	<div class="board">
-		{#if attempt}
+		{#if attempt && puzzle}
 			<Board
-				variant="chess"
+				variant={puzzle.variant}
 				fen={attempt.now.fen}
 				turn={attempt.now.turn}
 				moves={attempt.now.moves}
@@ -104,7 +104,7 @@
 	<div class="panel">
 		<h1>{text.title}</h1>
 		<p class="goal">
-			<strong>{en.variants.chess}</strong>
+			<strong>{en.variants[puzzle?.variant ?? 'chess']}</strong>
 			{#if attempt && puzzle}<span>{text.goal(attempt.solver, mateIn(puzzle))}</span>{/if}
 		</p>
 		<p class={['say', { done }]} role="status">{say}</p>
@@ -121,7 +121,7 @@
 			{/if}
 		</div>
 		<p class="source">
-			{#if puzzle}<a href={puzzle.game}>{text.source}</a>{/if}
+			{#if puzzle}<a href={puzzle.source}>{text.source}</a>{/if}
 		</p>
 	</div>
 </main>

@@ -4,14 +4,14 @@ import { mateIn, puzzleFor, type Puzzle } from '../src/lib/puzzles/index.ts';
 const status = (page: Page) => page.getByRole('status');
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const square = (page: Page, name: string) => page.locator(`[data-square=${name}]`);
-const solver = (puzzle: Puzzle) => (puzzle.fen.split(' ')[1] === 'w' ? 'black' : 'white');
+const solver = (puzzle: Puzzle) => (puzzle.position.split(' ')[1] === 'w' ? 'white' : 'black');
 
 /** The first day from 1 January 2027 whose puzzle fits. */
 function dayWith(fits: (puzzle: Puzzle) => boolean): { date: Date; puzzle: Puzzle; moves: string[] } {
 	for (let n = 1; n <= 60; n++) {
 		const date = new Date(2027, 0, n, 12);
 		const puzzle = puzzleFor(date);
-		if (fits(puzzle) && !/[a-h][1-8][qrbn]/.test(puzzle.moves)) return { date, puzzle, moves: puzzle.moves.split(' ') };
+		if (fits(puzzle) && puzzle.solution.every((uci) => uci.length === 4)) return { date, puzzle, moves: puzzle.solution };
 	}
 	throw new Error('No puzzle fits');
 }
@@ -53,7 +53,7 @@ for (const length of [1, 2, 3]) {
 			await open(page, date);
 			const words = ['', 'one', 'two', 'three'][length];
 			await expect(page.getByText(`${side === 'white' ? 'White' : 'Black'} to move. Checkmate in ${words}.`)).toBeVisible();
-			for (let i = 1; i < moves.length; i += 2) {
+			for (let i = 0; i < moves.length; i += 2) {
 				await move(page, moves[i], side);
 				if (i < moves.length - 1) {
 					await expect(status(page)).toContainText('Yes. Keep going.');
@@ -73,26 +73,26 @@ test('a wrong move is taken back, and a hint names the piece', async ({ page }) 
 	const before = await position(page);
 
 	// Any other move of the right piece is wrong, because there is only one answer.
-	const from = square(page, moves[1].slice(0, 2));
+	const from = square(page, moves[0].slice(0, 2));
 	await from.focus();
 	await page.keyboard.press('Enter');
 	const targets = await page.locator('[data-square][aria-label$="can move here"]').evaluateAll((all) => all.map((each) => (each as HTMLElement).dataset.square!));
 	await page.keyboard.press('Escape');
-	const wrong = targets.find((each) => each !== moves[1].slice(2, 4))!;
-	await move(page, moves[1].slice(0, 2) + wrong, solver(puzzle));
+	const wrong = targets.find((each) => each !== moves[0].slice(2, 4))!;
+	await move(page, moves[0].slice(0, 2) + wrong, solver(puzzle));
 	await expect(status(page)).toContainText('Not that one. Look for checkmate in two.');
 	await expect(button(page, 'Hint')).toBeEnabled();
 	expect(await position(page)).toBe(before);
 
 	await page.waitForTimeout(300);
 	await button(page, 'Hint').tap();
-	await expect(status(page)).toContainText(`on ${moves[1].slice(0, 2)}.`);
+	await expect(status(page)).toContainText(`on ${moves[0].slice(0, 2)}.`);
 	await expect(page.locator('svg.ring')).toBeVisible();
-	await move(page, moves[1], solver(puzzle));
+	await move(page, moves[0], solver(puzzle));
 	await expect(page.locator('svg.ring')).toHaveCount(0);
 	await expect(status(page)).toContainText('What now?');
 	await page.waitForTimeout(300);
-	await move(page, moves[3], solver(puzzle));
+	await move(page, moves[2], solver(puzzle));
 	await expect(status(page)).toContainText('Solved after 1 wrong move.');
 });
 
@@ -110,9 +110,9 @@ test('shows the answer, and can start again', async ({ page }) => {
 test('works with only a keyboard', async ({ page }) => {
 	const { date, moves } = dayWith((puzzle) => mateIn(puzzle) === 1);
 	await open(page, date);
-	await square(page, moves[1].slice(0, 2)).focus();
+	await square(page, moves[0].slice(0, 2)).focus();
 	await page.keyboard.press('Enter');
-	await square(page, moves[1].slice(2, 4)).focus();
+	await square(page, moves[0].slice(2, 4)).focus();
 	await page.keyboard.press('Enter');
 	await expect(status(page)).toContainText('Solved first try.');
 });

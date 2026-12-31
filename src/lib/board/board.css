@@ -1,0 +1,59 @@
+/* chessgroundx makes its own elements, so these rules cannot live in Board.svelte,
+   where Svelte limits styles to elements written in that file. */
+
+.cg-wrap {
+	width: 100%;
+	height: 100%;
+}
+
+.cg-wrap cg-board {
+	background: var(--board) 0 0 / 100% 100%;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.cg-wrap piece.white.p-piece { background-image: var(--piece-P); }
+.cg-wrap piece.white.n-piece { background-image: var(--piece-N); }
+.cg-wrap piece.white.b-piece { background-image: var(--piece-B); }
+.cg-wrap piece.white.r-piece { background-image: var(--piece-R); }
+.cg-wrap piece.white.q-piece { background-image: var(--piece-Q); }
+.cg-wrap piece.white.k-piece { background-image: var(--piece-K); }
+.cg-wrap piece.black.p-piece { background-image: var(--piece-p); }
+.cg-wrap piece.black.n-piece { background-image: var(--piece-n); }
+.cg-wrap piece.black.b-piece { background-image: var(--piece-b); }
+.cg-wrap piece.black.r-piece { background-image: var(--piece-r); }
+.cg-wrap piece.black.q-piece { background-image: var(--piece-q); }
+.cg-wrap piece.black.k-piece { background-image: var(--piece-k); }
+
+/* Above resting pieces, below a dragged one. */
+cg-board square {
+	z-index: 3;
+}
+
+/* The last move only marks the corners, so it can sit under the piece. */
+cg-board square.last-move:not(.selected, .move-dest, .check) {
+	z-index: 1;
+}
+
+cg-board square.last-move::before,
+cg-board square.check::after,
+cg-board square.selected::after,
+cg-board square.move-dest::after {
+	content: '';
+	position: absolute;
+	background: 0 0 / 100% 100% no-repeat;
+}
+
+cg-board square.last-move::before {
+	inset: 0;
+	background-image: var(--mark-last);
+}
+
+/* Ring pictures are 1.4 squares wide. */
+cg-board square::after {
+	inset: -20%;
+}
+
+cg-board square.check::after { background-image: var(--mark-check); }
+cg-board square.selected::after { background-image: var(--mark-selected); }
+cg-board square.move-dest::after { background-image: var(--mark-move); }
+cg-board square.move-dest.oc::after { background-image: var(--mark-capture); }

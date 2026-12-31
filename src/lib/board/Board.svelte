@@ -1,0 +1,403 @@
+<!--
+	The board. It draws a position and reports the move someone chose. It knows no rules: the
+	legal moves are passed in, and nothing changes until the parent passes the next position back.
+-->
+<script lang="ts">
+	import { flushSync, onMount, untrack } from 'svelte';
+	import { Chessground } from 'chessgroundx/chessground.js';
+	import type { Api } from 'chessgroundx/api.js';
+	import type { Config } from 'chessgroundx/config.js';
+	import type { Key } from 'chessgroundx/types.js';
+	import 'chessgroundx/assets/chessground.base.css';
+	import './board.css';
+	import { piecesIn } from '#lib/rules/position.ts';
+	import type { Blast, Move, Side } from '#lib/rules/index.ts';
+	import { en } from '#lib/text/en.ts';
+	import { blastBurst, blastRing, boardPictures, pieceUrl, type BoardVariant } from './shapes.ts';
+
+	interface Props {
+		variant: BoardVariant;
+		fen: string;
+		turn: Side;
+		/** The legal moves. An empty list locks the board. */
+		moves: Move[];
+		check?: boolean;
+		lastMove?: Move | null;
+		/** Atomic: the explosion the last move caused. */
+		blast?: Blast | null;
+		orientation?: Side;
+		onmove: (uci: string) => void;
+	}
+
+	// $props() reads what the parent passes in, like a React component's props.
+	let {
+		variant, fen, turn, moves, check = false, lastMove = null, blast = null, orientation = 'white', onmove
+	}: Props = $props();
+
+	/** Time for the capturing piece to arrive before it blows up. */
+	const blastDelay = 220;
+
+	// $state is like useState, but you assign to it directly. $derived is like useMemo, without a
+	// dependency list: Svelte sees which values it reads.
+	let root: HTMLElement;
+	let ground: HTMLElement;
+	let picker: HTMLDialogElement;
+	let cg: Api | undefined = $state.raw();
+	let selected: string | undefined = $state();
+	let cursor = $state('e2');
+	let shownBlast: Blast | null = $state.raw(null);
+	let choices: Extract<Move, { kind: 'move' }>[] = $state.raw([]);
+
+	const pictures = $derived(
+		Object.entries(boardPictures(variant)).map(([name, value]) => `${name}:${value}`).join(';')
+	);
+	const pieces = $derived(piecesIn(fen));
+	const targets = $derived.by(() => {
+		const found = new Map<string, string[]>();
+		for (const move of moves) {
+			if (move.kind !== 'move') continue;
+			const list = found.get(move.from) ?? [];
+			if (!list.includes(move.to)) found.set(move.from, [...list, move.to]);
+		}
+		return found;
+	});
+	/** Square names, row by row, as seen on screen. */
+	const rows = $derived.by(() => {
+		const files = [...'abcdefgh'];
+		const ranks = [...'87654321'];
+		if (orientation === 'black') {
+			files.reverse();
+			ranks.reverse();
+		}
+		return ranks.map((rank) => files.map((file) => file + rank));
+	});
+
+	const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	function position(): Config {
+		return {
+			fen,
+			turnColor: turn,
+			check: check ? turn : false,
+			lastMove: lastMoveSquares(),
+			movable: { color: moves.length ? turn : undefined, dests: targets as Map<Key, Key[]> },
+			selectable: { selected: undefined },
+			animation: { enabled: !reducedMotion(), duration: 200 }
+		};
+	}
+
+	/** After a blast, the burst already marks where the capture was. */
+	function lastMoveSquares(): Key[] | undefined {
+		if (lastMove?.kind !== 'move') return undefined;
+		return (blast ? [lastMove.from] : [lastMove.from, lastMove.to]) as Key[];
+	}
+
+	onMount(() => {
+		cg = Chessground(ground, {
+			...position(),
+			orientation,
+			coordinates: false,
+			disableContextMenu: true,
+			addDimensionsCssVarsTo: root,
+			movable: { ...position().movable, free: false, events: { after: chosen } },
+			premovable: { enabled: false },
+			drawable: { enabled: false, visible: false },
+			events: { select: () => (selected = selectedSquare()) }
+		});
+		return () => cg?.destroy();
+	});
+
+	$effect(() => cg?.set({ orientation }));
+
+	// $effect is like useEffect: it reruns when a value it read changes, and cleans up first.
+	$effect(() => {
+		if (!cg) return;
+		const board = cg;
+		const next = position();
+		const explosion = blast;
+		const show = () => {
+			board.set(next);
+			shownBlast = explosion;
+		};
+		untrack(() => {
+			selected = undefined;
+			shownBlast = null;
+		});
+		if (!explosion || reducedMotion()) return show();
+
+		board.set({ movable: { color: undefined } });
+		const timer = setTimeout(show, blastDelay);
+		return () => clearTimeout(timer);
+	});
+
+	function selectedSquare(): string | undefined {
+		const now = cg?.state.selectable.selected;
+		return typeof now === 'string' ? now : undefined;
+	}
+
+	/** chessgroundx has already moved the piece on screen by the time this runs. */
+	function chosen(from: string, to: string) {
+		const found = moves.filter((move) => move.kind === 'move' && move.from === from && move.to === to);
+		if (found.length === 1) return onmove(found[0].uci);
+		// Draw the choices before opening, so the first one gets the keyboard focus.
+		flushSync(() => (choices = found.filter((move) => move.kind === 'move')));
+		picker.showModal();
+	}
+
+	function promote(uci: string) {
+		choices = [];
+		picker.close();
+		onmove(uci);
+	}
+
+	/** Runs however the picker closes. If nothing was picked, put the pawn back. */
+	function pickerClosed() {
+		if (!choices.length) return;
+		choices = [];
+		selected = undefined;
+		cg?.set(position());
+	}
+
+	function pressed(square: string) {
+		cg?.selectSquare(selectedSquare() === square ? null : (square as Key));
+		selected = selectedSquare();
+	}
+
+	const steps: Record<string, [x: number, y: number]> = {
+		ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]
+	};
+
+	function keydown(event: KeyboardEvent, x: number, y: number) {
+		if (event.key === 'Escape') {
+			cg?.selectSquare(null);
+			selected = undefined;
+			return;
+		}
+		const step = steps[event.key];
+		if (!step) return;
+		event.preventDefault();
+		const next = rows[y + step[1]]?.[x + step[0]];
+		if (!next) return;
+		cursor = next;
+		root.querySelector<HTMLElement>(`[data-square="${next}"]`)?.focus();
+	}
+
+	function label(square: string): string {
+		const letter = pieces.get(square);
+		const side = !letter ? null : letter === letter.toUpperCase() ? 'white' : 'black';
+		const canMoveHere = !!selected && !!targets.get(selected)?.includes(square);
+		return en.board.square(square, side, letter ? en.pieces[variant][letter.toLowerCase()] : '', canMoveHere);
+	}
+
+	const letterFor = (promotion = '') => (turn === 'white' ? promotion.toUpperCase() : promotion);
+
+	const blastAt = $derived.by(() => {
+		if (!shownBlast) return null;
+		const { centre } = shownBlast;
+		const y = rows.findIndex((row) => row.includes(centre));
+		return { x: rows[y].indexOf(centre) + 0.5, y: y + 0.5 };
+	});
+</script>
+
+<div class="board" style={pictures} bind:this={root}>
+	<div class="ground" bind:this={ground}></div>
+
+	{#if blastAt}
+		<svg class={['blast', { stays: moves.length === 0 }]} viewBox="0 0 8 8" aria-hidden="true">
+			<g transform="translate({blastAt.x} {blastAt.y})">
+				<g class="mark">
+					<path class="edge" d={blastRing + blastBurst} />
+					<path class="line" d={blastRing + blastBurst} />
+				</g>
+			</g>
+		</svg>
+	{/if}
+
+	<!-- chessgroundx has no keyboard support. These squares add it. Taps pass through them. -->
+	<div class="squares" role="grid" aria-label={en.board.label(en.variants[variant])}>
+		{#each rows as row, y (row[0])}
+			<div role="row">
+				{#each row as square, x (square)}
+					<div role="gridcell" aria-selected={selected === square}>
+						<button
+							type="button"
+							data-square={square}
+							tabindex={cursor === square ? 0 : -1}
+							aria-label={label(square)}
+							onclick={() => pressed(square)}
+							onfocus={() => (cursor = square)}
+							onkeydown={(event) => keydown(event, x, y)}
+						></button>
+					</div>
+				{/each}
+			</div>
+		{/each}
+	</div>
+
+	<dialog bind:this={picker} onclose={pickerClosed} aria-labelledby="promote">
+		<h2 id="promote">{en.board.promote}</h2>
+		<div class="choices">
+			{#each choices as move (move.uci)}
+				<button type="button" onclick={() => promote(move.uci)}>
+					<span class="piece" style:background-image={pieceUrl(variant, letterFor(move.promotion))}></span>
+					{en.pieces[variant][move.promotion ?? '']}
+				</button>
+			{/each}
+		</div>
+		<button type="button" class="cancel" onclick={() => picker.close()}>{en.board.cancel}</button>
+	</dialog>
+</div>
+
+<style>
+	.board {
+		position: relative;
+		width: 100%;
+		aspect-ratio: 1;
+		background: var(--board) 0 0 / var(--cg-width, 100%) var(--cg-height, 100%) no-repeat;
+	}
+
+	.ground {
+		position: absolute;
+		inset: 0;
+	}
+
+	.squares,
+	.blast {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: var(--cg-width, 100%);
+		height: var(--cg-height, 100%);
+		pointer-events: none;
+	}
+
+	.squares {
+		z-index: 4;
+		display: grid;
+		grid-template: repeat(8, 1fr) / repeat(8, 1fr);
+	}
+
+	.squares [role='row'],
+	.squares [role='gridcell'] {
+		display: contents;
+	}
+
+	.squares button {
+		min-width: 0;
+		min-height: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+	}
+
+	.squares button:focus-visible {
+		outline: 3px solid #000;
+		outline-offset: -3px;
+		box-shadow: 0 0 0 3px #fff, inset 0 0 0 6px #fff;
+	}
+
+	.blast {
+		z-index: 5;
+		overflow: visible;
+	}
+
+	.blast path {
+		fill: none;
+		stroke-linecap: round;
+	}
+
+	.blast .edge {
+		stroke: #fff;
+		stroke-width: 0.22;
+	}
+
+	.blast .line {
+		stroke: #000;
+		stroke-width: 0.09;
+	}
+
+	.blast .mark {
+		animation:
+			grow 0.25s ease-out,
+			fade 0.3s 1.1s forwards;
+	}
+
+	/* The final explosion stays on the board, as in the design. */
+	.blast.stays .mark {
+		animation: grow 0.25s ease-out;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.blast .mark,
+		.blast.stays .mark {
+			animation: none;
+		}
+	}
+
+	@keyframes grow {
+		from {
+			transform: scale(0.2);
+		}
+	}
+
+	@keyframes fade {
+		to {
+			opacity: 0;
+		}
+	}
+
+	dialog {
+		box-sizing: border-box;
+		width: min(400px, calc(100vw - 32px));
+		padding: 20px;
+		border: 1px solid #000;
+		color: #000;
+		background: #fff;
+	}
+
+	dialog::backdrop {
+		background: rgb(0 0 0 / 0.4);
+	}
+
+	dialog h2 {
+		margin: 0 0 16px;
+		font-size: 22px;
+		line-height: 1.15;
+	}
+
+	.choices {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+		gap: 8px;
+	}
+
+	dialog button {
+		min-height: 52px;
+		padding: 8px 4px;
+		border: 1px solid #000;
+		background: #fff;
+		color: #000;
+		font: inherit;
+		font-size: 15px;
+		text-transform: capitalize;
+		cursor: pointer;
+	}
+
+	dialog button:focus-visible {
+		outline: 3px solid #000;
+		outline-offset: 2px;
+	}
+
+	.piece {
+		display: block;
+		width: 48px;
+		height: 48px;
+		margin: 0 auto 4px;
+		background-size: cover;
+	}
+
+	.cancel {
+		width: 100%;
+		margin-top: 8px;
+	}
+</style>

@@ -1,0 +1,109 @@
+/** Piece shapes and board patterns, copied from design/screens/Board.dc.html. */
+
+export const boardVariants = ['chess', 'antichess', 'atomic', 'chaturanga'] as const;
+export type BoardVariant = (typeof boardVariants)[number];
+
+type Shape = [outline: string, detail: string];
+
+const base = ' M11.5 33.5h22v5h-22Z';
+const shapes = {
+	pawn: ['M22.5 10a5.6 5.6 0 0 1 3.7 9.8L29.5 31h-14l3.3-11.2A5.6 5.6 0 0 1 22.5 10Z' + base, ''],
+	rook: ['M12 9h5v4h3.2V9h4.6v4H28V9h5v9.5h-3L31 31H14l1-12.500h-3Z' + base, 'M16 19h13'],
+	bishop: ['M22.500 6C29.500 12 31.500 18 28 23l2 8H15l2-8C13.500 18 15.500 12 22.500 6Z' + base, 'M22.500 13v7M19 16.500h7'],
+	knight: ['M14 31c0-7 6.500-9 6.500-13.500L14 21.500l-3.500-4L17 9.500 18.500 5l4 4C30.500 10 33.500 19 32 31Z' + base, 'M20 12.500h.01'],
+	queen: ['M8.500 12.500 15 20l2.500-12 5 11 5-11L30 20l6.500-7.500L32 31H13Z' + base, 'M16 27h13'],
+	king: ['M21 4h3v3h3v3h-3v4.200c8-1.200 12.500 4.300 9.500 9.800L30 31H15l-3.500-7C8.500 18.500 13 13 21 14.200V10h-3V7h3Z' + base, 'M22.500 18.500V27'],
+	elephant: ['M22.500 7.500c3.500 0 5.500 1.800 6 4.300 6-3 9.500 2 7.500 8.200-1.500 5-5 5.500-7.500 3.500L28 31H17l-.5-7.500c-2.500 2-6 1.500-7.500-3.500-2-6.200 1.500-11.200 7.500-8.200.5-2.500 2.500-4.300 6-4.300Z' + base, 'M20.500 18v9M24.500 18v9M17.500 14.500h.01M27.500 14.500h.01'],
+	minister: ['M12.500 15.500 19 21l3.500-11L26 21l6.500-5.500L29.500 31h-14Z' + base, '']
+} satisfies Record<string, Shape>;
+
+const western: Record<string, Shape> = {
+	p: shapes.pawn, r: shapes.rook, b: shapes.bishop, n: shapes.knight, q: shapes.queen, k: shapes.king
+};
+/** Keyed by ffish's letters, which are b for the elephant and q for the minister. */
+const chaturanga: Record<string, Shape> = { ...western, b: shapes.elephant, q: shapes.minister };
+
+const svg = (viewBox: string, body: string) =>
+	`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${body}</svg>`;
+
+/** The design draws pieces 1.12 times the size of a 45-unit square, so show 45 / 1.12 units of it. */
+const pieceBox = '2.41 2.41 40.18 40.18';
+
+/** `letter` is as in a FEN: a capital for White. */
+function pieceSvg(variant: BoardVariant, letter: string): string {
+	const [outline, detail] = (variant === 'chaturanga' ? chaturanga : western)[letter.toLowerCase()];
+	const isWhite = letter === letter.toUpperCase();
+	const fill = isWhite ? '#fff' : '#000';
+	const ink = isWhite ? '#000' : '#fff';
+	return svg(
+		pieceBox,
+		`<path d="${outline}" fill="${fill}" stroke="${ink}" stroke-width="3.6" stroke-linejoin="round" paint-order="stroke"/>` +
+			`<path d="${detail}" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/>`
+	);
+}
+
+/** The board without pieces. It looks the same from both sides, so flipping needs nothing extra. */
+function patternSvg(variant: BoardVariant): string {
+	let hatch = '';
+	let lines = '';
+	if (variant === 'chaturanga') {
+		for (let i = 1; i < 8; i++) lines += `M${i} 0V8M0 ${i}H8`;
+		for (const x of [0, 3, 4, 7])
+			for (const y of [0, 3, 4, 7]) lines += `M${x} ${y}l1 1M${x + 1} ${y}l-1 1`;
+	} else {
+		for (let y = 0; y < 8; y++)
+			for (let x = 0; x < 8; x++) {
+				if ((x + y) % 2 === 0) continue;
+				for (let k = 0.125; k < 2; k += 0.25)
+					hatch += `M${x + Math.max(0, k - 1)} ${y + Math.min(k, 1)}L${x + Math.min(k, 1)} ${y + Math.max(0, k - 1)}`;
+			}
+	}
+	return svg(
+		'0 0 8 8',
+		`<path fill="#fff" d="M0 0h8v8H0Z"/><g fill="none" stroke="#000"><path d="${hatch}" stroke-width=".055"/>` +
+			`<path d="${lines}" stroke-width=".028"/><path d="M.03.03H7.97V7.97H.03Z" stroke-width=".06"/></g>`
+	);
+}
+
+const circle = (x: number, y: number, r: number) =>
+	`M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0-${2 * r} 0`;
+
+/** Marks are black with a white edge, so they show on any square. */
+const markSvg = (viewBox: string, d: string, dash = '') =>
+	svg(
+		viewBox,
+		`<g fill="none" stroke-linecap="round"><path d="${d}" stroke="#fff" stroke-width=".22"/>` +
+			`<path d="${d}" stroke="#000" stroke-width=".09"${dash}/></g>`
+	);
+
+/** Ring marks spill over the square, so their pictures are 1.4 squares wide. See board.css. */
+const ringBox = '-.7 -.7 1.4 1.4';
+const cornerMarks = 'M.07.25V.07H.25M.75.07H.93V.25M.93.75V.93H.75M.25.93H.07V.75';
+
+/** The blast from the design, one unit per square, centred on 0, 0. */
+export const blastRing = circle(0, 0, 1.5);
+export const blastBurst = Array.from({ length: 8 }, (_, i) => {
+	const [c, s] = [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)];
+	const at = (r: number) => `${(c * r).toFixed(3)} ${(s * r).toFixed(3)}`;
+	return `M${at(0.16)}L${at(0.4)}`;
+}).join('');
+
+const url = (picture: string) => `url("data:image/svg+xml,${encodeURIComponent(picture)}")`;
+
+export const pieceUrl = (variant: BoardVariant, letter: string) => url(pieceSvg(variant, letter));
+
+/** CSS variables that hold every picture board.css needs. */
+export function boardPictures(variant: BoardVariant): Record<string, string> {
+	const pictures: Record<string, string> = {
+		'--board': url(patternSvg(variant)),
+		'--mark-selected': url(markSvg(ringBox, circle(0, 0, 0.56))),
+		'--mark-check': url(markSvg(ringBox, circle(0, 0, 0.56), ' stroke-dasharray=".12 .17"')),
+		'--mark-capture': url(markSvg(ringBox, circle(0, 0, 0.42))),
+		'--mark-move': url(svg(ringBox, '<circle r=".18" fill="#fff"/><circle r=".12"/>')),
+		'--mark-last': url(
+			svg('0 0 1 1', `<g fill="none"><path d="${cornerMarks}" stroke="#fff" stroke-width=".14"/><path d="${cornerMarks}" stroke="#000" stroke-width=".07"/></g>`)
+		)
+	};
+	for (const letter of 'PNBRQKpnbrqk') pictures[`--piece-${letter}`] = pieceUrl(variant, letter);
+	return pictures;
+}

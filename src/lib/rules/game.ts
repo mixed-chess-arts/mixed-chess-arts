@@ -52,6 +52,12 @@ export class Game {
 		return [...this.#played];
 	}
 
+	/** The last move played, or null at the start. */
+	lastMove(): Move | null {
+		const last = this.history().at(-1);
+		return last === undefined ? null : parseMove(last);
+	}
+
 	/**
 	 * Atomic: what the last move blew up, or null if it was not a capture. Found by comparing
 	 * ffish's position before and after the move, so pawns that survive are already left out.

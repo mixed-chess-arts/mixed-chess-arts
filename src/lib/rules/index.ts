@@ -38,9 +38,16 @@ export function loadRules(wasmBinary?: Uint8Array): Promise<Rules> {
 }
 
 async function load(wasmBinary?: Uint8Array): Promise<Rules> {
-	const options: LoadOptions = wasmBinary ? { wasmBinary } : { locateFile: () => wasmUrl };
+	const options: LoadOptions = { wasmBinary: wasmBinary ?? (await download()) };
 	const ffish: FairyStockfish = await Module(options);
 	// ffish calls every position invalid until it has made its first board, so make one now.
 	new ffish.Board().delete();
 	return { newGame: (variant, fen) => new Game(ffish, variant, fen) };
+}
+
+/** ffish can fetch its own file, but if that fails it waits for ever instead of saying so. */
+async function download(): Promise<Uint8Array> {
+	const response = await fetch(wasmUrl);
+	if (!response.ok) throw new Error(`Could not load the rules: ${response.status}`);
+	return new Uint8Array(await response.arrayBuffer());
 }

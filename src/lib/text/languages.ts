@@ -20,7 +20,7 @@ export const languages: Record<Lang, Language> = {
 	'zh-hant': { tag: 'zh-Hant', name: '繁體中文', load: () => import('./zh-hant.ts') },
 	ja: { tag: 'ja', name: '日本語', load: () => import('./ja.ts') },
 	ko: { tag: 'ko', name: '한국어', load: () => import('./ko.ts') },
-	vi: { tag: 'vi', name: 'Tiếng Việt' },
+	vi: { tag: 'vi', name: 'Tiếng Việt', load: () => import('./vi.ts') },
 	// Made-up words for the browser tests. The live site never has it. See fake.ts.
 	'en-xa': { tag: 'en-XA', name: '[Fáké]', load: __TEST_LANGUAGE__ ? () => import('./fake.ts') : undefined }
 };

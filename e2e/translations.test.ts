@@ -7,7 +7,8 @@ const languages = [
 	{ prefix: '/zh-hans', tag: 'zh-Hans', isNew: '这份翻译是新的。' },
 	{ prefix: '/zh-hant', tag: 'zh-Hant', isNew: '這份翻譯是新的。' },
 	{ prefix: '/ja', tag: 'ja', isNew: 'この翻訳は新しいものです。' },
-	{ prefix: '/ko', tag: 'ko', isNew: '새로 만든 번역입니다.' }
+	{ prefix: '/ko', tag: 'ko', isNew: '새로 만든 번역입니다.' },
+	{ prefix: '/vi', tag: 'vi', isNew: 'Bản dịch này còn mới.' }
 ];
 
 const variants = ['atomic', 'antichess', 'chess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'];
@@ -136,4 +137,24 @@ test('Korean games use the right particles, and janggi’s own words', async ({ 
 	await expect(status).toContainText('e5의 백 나이트가 f7의 폰을 잡았습니다.');
 	await expect(status).toContainText('흑 킹이 폭발했습니다.');
 	expect(await english(page)).toEqual([]);
+});
+
+test('Vietnamese games are spoken in Vietnamese', async ({ page }) => {
+	const status = page.getByRole('status');
+	await open(page, '/vi/play/xiangqi/friend', true);
+	await expect(page.locator('[data-square=e1]')).toHaveAccessibleName('e1, Tướng trắng');
+	await press(page, 'e4 e5 e7 e6 e5 e6');
+	await expect(status).toContainText('Tốt trắng ở e5 ăn Tốt ở e6.');
+
+	await open(page, '/vi/play/atomic/friend', true);
+	await press(page, 'g1 f3 a7 a6 f3 e5 a6 a5 e5 f7');
+	await expect(status).toContainText('Vua đen đã nổ.');
+	expect(await english(page)).toEqual([]);
+});
+
+test('the Vietnamese check notices English', async ({ page }) => {
+	await open(page, '/vi/licences', false);
+	expect(await english(page)).toEqual([]);
+	await page.evaluate(() => document.querySelector('main')!.append('Play the computer'));
+	expect(await english(page)).toEqual(['Play the computer']);
 });

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 /** Update this when a language goes live. */
-const languages = ['', '/zh-hans', '/zh-hant', '/ja', '/ko'];
+const languages = ['', '/zh-hans', '/zh-hant', '/ja', '/ko', '/vi'];
 const site = 'https://mixed-chess-arts.mca-federation.workers.dev';
 
 test('every page in the sitemap has its own title, description and share picture', async ({ request }) => {

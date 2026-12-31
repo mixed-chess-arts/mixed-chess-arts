@@ -12,6 +12,17 @@ const variants = [
 			'b1a3 a7a5 a3b5 b7b6 b5c7 d8c7 a2a3 c7h2 h1h2 c8b7 h2h7 b7g2 h7g7 g2f1 g7f7 f1e2 f7e7 f8e7 ' +
 			'd1e2 e7a3 a1a3 h8h3 e2e8 h3a3 e8g8 a3b3 c2b3 b8c6 g8a8 c6d4 a8a5 d4b3 a5b6 b3d2 e1d2 d7d6 b6d6',
 		ending: ['Black wins.', 'Black has no pieces left.']
+	},
+	{
+		id: 'chess',
+		name: 'Western chess',
+		steps: 16,
+		video: 'PS3HObuszII',
+		// Morphy at the opera, 1858. It includes castling.
+		game:
+			'e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5 f1c4 g8f6 f3b3 d8e7 b1c3 c7c6 c1g5 ' +
+			'b7b5 c3b5 c6b5 c4b5 b8d7 e1c1 a8d8 d1d7 d8d7 h1d1 e7e6 b5d7 f6d7 b3b8 d7b8 d1d8',
+		ending: ['White wins.', 'Checkmate.']
 	}
 ];
 
@@ -119,4 +130,15 @@ test('antichess says when you must capture', async ({ page }) => {
 	await expect(page.locator('cg-board square.selected')).toHaveCount(0);
 	await move(page, 'f1b5');
 	await expect(square(page, 'b5')).toHaveAccessibleName('b5, white bishop');
+});
+
+test('chess: castling moves the rook, and en passant removes the pawn', async ({ page }) => {
+	await open(page, '/play/chess/friend');
+	await playBoth(page, 'g1f3 a7a6 g2g3 a6a5 f1g2 a5a4 e1g1 h7h6');
+	await expect(square(page, 'g1')).toHaveAccessibleName('g1, white king');
+	await expect(square(page, 'f1')).toHaveAccessibleName('f1, white rook');
+	await playBoth(page, 'e2e4 h6h5 e4e5 d7d5 e5d6');
+	await expect(square(page, 'd5')).toHaveAccessibleName('d5, empty');
+	await expect(square(page, 'd6')).toHaveAccessibleName('d6, white pawn');
+	await expect(pieces(page)).toHaveCount(31);
 });

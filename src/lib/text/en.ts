@@ -120,6 +120,98 @@ const rules = {
 				picture: 'The white pawn on c4 is blocked by a black pawn on c5.'
 			}
 		}
+	},
+
+	chess: {
+		how: 'How Western chess works',
+		description: 'The rules of Western chess in short steps, each with a picture. Pieces, castling, en passant and checkmate.',
+		intro: 'The one most people know. Two armies, one board. Attack the enemy king so that he can’t escape.',
+		video: 'Video: Western chess rules in 2 minutes',
+		playIntro: 'You against the computer. Trap its king to win.',
+		friendTitle: 'Western chess for two',
+		friendIntro: 'Two players, one screen. Trap the enemy king to win.',
+		steps: {
+			setup: {
+				title: 'Sixteen pieces each',
+				text: 'White moves first. Trap the enemy king to win. Each queen starts on her own colour.',
+				picture: 'The starting position. From left to right along the back row: rook, knight, bishop, queen, king, bishop, knight, rook. Eight pawns stand in front.'
+			},
+			rook: {
+				title: 'Rook',
+				text: 'Any distance in a straight line.',
+				picture: 'A white rook on c3 can move along its row and column, and can take the knight on g3.'
+			},
+			bishop: {
+				title: 'Bishop',
+				text: 'Any distance diagonally. So it stays on one colour for the whole game.',
+				picture: 'A white bishop on d3 can move along both diagonals.'
+			},
+			queen: {
+				title: 'Queen',
+				text: 'Rook and bishop combined. The strongest piece.',
+				picture: 'A white queen on d4 can move in all eight directions.'
+			},
+			knight: {
+				title: 'Knight',
+				text: 'Two squares straight, then one to the side. The only piece that can jump over others.',
+				picture: 'A white knight on d4 is surrounded, but can still jump to eight squares.'
+			},
+			king: {
+				title: 'King',
+				text: 'One square in any direction, but never onto a square under attack.',
+				picture: 'A white king on e2 can move to five squares. The black rook on d7 guards the three squares on the d column.'
+			},
+			pawn: {
+				title: 'Pawn',
+				text: 'One square forward, or two on its first move. It never goes back.',
+				picture: 'A white pawn on e2 can move to e3 or e4.'
+			},
+			pawnCapture: {
+				title: 'Pawns capture diagonally',
+				text: 'One square diagonally forward. A pawn can’t take what is straight ahead.',
+				picture: 'A white pawn on e4 can take the pawn on f5, but not the knight on e5.'
+			},
+			promotion: {
+				title: 'Reach the far side',
+				text: 'Your pawn must become a queen, rook, bishop or knight. Almost always a queen.',
+				picture: 'A white pawn on f7 is one step from the far side.'
+			},
+			castling: {
+				title: 'Castling',
+				text: 'The king moves two squares towards a rook, and the rook hops over him. Only if neither has moved, with nothing in between.',
+				picture: 'The white king on e1 can castle to g1 or c1. There is a white rook in each corner.'
+			},
+			noCastling: {
+				title: 'When you can’t castle',
+				text: 'You can’t castle out of check, through it, or into it.',
+				picture: 'A black rook on f7 attacks f1, so the white king on e1 can’t pass over it.'
+			},
+			enPassant: {
+				title: 'En passant',
+				text: 'A pawn steps two squares and lands beside yours. You can take it as if it had moved only one, but only on your very next move.',
+				picture: 'A black pawn has just moved from d7 to d5, beside a white pawn on e5. The white pawn can take it by moving to d6.'
+			},
+			check: {
+				title: 'Check',
+				text: 'Your king is attacked. You must stop it now: move away, block it, or take the attacker.',
+				picture: 'A black rook on e7 attacks the white king on e1. The king can step aside, the bishop can block on e5, or the rook on h7 can take.'
+			},
+			checkmate: {
+				title: 'Checkmate wins',
+				text: 'The king is attacked and has no way out.',
+				picture: 'A white rook on d8 checkmates the black king on g8, behind his own pawns.'
+			},
+			stalemate: {
+				title: 'Stalemate is a draw',
+				text: 'Black is not in check, but has no legal move. Nobody wins.',
+				picture: 'The black king on h8 is not attacked, but the white queen on g6 guards every square around him.'
+			},
+			draws: {
+				title: 'More ways to draw',
+				text: 'The same position three times. Fifty moves each with no capture or pawn move. Or too few pieces left to checkmate.',
+				picture: 'Only a white king, a white bishop and a black king are left, so nobody can win.'
+			}
+		}
 	}
 } satisfies Record<PlayableVariant, VariantText>;
 

@@ -69,6 +69,46 @@ async function winsAgainstLevel1(variant: VariantId, person: (game: Game) => str
 	return won;
 }
 
+/** What a beginner thinks each piece is worth, by ffish's letters. */
+const worth: Partial<Record<VariantId, Record<string, number>>> = {
+	chess: { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }
+};
+
+/**
+ * A full win can take hundreds of moves, so this plays 40 moves each. The person takes a win if
+ * there is one, else the best piece on offer, else plays anything. Returns how many games they
+ * won or led.
+ */
+async function aheadOfLevel1(variant: VariantId, games: number): Promise<number> {
+	const value = (letter = '') => worth[variant]![letter.toLowerCase()] ?? 0;
+	const person = (game: Game) => {
+		const pieces = piecesIn(game.fen());
+		const { legal } = read(game);
+		const best = Math.max(...legal.map((uci) => value(pieces.get(uci.slice(2, 4)))));
+		const usual = beginner(game);
+		game.play(usual);
+		const wins = game.status().over;
+		game.undo();
+		if (wins || best === 0) return usual;
+		return legal.find((uci) => value(pieces.get(uci.slice(2, 4))) === best)!;
+	};
+	let ahead = 0;
+	for (let n = 0; n < games; n++) {
+		const side = n % 2 === 0 ? 'white' : 'black';
+		const game = rules.newGame(variant);
+		while (!game.status().over && game.history().length < 80) {
+			const uci = game.turn() === side ? person(game) : await pickMove(engine, read(game), levelsFor(variant)[0]);
+			expect(game.play(uci)).toBe(true);
+		}
+		const status = game.status();
+		let lead = 0;
+		for (const letter of piecesIn(game.fen()).values()) lead += (letter === letter.toUpperCase()) === (side === 'white') ? value(letter) : -value(letter);
+		if (status.over ? status.winner === side : lead > 0) ahead++;
+		game.dispose();
+	}
+	return ahead;
+}
+
 describe('the five levels', () => {
 	it.each(playable)('each have a description in %s', (variant) => {
 		expect(levelsFor(variant)).toHaveLength(5);
@@ -87,6 +127,10 @@ describe('the five levels', () => {
 
 	it('level 1 of antichess loses most games to someone who gives pieces away', async () => {
 		expect(await winsAgainstLevel1('antichess', giver, 10)).toBeGreaterThan(5);
+	}, 30_000);
+
+	it('level 1 of Western chess falls behind a beginner who takes what is free', async () => {
+		expect(await aheadOfLevel1('chess', 10)).toBeGreaterThan(5);
 	}, 30_000);
 
 	it('levels 4 and 5 take a win when there is one', async () => {

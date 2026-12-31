@@ -4,20 +4,25 @@
 -->
 <script lang="ts">
 	import { piecesIn } from '#lib/rules/position.ts';
-	import { blastBurst, blastRing, circle } from './shapes.ts';
+	import { boards, boardShape, corner } from './boards.ts';
+	import { blastBurst, blastRing, circle, type BoardVariant } from './shapes.ts';
 	import type { Marks } from './marks.ts';
 
 	interface Props {
+		variant: BoardVariant;
 		fen: string;
 		marks?: Marks;
 		/** Describes the picture. Leave out if it is only decoration. */
 		label?: string;
 	}
 
-	let { fen, marks = {}, label }: Props = $props();
+	let { variant, fen, marks = {}, label }: Props = $props();
 
-	const corner = (square: string) => ({ x: 'abcdefgh'.indexOf(square[0]), y: 8 - Number(square[1]) });
-	const middle = (square: string) => ({ x: corner(square).x + 0.5, y: corner(square).y + 0.5 });
+	const size = $derived(boards[variant]);
+	const middle = (square: string) => {
+		const { x, y } = corner(square, size);
+		return { x: x + 0.5, y: y + 0.5 };
+	};
 
 	const lines = $derived.by(() => {
 		if (!marks.line) return '';
@@ -42,14 +47,14 @@
 	);
 </script>
 
-<div class="diagram" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+<div class="diagram" style={boardShape(size)} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
 	{#each piecesIn(fen) as [square, letter] (square)}
 		<span
 			class={{ gone: marks.gone?.includes(square) }}
-			style="left:{corner(square).x * 12.5}%;top:{corner(square).y * 12.5}%;background-image:var(--piece-{letter})"
+			style="left:{(corner(square, size).x * 100) / size.width}%;top:{(corner(square, size).y * 100) / size.height}%;background-image:var(--piece-{letter})"
 		></span>
 	{/each}
-	<svg viewBox="0 0 8 8">
+	<svg viewBox="0 0 {size.width} {size.height}">
 		<path class="edge" d={lines + solid} />
 		<path class="line dashed" d={lines} />
 		<path class="line" d={solid} />
@@ -68,14 +73,14 @@
 	.diagram {
 		position: relative;
 		width: 100%;
-		aspect-ratio: 1;
+		aspect-ratio: var(--cols) / var(--rows);
 		background: var(--board) 0 0 / 100% 100%;
 	}
 
 	span {
 		position: absolute;
-		width: 12.5%;
-		height: 12.5%;
+		width: calc(100% / var(--cols));
+		height: calc(100% / var(--rows));
 		background-size: cover;
 	}
 

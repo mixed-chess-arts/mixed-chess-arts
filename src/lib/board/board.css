@@ -24,6 +24,13 @@
 .cg-wrap piece.black.q-piece { background-image: var(--piece-q); }
 .cg-wrap piece.black.k-piece { background-image: var(--piece-k); }
 
+/* The base file assumes 8 by 8. */
+.cg-wrap piece,
+cg-board square {
+	width: calc(100% / var(--cols));
+	height: calc(100% / var(--rows));
+}
+
 /* Above resting pieces, below a dragged one. */
 cg-board square {
 	z-index: 3;

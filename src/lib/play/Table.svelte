@@ -3,6 +3,7 @@
 	import { onMount, type Snippet } from 'svelte';
 	import Board from '#lib/board/Board.svelte';
 	import Diagram from '#lib/board/Diagram.svelte';
+	import { boards, boardShape } from '#lib/board/boards.ts';
 	import { boardPictures, type BoardVariant } from '#lib/board/shapes.ts';
 	import { forgetEngine, levelsFor, loadEngine, pickMove } from '#lib/engine/index.ts';
 	import { loadRules, type Game, type Side } from '#lib/rules/index.ts';
@@ -31,8 +32,6 @@
 	let preparing = $state(false);
 	let closed = false;
 
-	/** Shown until ffish has loaded, so the page never has a hole in it. */
-	const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
 	const pictures = $derived(Object.entries(boardPictures(variant)).map(([name, value]) => `${name}:${value}`).join(';'));
 
 	// The page is built ahead of time, but ffish only runs in the browser. onMount is browser-only.
@@ -108,7 +107,7 @@
 	const over = $derived(match?.now.status.over ?? false);
 </script>
 
-<div class="table">
+<div class="table" style={boardShape(boards[variant])}>
 	<div class="intro">{@render intro()}</div>
 
 	<div class="board">
@@ -126,7 +125,8 @@
 				onmove={(uci) => match?.play(uci)}
 			/>
 		{:else}
-			<div style={pictures}><Diagram fen={start} /></div>
+			<!-- Shown until ffish has loaded, so the page never has a hole in it. -->
+			<div style={pictures}><Diagram {variant} fen={boards[variant].start} /></div>
 		{/if}
 	</div>
 
@@ -191,7 +191,7 @@
 		grid-area: board;
 		width: 100%;
 		max-width: 640px;
-		aspect-ratio: 1;
+		aspect-ratio: var(--cols) / var(--rows);
 		margin: 0 auto;
 	}
 
@@ -320,7 +320,7 @@
 			max-width: 1360px;
 			margin: 0 auto;
 			/* The board takes up to half the width, and never more than fits on screen. */
-			grid-template: 'intro board' auto 'panel board' 1fr / minmax(0, 1fr) max(320px, min(600px, 50vw - 76px, 100vh - 160px));
+			grid-template: 'intro board' auto 'panel board' 1fr / minmax(0, 1fr) max(320px, min(600px, 50vw - 76px, (100vh - 160px) * var(--cols) / var(--rows)));
 			column-gap: 72px;
 			padding: 56px 40px 72px;
 		}

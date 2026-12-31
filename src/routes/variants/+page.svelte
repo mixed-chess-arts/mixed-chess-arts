@@ -23,7 +23,7 @@
 		{#each playable as variant (variant)}
 			<li>
 				<!-- Decoration: the words below say the same thing. -->
-				<div style={pictures(variant)}><Diagram {...rulesPages[variant].cover} /></div>
+				<div style={pictures(variant)}><Diagram {variant} {...rulesPages[variant].cover} /></div>
 				<h2 class="with-symbol"><img src={symbols[variant]} alt="" width="100" height="100" />{en.variants[variant]}</h2>
 				<p>{en.rules[variant].summary}</p>
 				<div class="actions">

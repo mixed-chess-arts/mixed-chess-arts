@@ -43,7 +43,7 @@
 		<ol>
 			{#each examples as { id, fen, marks } (id)}
 				<li>
-					<Diagram {fen} {marks} label={text.steps[id].picture} />
+					<Diagram {variant} {fen} {marks} label={text.steps[id].picture} />
 					<svelte:element this={title ? 'h3' : 'h2'} class="step">{text.steps[id].title}</svelte:element>
 					<p>{text.steps[id].text}</p>
 				</li>

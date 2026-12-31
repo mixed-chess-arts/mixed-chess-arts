@@ -13,6 +13,7 @@
 	import { piecesIn } from '#lib/rules/position.ts';
 	import type { Blast, Move, Side } from '#lib/rules/index.ts';
 	import { en } from '#lib/text/en.ts';
+	import { boards, boardShape, files as fileNames } from './boards.ts';
 	import { blastBurst, blastRing, boardPictures, circle, pieceUrl, type BoardVariant } from './shapes.ts';
 
 	interface Props {
@@ -48,13 +49,15 @@
 	let picker: HTMLDialogElement;
 	let cg: Api | undefined = $state.raw();
 	let selected: string | undefined = $state();
-	let cursor = $state('e2');
+	/** The square the Tab key lands on. e2 has a piece at the start in some variants, and e4 in the rest. */
+	let cursor = $state(untrack(() => (piecesIn(fen).has('e2') ? 'e2' : 'e4')));
 	let shownBlast: Blast | null = $state.raw(null);
 	let choices: Extract<Move, { kind: 'move' }>[] = $state.raw([]);
 
 	const pictures = $derived(
 		Object.entries(boardPictures(variant)).map(([name, value]) => `${name}:${value}`).join(';')
 	);
+	const size = $derived(boards[variant]);
 	const pieces = $derived(piecesIn(fen));
 	const targets = $derived.by(() => {
 		const found = new Map<string, string[]>();
@@ -67,14 +70,19 @@
 	});
 	/** Square names, row by row, as seen on screen. */
 	const rows = $derived.by(() => {
-		const files = [...'abcdefgh'];
-		const ranks = [...'87654321'];
+		const files = [...fileNames.slice(0, size.width)];
+		const ranks = Array.from({ length: size.height }, (_, y) => String(size.height - y));
 		if (orientation === 'black') {
 			files.reverse();
 			ranks.reverse();
 		}
 		return ranks.map((rank) => files.map((file) => file + rank));
 	});
+
+	/** chessgroundx needs one character per rank, so it writes rank 10 as `:`. */
+	const toKey = (square: string) => square.replace('10', ':') as Key;
+	const fromKey = (key: string) => key.replace(':', '10');
+	const dests = $derived(new Map([...targets].map(([from, to]) => [toKey(from), to.map(toKey)])));
 
 	const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -84,7 +92,7 @@
 			turnColor: turn,
 			check: check ? turn : false,
 			lastMove: lastMoveSquares(),
-			movable: { color: moves.length ? turn : undefined, dests: targets as Map<Key, Key[]> },
+			movable: { color: moves.length ? turn : undefined, dests },
 			selectable: { selected: undefined },
 			animation: { enabled: !reducedMotion(), duration: 200 }
 		};
@@ -93,11 +101,12 @@
 	/** After a blast, the burst already marks where the capture was. */
 	function lastMoveSquares(): Key[] | undefined {
 		if (lastMove?.kind !== 'move') return undefined;
-		return (blast ? [lastMove.from] : [lastMove.from, lastMove.to]) as Key[];
+		return (blast ? [lastMove.from] : [lastMove.from, lastMove.to]).map(toKey);
 	}
 
 	onMount(() => {
 		cg = Chessground(ground, {
+			dimensions: { width: size.width, height: size.height },
 			...position(),
 			orientation,
 			coordinates: false,
@@ -136,11 +145,12 @@
 
 	function selectedSquare(): string | undefined {
 		const now = cg?.state.selectable.selected;
-		return typeof now === 'string' ? now : undefined;
+		return typeof now === 'string' ? fromKey(now) : undefined;
 	}
 
 	/** chessgroundx has already moved the piece on screen by the time this runs. */
-	function chosen(from: string, to: string) {
+	function chosen(fromSquare: string, toSquare: string) {
+		const [from, to] = [fromKey(fromSquare), fromKey(toSquare)];
 		const found = moves.filter((move) => move.kind === 'move' && move.from === from && move.to === to);
 		if (found.length === 1) return onmove(found[0].uci);
 		// Draw the choices before opening, so the first one gets the keyboard focus.
@@ -163,7 +173,7 @@
 	}
 
 	function pressed(square: string) {
-		cg?.selectSquare(selectedSquare() === square ? null : (square as Key));
+		cg?.selectSquare(selectedSquare() === square ? null : toKey(square));
 		selected = selectedSquare();
 	}
 
@@ -208,11 +218,11 @@
 	}
 </script>
 
-<div class="board" style={pictures} bind:this={root}>
+<div class="board" style="{boardShape(size)};{pictures}" bind:this={root}>
 	<div class="ground" bind:this={ground}></div>
 
 	{#if blastAt}
-		<svg class={['blast', { stays: over }]} viewBox="0 0 8 8" aria-hidden="true">
+		<svg class={['blast', { stays: over }]} viewBox="0 0 {size.width} {size.height}" aria-hidden="true">
 			<g transform="translate({blastAt.x} {blastAt.y})">
 				<g class="mark">
 					<path class="edge" d={blastRing + blastBurst} />
@@ -223,7 +233,7 @@
 	{/if}
 
 	{#if ringAt}
-		<svg class="ring" viewBox="0 0 8 8" aria-hidden="true">
+		<svg class="ring" viewBox="0 0 {size.width} {size.height}" aria-hidden="true">
 			<path class="edge" d={circle(ringAt.x, ringAt.y, 0.56)} />
 			<path class="line" d={circle(ringAt.x, ringAt.y, 0.56)} />
 		</svg>
@@ -291,7 +301,7 @@
 	.squares {
 		z-index: 4;
 		display: grid;
-		grid-template: repeat(8, 1fr) / repeat(8, 1fr);
+		grid-template: repeat(var(--rows), 1fr) / repeat(var(--cols), 1fr);
 	}
 
 	.squares [role='row'],

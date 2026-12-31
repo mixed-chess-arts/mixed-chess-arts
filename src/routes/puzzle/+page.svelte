@@ -98,7 +98,7 @@
 				onmove={(uci) => attempt?.play(uci)}
 			/>
 		{:else}
-			<div style={pictures}><Diagram fen="8/8/8/8/8/8/8/8" /></div>
+			<div style={pictures}><Diagram variant="chess" fen="8/8/8/8/8/8/8/8" /></div>
 		{/if}
 	</div>
 

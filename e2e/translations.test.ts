@@ -3,7 +3,10 @@ import { expect, test, type Page } from '@playwright/test';
 import { overflowing } from './layout.ts';
 
 /** Update this when a language goes live. */
-const languages = [{ prefix: '/zh-hans', tag: 'zh-Hans', isNew: '这份翻译是新的。' }];
+const languages = [
+	{ prefix: '/zh-hans', tag: 'zh-Hans', isNew: '这份翻译是新的。' },
+	{ prefix: '/zh-hant', tag: 'zh-Hant', isNew: '這份翻譯是新的。' }
+];
 
 const variants = ['atomic', 'antichess', 'chess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'];
 const paths = ['', '/variants', '/puzzle', '/licences', '/no-such-page', ...variants.flatMap((id) => [`/${id}`, `/play/${id}`, `/play/${id}/friend`])];
@@ -17,7 +20,10 @@ async function open(page: Page, path: string, hasBoard: boolean) {
 	if (hasBoard) await expect(page.locator('cg-board piece').first()).toBeVisible();
 }
 
-/** English words on screen or for screen readers, apart from names that stay in English. For languages that don't use our letters. */
+/**
+ * English words on screen or for screen readers, apart from names that stay in English. Vietnamese uses
+ * our letters, so there it finds words that no Vietnamese syllable could spell, such as "and" or "play".
+ */
 const english = (page: Page) =>
 	page.evaluate(() => {
 		const same = 'script, style, [translate=no], [lang]:not(html)';
@@ -30,8 +36,15 @@ const english = (page: Page) =>
 		for (const each of document.querySelectorAll('meta[name=description], meta[property^="og:"]:is([property$=title], [property$=description], [property$=alt])')) {
 			texts.push(each.getAttribute('content'));
 		}
-		const names = /Mixed Chess Arts|Discord|Lichess|GNU Affero|SIL Open Font License|GPL|MIT|CC0|Esc/g;
-		return texts.filter((text) => /[a-z]{3}/i.test((text ?? '').replace(names, '')));
+		const names = /Mixed Chess Arts|Discord|Lichess|GNU Affero|SIL Open Font License|GPL|MIT|CC0|Esc|Enter/g;
+		if (document.documentElement.lang !== 'vi') return texts.filter((text) => /[a-z]{3}/i.test((text ?? '').replace(names, '')));
+		const borrowed = /Saturanga|Janggi|Shogi|bikjang|Video|Menu/gi;
+		const syllable = /^(ngh?|[cgknpt]h|gi|qu|tr|[bcdghklmnprstvx])?[aeiouy]{1,3}(ch|n[gh]|[cmnpt])?$/;
+		const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
+		return texts.filter((text) => {
+			const words = plain((text ?? '').replace(names, '').replace(borrowed, '')).match(/[a-z]{3,}/g) ?? [];
+			return words.some((word) => !syllable.test(word));
+		});
 	});
 
 for (const { prefix, tag, isNew } of languages) {
@@ -77,5 +90,19 @@ test('Chinese games are spoken in Chinese, with each side’s own names', async 
 	await expect(page.getByRole('dialog')).toHaveAccessibleName('要升变吗？');
 	await page.keyboard.press('Enter');
 	await expect(status).toContainText('变成龙马。');
+	expect(await english(page)).toEqual([]);
+});
+
+test('Traditional Chinese games use Taiwan’s own names', async ({ page }) => {
+	const status = page.getByRole('status');
+	await open(page, '/zh-hant/play/xiangqi/friend', true);
+	await expect(page.locator('[data-square=e1]')).toHaveAccessibleName('e1，白方帥');
+	await expect(page.locator('[data-square=a1]')).toHaveAccessibleName('a1，白方俥');
+	await press(page, 'e4 e5 e7 e6 e5 e6');
+	await expect(status).toContainText('白方兵從 e5 吃 e6 的卒。');
+
+	await open(page, '/zh-hant/play/atomic/friend', true);
+	await press(page, 'g1 f3 a7 a6 f3 e5 a6 a5 e5 f7');
+	await expect(status).toContainText('黑方的國王被炸掉了。');
 	expect(await english(page)).toEqual([]);
 });

@@ -17,7 +17,7 @@ interface Language {
 export const languages: Record<Lang, Language> = {
 	en: { tag: 'en', name: 'English', load: async () => ({ default: en }) },
 	'zh-hans': { tag: 'zh-Hans', name: '简体中文', load: () => import('./zh-hans.ts') },
-	'zh-hant': { tag: 'zh-Hant', name: '繁體中文' },
+	'zh-hant': { tag: 'zh-Hant', name: '繁體中文', load: () => import('./zh-hant.ts') },
 	ja: { tag: 'ja', name: '日本語' },
 	ko: { tag: 'ko', name: '한국어' },
 	vi: { tag: 'vi', name: 'Tiếng Việt' },

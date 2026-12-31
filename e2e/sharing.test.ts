@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 /** Update this when a language goes live. */
-const languages = ['', '/zh-hans'];
+const languages = ['', '/zh-hans', '/zh-hant'];
 const site = 'https://mixed-chess-arts.mca-federation.workers.dev';
 
 test('every page in the sitemap has its own title, description and share picture', async ({ request }) => {
@@ -18,7 +18,7 @@ test('every page in the sitemap has its own title, description and share picture
 		const html = await page.text();
 		const content = (name: string) => new RegExp(`(?:name|property)="${name}" content="([^"]+)"`).exec(html)?.[1] ?? '';
 		// Some titles are the same in every language, such as the site's name.
-		const language = languages.findLast((prefix) => path.startsWith(prefix));
+		const language = languages.findLast((prefix) => `${path}/`.startsWith(`${prefix}/`));
 		titles.add(language + /<title>(.+?)<\/title>/.exec(html)![1]);
 		descriptions.add(content('description'));
 		expect(html).toContain(`<link rel="canonical" href="${site}${path}"`);

@@ -65,7 +65,7 @@ function patternSvg(variant: BoardVariant): string {
 	);
 }
 
-const circle = (x: number, y: number, r: number) =>
+export const circle = (x: number, y: number, r: number) =>
 	`M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0-${2 * r} 0`;
 
 /** Marks are black with a white edge, so they show on any square. */

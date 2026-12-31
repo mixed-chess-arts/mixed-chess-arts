@@ -8,6 +8,69 @@ const other: Record<Side, Side> = { white: 'black', black: 'white' };
 export const en = {
 	siteName: 'Mixed Chess Arts',
 
+	nav: { label: 'Main', discord: 'Discord' },
+
+	footer: {
+		title: 'Join the Discord',
+		text: 'Ask about the rules, or find someone to play.',
+		join: 'Open Discord',
+		qrAlt: 'QR code that opens the Discord',
+		qrCaption: 'Scan with your phone'
+	},
+
+	home: {
+		description: 'Play atomic chess in your browser, free and with no account. Every capture explodes.',
+		headline: ['Seven variants.', 'Two fighters.'],
+		hint: 'This is atomic. You are White. Capture next to the black king to blow him up.',
+		about: 'Pick your best variant, then survive theirs. Mixed Chess Arts puts players from different chess traditions in one match.',
+		howItWorks: 'How atomic works',
+		discord: 'Join the Discord'
+	},
+
+	atomicRules: {
+		description: 'The rules of atomic chess in seven short steps, each with a picture.',
+		intro: 'Same board, same pieces, same moves as Western chess. But now captures explode. Blow up the enemy king to win.',
+		playComputer: 'Play the computer',
+		playFriend: 'Play a friend on one screen',
+		steps: {
+			blast: {
+				title: 'The blast',
+				text: 'Both pieces vanish, along with everything one square around.',
+				picture: 'A white rook takes a knight on d5. The rook, the knight, and the bishop, rook and knight beside it all vanish.'
+			},
+			pawns: {
+				title: 'Pawns survive',
+				text: 'The blast leaves pawns alone. A pawn only goes if it takes or is taken.',
+				picture: 'The same board after the blast. The pawns on c5 and e4 are still there.'
+			},
+			kingCapture: {
+				title: 'Kings can’t capture',
+				text: 'The king would blow himself up.',
+				picture: 'A white king on e3 may not take the knight on f4.'
+			},
+			win: {
+				title: 'Win by explosion',
+				text: 'You never have to touch the king. Just capture beside him.',
+				picture: 'A white knight takes the pawn on f7. The black king on e8 is caught in the blast, so White wins.'
+			},
+			ownKing: {
+				title: 'Mind your own king',
+				text: 'You can’t make a capture that blows up your own king.',
+				picture: 'A white rook on a3 may not take the knight on e3, because the white king is beside it on e2.'
+			},
+			touching: {
+				title: 'Kings can touch',
+				text: 'Side by side, check stops working. Taking one king would destroy both.',
+				picture: 'The kings stand on e4 and e5. The black rook on a4 does not give check.'
+			},
+			checkmate: {
+				title: 'Checkmate works too',
+				text: 'No escape, and no explosion to save him.',
+				picture: 'A white rook on d8 checkmates the black king on g8, behind his own pawns.'
+			}
+		}
+	},
+
 	variants: {
 		chess: 'Western chess',
 		antichess: 'Antichess',
@@ -43,7 +106,11 @@ export const en = {
 		toMove: (side: Side) => `${sideName[side]} to move.`,
 		check: 'Check.',
 		wins: (side: Side) => `${sideName[side]} wins.`,
-		draw: 'Draw.'
+		draw: 'Draw.',
+		yourMove: 'Your move.',
+		thinking: 'Black is thinking.',
+		youWin: 'You win.',
+		youLose: 'You lose.'
 	},
 
 	/** Why an 8x8 game ended. `winner` is null for a draw, and `turn` is the side to move. */

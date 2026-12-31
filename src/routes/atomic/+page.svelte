@@ -1,4 +1,5 @@
 <script lang="ts">
+	import symbol from '#lib/assets/symbols/atomic.svg';
 	import Diagram from '#lib/board/Diagram.svelte';
 	import { boardPictures } from '#lib/board/shapes.ts';
 	import Video from '#lib/site/Video.svelte';
@@ -22,7 +23,8 @@
 {/snippet}
 
 <main style={pictures}>
-	<h1>{en.variants.atomic}</h1>
+	<!-- The symbol is decoration: the heading already says the name. -->
+	<h1><img src={symbol} alt="" width="100" height="100" />{en.variants.atomic}</h1>
 	<p class="intro">{text.intro}</p>
 	{@render play()}
 
@@ -51,10 +53,20 @@
 	}
 
 	h1 {
+		display: flex;
+		align-items: center;
+		gap: 0.25em;
 		font-size: clamp(40px, 5vw, 68px);
 		font-stretch: 118%;
 		line-height: 1;
 		letter-spacing: -0.02em;
+	}
+
+	/* Sized in em, so it grows and shrinks with the heading. */
+	h1 img {
+		flex: none;
+		width: 1.1em;
+		height: 1.1em;
 	}
 
 	.intro {

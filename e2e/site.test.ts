@@ -92,6 +92,21 @@ test('a wrong address says so and leads back to the board', async ({ page }) => 
 	await expect(status(page)).toContainText('Your move.');
 });
 
+test('the atomic symbol sits to the left of the heading', async ({ page }) => {
+	await page.goto('/atomic');
+	const heading = page.getByRole('heading', { level: 1, name: 'Atomic', exact: true });
+	const symbol = heading.locator('img');
+	await expect(symbol).toBeVisible();
+	expect(await symbol.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+	const box = (await symbol.boundingBox())!;
+	const text = await heading.evaluate((h1) => {
+		const range = document.createRange();
+		range.selectNodeContents(h1.lastChild!);
+		return range.getBoundingClientRect().left;
+	});
+	expect(box.x + box.width).toBeLessThan(text);
+});
+
 test('the rules video keeps its shape and fits every screen', async ({ page }) => {
 	await page.goto('/atomic');
 	const video = page.getByTitle('Video: atomic chess rules in 1 minute');

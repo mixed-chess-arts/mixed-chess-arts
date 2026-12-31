@@ -106,7 +106,8 @@ test('shows the symbol of the puzzle’s variant beside its name', async ({ page
 	const symbol = name.locator('img');
 	await expect.poll(() => symbol.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 	// Small files are built into the page, so compare the drawing itself and not the address.
-	const drawn = await symbol.evaluate(async (img: HTMLImageElement) => (await fetch(img.src)).text());
+	// Fetched from here, because the content policy stops the page from fetching it.
+	const drawn = await (await fetch(await symbol.evaluate((img: HTMLImageElement) => img.src))).text();
 	const shape = (svg: string) => [...svg.matchAll(/ d=["']([^"']+)["']/g)].map((match) => match[1]);
 	const expected = shape(readFileSync(`design/symbols/${puzzle.variant}.svg`, 'utf8'));
 	expect(expected.length).toBeGreaterThan(0);

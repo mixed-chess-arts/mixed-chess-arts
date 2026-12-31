@@ -71,7 +71,7 @@ Keep dependencies to these unless there is a clear reason.
 
 ## Licence
 
-ffish, chessgroundx and Fairy-Stockfish are GPL-3.0. Sending them to visitors' browsers counts as sharing them, so plan for this site's code to be public under GPL-3.0. The MCA name and logo can be kept separate. Edward to confirm before launch.
+The code is AGPL-3.0 (`LICENSE`), confirmed by Edward. The MCA name and logo are not covered, and `README.md` says so. ffish, chessgroundx and Fairy-Stockfish are GPL-3.0, which works with this. New dependencies must be compatible with AGPL-3.0. The live site must link to its source code.
 
 ## Working with Edward
 

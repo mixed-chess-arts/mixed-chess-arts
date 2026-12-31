@@ -58,6 +58,16 @@ const variants: Variant[] = [
 		ending: ['White wins.', 'Checkmate.']
 	},
 	{
+		id: 'shogi',
+		name: 'Shogi',
+		steps: 23,
+		video: 'E-0SfI_NfUE',
+		opening: 'a3a4',
+		// From src/lib/rules/shogi.test.ts. It has drops, and promotes twice.
+		game: 'a3a4 g7g6 g3g4 h8c3+ b2c3 h7h6 B@b4 d9e8 c3i9+ a7a6 L@h8 e7e6 i9h9 a9a8 N@c2 e8e7 h9f7 g6g5 b4e7- g9h8 G@d9',
+		ending: ['White wins.', 'Checkmate.']
+	},
+	{
 		id: 'chaturanga',
 		name: 'Chaturanga',
 		steps: 12,
@@ -71,6 +81,8 @@ const variants: Variant[] = [
 const status = (page: Page) => page.getByRole('status');
 const pieces = (page: Page) => page.locator('cg-board piece:not(.fading)');
 const square = (page: Page, name: string) => page.locator(`[data-square=${name}]`);
+const hand = (page: Page, side: string) => page.getByRole('group', { name: `${side}’s captured pieces` });
+const held = (page: Page, side: string, letter: string) => hand(page, side).locator(`[data-hand=${letter}]`);
 
 /** Taps a square such as `e4` or `h10`, on a board of any size. */
 async function tap(page: Page, name: string) {
@@ -80,16 +92,25 @@ async function tap(page: Page, name: string) {
 	await page.touchscreen.tap(box.x + ('abcdefghi'.indexOf(name[0]) + 0.5) * size, box.y + (rows + 0.5 - Number(name.slice(1))) * size);
 }
 
+/** `P@e5` drops a captured pawn. When there is a choice, `e6e7+` promotes and `e6e7-` does not. */
 async function move(page: Page, uci: string) {
-	const [from, to] = uci.match(/[a-i]\d+/g)!;
-	await tap(page, from);
-	await expect(page.locator('cg-board square.selected')).toHaveCount(1);
+	const [to, from] = uci.match(/[a-i]\d+/g)!.reverse();
+	if (from) {
+		await tap(page, from);
+		await expect(page.locator('cg-board square.selected')).toHaveCount(1);
+	} else {
+		await page.locator(`[data-hand=${uci[0].toLowerCase()}]:enabled`).tap();
+		await expect(page.locator('[data-hand][aria-pressed=true]')).toHaveCount(1);
+	}
 	await tap(page, to);
+	const promote = page.getByRole('button', { name: 'Promote', exact: true });
+	if (uci.endsWith('+')) await promote.tap();
+	if (uci.endsWith('-')) await page.getByRole('button', { name: 'Keep', exact: true }).tap();
 }
 
 /** Plays moves for both sides, waiting for each piece to stop sliding. */
-async function playBoth(page: Page, moves: string) {
-	let mover = 'White';
+async function playBoth(page: Page, moves: string, first: 'White' | 'Black' = 'White') {
+	let mover: string = first;
 	for (const uci of moves.split(' ')) {
 		await expect(status(page)).toContainText(`${mover} to move.`);
 		await move(page, uci);
@@ -102,7 +123,7 @@ async function playBoth(page: Page, moves: string) {
 
 async function open(page: Page, path: string) {
 	await page.goto(path);
-	await expect(pieces(page)).toHaveCount(32);
+	await expect(pieces(page)).toHaveCount(path.includes('shogi') ? 40 : 32);
 }
 
 test.beforeEach(async ({ page, context }) => {
@@ -287,4 +308,90 @@ test('janggi: when the kings face, break it or pass', async ({ page }) => {
 	await page.getByRole('button', { name: 'Pass', exact: true }).tap();
 	await expect(status(page)).toContainText('Black wins.');
 	await expect(status(page)).toContainText('Points decide.');
+});
+
+test('shogi: capture a piece, then drop it by touch, and take it back', async ({ page }) => {
+	await open(page, '/play/shogi/friend');
+	await expect(hand(page, 'White')).toContainText('White has no captured pieces.');
+	await playBoth(page, 'c3c4 g7g6 b2h8+');
+	await expect(square(page, 'h8')).toHaveAccessibleName('h8, white dragon horse');
+	await expect(held(page, 'White', 'b')).toHaveAccessibleName('bishop, 1 to drop');
+	await expect(held(page, 'White', 'b')).toBeDisabled(); // Black's turn
+	await playBoth(page, 'g9h8', 'Black');
+	await expect(held(page, 'Black', 'b')).toHaveAccessibleName('bishop, 1 to drop');
+
+	await held(page, 'White', 'b').tap();
+	await expect(held(page, 'White', 'b')).toHaveAttribute('aria-pressed', 'true');
+	await expect(square(page, 'e5')).toHaveAccessibleName('e5, empty, can move here');
+	await expect(square(page, 'a3')).toHaveAccessibleName('a3, white pawn');
+	await held(page, 'White', 'b').tap(); // a second tap puts it back
+	await expect(held(page, 'White', 'b')).toHaveAttribute('aria-pressed', 'false');
+	await expect(square(page, 'e5')).toHaveAccessibleName('e5, empty');
+
+	await move(page, 'B@e5');
+	await expect(square(page, 'e5')).toHaveAccessibleName('e5, white bishop');
+	await expect(hand(page, 'White')).toContainText('White has no captured pieces.');
+	await page.getByRole('button', { name: 'Undo' }).tap();
+	await expect(square(page, 'e5')).toHaveAccessibleName('e5, empty');
+	await expect(held(page, 'White', 'b')).toBeEnabled();
+});
+
+test('shogi: drop a piece with the keyboard', async ({ page }) => {
+	await open(page, '/play/shogi/friend');
+	await playBoth(page, 'c3c4 g7g6 b2h8+');
+	await playBoth(page, 'g9h8', 'Black');
+	await held(page, 'White', 'b').focus();
+	await page.keyboard.press('Enter');
+	const focused = page.locator('[data-square]:focus');
+	await expect(focused).toHaveCount(1);
+	await page.keyboard.press('Escape');
+	await expect(held(page, 'White', 'b')).toHaveAttribute('aria-pressed', 'false');
+
+	await held(page, 'White', 'b').focus();
+	await page.keyboard.press('Enter');
+	while (!(await focused.getAttribute('aria-label'))!.includes('can move here')) await page.keyboard.press('ArrowUp');
+	const target = (await focused.getAttribute('data-square'))!;
+	await page.keyboard.press('Enter');
+	await expect(square(page, target)).toHaveAccessibleName(`${target}, white bishop`);
+	await expect(status(page)).toContainText('Black to move.');
+});
+
+test('shogi: you choose whether to promote, and can change your mind', async ({ page }) => {
+	await open(page, '/play/shogi/friend');
+	await playBoth(page, 'c3c4 g7g6');
+	await move(page, 'b2h8');
+	const dialog = page.getByRole('dialog');
+	await expect(dialog).toContainText('Promote this piece?');
+	await expect(dialog.getByRole('button')).toHaveText(['Promote', 'Keep', 'Cancel']);
+	await dialog.getByRole('button', { name: 'Cancel' }).tap();
+	await expect(square(page, 'b2')).toHaveAccessibleName('b2, white bishop');
+	await expect(status(page)).toContainText('White to move.');
+	await move(page, 'b2h8');
+	await dialog.getByRole('button', { name: 'Keep' }).tap();
+	await expect(square(page, 'h8')).toHaveAccessibleName('h8, white bishop');
+});
+
+test('shogi: pieces point the right way when the board turns', async ({ page }) => {
+	await open(page, '/play/shogi/friend');
+	const upsideDown = (side: string) =>
+		page.locator(`cg-board piece.${side}.k-piece`).evaluate((piece) => getComputedStyle(piece).backgroundImage.includes('rotate(180'));
+	expect([await upsideDown('white'), await upsideDown('black')]).toEqual([false, true]);
+	await page.getByRole('button', { name: 'Flip board' }).tap();
+	await expect.poll(() => upsideDown('white')).toBe(true);
+	expect(await upsideDown('black')).toBe(false);
+	const [top, bottom] = [await hand(page, 'White').boundingBox(), await hand(page, 'Black').boundingBox()];
+	expect(top!.y).toBeLessThan(bottom!.y);
+});
+
+test('shogi: squares are square, and captured pieces are big enough to tap', async ({ page }) => {
+	await open(page, '/play/shogi/friend');
+	await playBoth(page, 'c3c4 g7g6 b2h8+');
+	for (const width of [320, 360]) {
+		await page.setViewportSize({ width, height: 800 });
+		await expect.poll(async () => (await square(page, 'e4').boundingBox())!.width).toBeCloseTo(width / 9, 0);
+		const box = (await square(page, 'e4').boundingBox())!;
+		expect(box.height).toBeCloseTo(box.width, 0);
+		const button = (await held(page, 'White', 'b').boundingBox())!;
+		expect(Math.min(button.width, button.height)).toBeGreaterThanOrEqual(44);
+	}
 });

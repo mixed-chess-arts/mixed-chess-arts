@@ -54,6 +54,8 @@ Keep dependencies to these unless there is a clear reason.
 - **Xiangqi draws.** In ffish only a capture restarts the fifty-move count, not a soldier move. Chasing the same piece for ever loses, like checking for ever.
 - **Janggi points.** ffish says who won on points but not the score, so `src/lib/rules/janggi.ts` counts it for showing. ffish still decides the winner.
 - **Janggi facing kings.** ffish also reports this as check, though the player may still pass. Ask `facingKings()` first.
+- **Shogi promoted pieces.** ffish writes `+R`, chessgroundx calls it `pr-piece`, and our CSS pictures use `--piece-pR`. `pieceVar()` in `shapes.ts` makes the name. The bar that marks them is ours, not in the design.
+- **Shogi endings.** In ffish a side with no legal move loses, four repeats draw, and there is no move limit.
 - **Sample positions.** The antichess and atomic positions in `Board.dc.html` are mid-game pictures. Take starting positions from ffish.
 - **The engine needs two headers:** `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Set them in the Cloudflare `_headers` file and in the dev server.
 - **Those headers can block YouTube embeds.** Send them only on the play pages. A page only gets them on a full load, so links into and out of play pages need `data-sveltekit-reload`. The home page board therefore uses ffish plus a simple built-in opponent, not the engine.

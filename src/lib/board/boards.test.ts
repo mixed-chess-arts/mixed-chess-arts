@@ -7,7 +7,7 @@ describe.each(boardVariants)('the %s board', (variant) => {
 	it('starts as ffish says, and has the right size', () => {
 		const { start, width, height } = boards[variant];
 		withGame(variant, undefined, (game) => expect(game.fen().split(' ')[0]).toBe(start));
-		const rows = start.split('/');
+		const rows = start.replace('[]', '').split('/');
 		expect(rows).toHaveLength(height);
 		for (const row of rows) {
 			const cells = [...row].reduce((sum, each) => sum + (Number(each) || 1), 0);

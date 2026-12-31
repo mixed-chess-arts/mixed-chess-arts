@@ -520,6 +520,135 @@ const rules = {
 				picture: 'A white rook on i10 checks the black king on e10. He can only step to e9, where the rook can check him again.'
 			}
 		}
+	},
+
+	shogi: {
+		how: 'How shogi works',
+		play: 'Play shogi',
+		summary: 'Japanese chess. Captured pieces change sides, and you can drop them back on the board.',
+		description: 'The rules of shogi, or Japanese chess, in short steps with pictures. No need to read Japanese characters.',
+		intro: 'Shogi is Japanese chess. The pieces you capture join your side, and you can drop them back on the board.',
+		video: 'Video: shogi rules in 2 minutes',
+		playIntro: 'Japanese chess against the computer. Trap its king to win.',
+		friendTitle: 'Shogi for two',
+		friendIntro: 'Japanese chess for two players on one screen. Trap the enemy king to win.',
+		steps: {
+			setup: {
+				title: 'Twenty pieces each',
+				text: 'White moves first. Trap the enemy king to win.',
+				picture: 'The starting position. Back row: lance, knight, silver, gold, king, gold, silver, knight, lance. In front of them are a bishop and a rook, then nine pawns.'
+			},
+			direction: {
+				title: 'The point shows the way',
+				text: 'Pieces point at the enemy. On real sets both sides are the same colour, so the point shows who owns a piece.',
+				picture: 'White’s pieces point up the board. Black’s point down.'
+			},
+			king: {
+				title: 'King',
+				text: 'One square in any direction.',
+				picture: 'A white king on e3 can move to all eight squares around it.'
+			},
+			rook: {
+				title: 'Rook',
+				text: 'Any distance in a straight line. You only get one.',
+				picture: 'A white rook on c4 can move along its row and column, and can take the silver on g4.'
+			},
+			bishop: {
+				title: 'Bishop',
+				text: 'Any distance diagonally. You only get one.',
+				picture: 'A white bishop on e4 can move along both diagonals.'
+			},
+			gold: {
+				title: 'Gold',
+				text: 'One square in any direction, except diagonally back.',
+				picture: 'A white gold on e4 can move to d5, e5, f5, d4, f4 or e3.'
+			},
+			silver: {
+				title: 'Silver',
+				text: 'One square diagonally, or straight forward.',
+				picture: 'A white silver on e4 can move to d5, e5, f5, d3 or f3.'
+			},
+			knight: {
+				title: 'Knight',
+				text: 'Two forward, one sideways. It jumps, but never goes back.',
+				picture: 'A white knight on e3 jumps the pawn in front of it, to d5 or f5.'
+			},
+			lance: {
+				title: 'Lance',
+				text: 'Any distance, but only straight forward.',
+				picture: 'A white lance on e2 can move to any square ahead of it in its column.'
+			},
+			pawn: {
+				title: 'Pawn',
+				text: 'One square forward. It captures straight ahead too.',
+				picture: 'A white pawn on e4 can take the black pawn on e5.'
+			},
+			zone: {
+				title: 'The promotion zone',
+				text: 'The last three rows. Move into the zone, inside it or out of it, and you may promote the piece.',
+				picture: 'The last three rows are outlined. A white silver on e6 can enter at d7, e7 or f7 and promote.'
+			},
+			forced: {
+				title: 'Sometimes you must',
+				text: 'If a piece could never move again, it has to promote.',
+				picture: 'A white pawn on e8 moves to e9, the last row, so it must promote.'
+			},
+			becomesGold: {
+				title: 'Four become golds',
+				text: 'A promoted silver, knight, lance or pawn moves like a gold. The bar shows it has promoted.',
+				picture: 'A promoted white silver on e5 can move to d6, e6, f6, d5, f5 or e4.'
+			},
+			dragon: {
+				title: 'Dragon',
+				text: 'A promoted rook also moves one square diagonally.',
+				picture: 'A white dragon on e5 can move along its row and column, and one square diagonally.'
+			},
+			dragonHorse: {
+				title: 'Dragon horse',
+				text: 'A promoted bishop also moves one square straight.',
+				picture: 'A white dragon horse on e5 can move along both diagonals, and one square up, down or sideways.'
+			},
+			capture: {
+				title: 'Captures change sides',
+				text: 'Take a piece, and it is yours to use. It always loses its promotion.',
+				picture: 'A white rook on g3 takes the silver on g6. White already has a captured pawn.'
+			},
+			drop: {
+				title: 'Drop it back in',
+				text: 'Instead of moving, put a captured piece on almost any empty square.',
+				picture: 'White has a captured pawn and silver, and can drop the silver on d7.'
+			},
+			twoPawns: {
+				title: 'One pawn in a column',
+				text: 'You can’t drop a pawn in a column where you already have one. Promoted pawns don’t count.',
+				picture: 'White has a pawn on c3, so the captured pawn can’t be dropped anywhere else in that column.'
+			},
+			stuck: {
+				title: 'No stuck pieces',
+				text: 'You can’t drop a piece where it could never move. So no pawn or lance on the last row, and no knight on the last two.',
+				picture: 'White has a captured knight, lance and pawn. None of them can be dropped on the last row.'
+			},
+			pawnMate: {
+				title: 'No checkmate by pawn drop',
+				text: 'A dropped pawn may give check, but not checkmate. Any other piece may.',
+				picture: 'A pawn dropped on e8 would be checkmate, so White can’t drop it there.'
+			},
+			checkmate: {
+				title: 'Checkmate wins',
+				text: 'The king is attacked and has no way out. A dropped piece can do it.',
+				picture: 'A white gold on e8, protected by a pawn on e7, attacks the black king on e9.'
+			},
+			noMoves: {
+				title: 'No legal move loses',
+				text: 'It is rare, but if you can’t move or drop anything, you lose.',
+				picture: 'The black king on a9 is not in check, but white golds on b7 and c8 cover every square around it.'
+			},
+			repetition: {
+				title: 'No endless loops',
+				text: 'The same position four times is a draw. But if one side kept giving check, that side loses.',
+				picture: 'A white rook on i9 checks the black king on e9. The king can step away, and the rook can check again.'
+			}
+		}
 	}
 } satisfies Record<PlayableVariant, VariantText>;
 
@@ -576,10 +705,9 @@ export const en = {
 
 	variantsPage: {
 		title: 'Variants',
-		description: 'Play atomic, antichess, Western chess, chaturanga, xiangqi and janggi in your browser, free and with no account.',
-		intro: 'Six of the seven are ready to play. White always moves first.',
-		next: 'Coming next: shogi (Japanese chess).',
-		teaser: 'Lose all your pieces to win, or fire a cannon across a river. Six variants are ready to play.',
+		description: 'Play atomic, antichess, Western chess, chaturanga, xiangqi, janggi and shogi in your browser, free and with no account.',
+		intro: 'All seven are ready to play. White always moves first.',
+		teaser: 'Lose all your pieces to win, or fire a cannon across a river. All seven variants are ready to play.',
 		see: 'See the variants'
 	},
 
@@ -592,6 +720,8 @@ export const en = {
 			special: 'Special moves',
 			limits: 'Two special rules',
 			points: 'Passing and points',
+			promotion: 'Promotion',
+			drops: 'Captured pieces',
 			endings: 'How it ends'
 		}
 	},
@@ -604,7 +734,8 @@ export const en = {
 		atomic: 'Atomic',
 		chaturanga: 'Chaturanga',
 		xiangqi: 'Xiangqi',
-		janggi: 'Janggi'
+		janggi: 'Janggi',
+		shogi: 'Shogi'
 	},
 
 	/** Piece names by ffish's letters. ffish writes chaturanga's elephant as b and minister as q. */
@@ -614,7 +745,11 @@ export const en = {
 		atomic: western,
 		chaturanga: { p: 'soldier', n: 'horse', b: 'elephant', r: 'rook', q: 'minister', k: 'king' },
 		xiangqi: { p: 'soldier', a: 'guard', b: 'elephant', c: 'cannon', n: 'horse', r: 'rook', k: 'king' },
-		janggi: { p: 'soldier', a: 'guard', b: 'elephant', c: 'cannon', n: 'horse', r: 'rook', k: 'king' }
+		janggi: { p: 'soldier', a: 'guard', b: 'elephant', c: 'cannon', n: 'horse', r: 'rook', k: 'king' },
+		shogi: {
+			p: 'pawn', l: 'lance', n: 'knight', s: 'silver', g: 'gold', b: 'bishop', r: 'rook', k: 'king',
+			'+p': 'promoted pawn', '+l': 'promoted lance', '+n': 'promoted knight', '+s': 'promoted silver', '+b': 'dragon horse', '+r': 'dragon'
+		}
 	} as Record<string, Record<string, string>>,
 
 	board: {
@@ -673,9 +808,9 @@ export const en = {
 	/**
 	 * Why a game ended. `winner` is null for a draw, and `turn` is the side to move.
 	 * `pawn` names the piece whose moves restart the move limit, or is null if only captures do.
-	 * `onPoints` is for janggi, when the score decided it.
+	 * `onPoints` is for janggi, when the score decided it. `times` is how often a position may come up.
 	 */
-	endReason: (reason: EndReason, winner: Side | null, turn: Side, pawn: string | null, onPoints = false): string => {
+	endReason: (reason: EndReason, winner: Side | null, turn: Side, pawn: string | null, onPoints = false, times = 'three'): string => {
 		switch (reason) {
 			case 'checkmate':
 				return 'Checkmate.';
@@ -690,8 +825,8 @@ export const en = {
 			case 'move-limit':
 				return pawn ? `Too many moves without a capture or a ${pawn} move.` : 'Too many moves without a capture.';
 			case 'repetition':
-				if (winner && !onPoints) return `The same position came up three times, and ${sideName[other[winner]]} was forcing it.`;
-				return 'The same position came up three times.';
+				if (winner && !onPoints) return `The same position came up ${times} times, and ${sideName[other[winner]]} was forcing it.`;
+				return `The same position came up ${times} times.`;
 			case 'facing-kings':
 				return 'The kings faced each other.';
 			case 'both-passed':

@@ -1,5 +1,5 @@
 /** The variants with pages, in the order the site lists them. Adding one here makes its pages. */
-export const playable = ['atomic', 'antichess', 'chess', 'chaturanga', 'xiangqi', 'janggi'] as const;
+export const playable = ['atomic', 'antichess', 'chess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'] as const;
 
 export type PlayableVariant = (typeof playable)[number];
 

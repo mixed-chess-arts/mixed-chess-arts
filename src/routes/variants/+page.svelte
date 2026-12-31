@@ -34,8 +34,6 @@
 			</li>
 		{/each}
 	</ul>
-
-	<p class="next">{text.next}</p>
 </main>
 
 <style>
@@ -93,11 +91,6 @@
 	li .actions {
 		flex-direction: column;
 		margin-top: auto;
-	}
-
-	.next {
-		max-width: 34em;
-		margin: 0;
 	}
 
 	@media (min-width: 860px) {

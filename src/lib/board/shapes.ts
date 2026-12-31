@@ -1,6 +1,8 @@
 /** Piece shapes and board patterns, copied from design/screens/Board.dc.html. */
 
-export const boardVariants = ['chess', 'antichess', 'atomic', 'chaturanga', 'xiangqi', 'janggi'] as const;
+import type { Side } from '#lib/rules/index.ts';
+
+export const boardVariants = ['chess', 'antichess', 'atomic', 'chaturanga', 'xiangqi', 'janggi', 'shogi'] as const;
 export type BoardVariant = (typeof boardVariants)[number];
 
 type Shape = [outline: string, detail: string];
@@ -27,7 +29,10 @@ const chaturanga: Record<string, Shape> = { ...western, b: shapes.elephant, q: s
 const glyphs = {
 	crown: ['M8.5 13 16 20.5 22.5 8 29 20.5 36.5 13 33.5 37h-22Z', 'M14 31.5h17'],
 	shield: ['M22.5 7 35 11.5V22c0 8-5.500 13-12.500 16C15.500 35 10 30 10 22V11.500Z', 'M22.500 13.500v18'],
-	cannon: ['M7 19.500 30.500 7 36 17 18 27.500ZM19 21a8.500 8.500 0 1 0 .01 0Z', 'M19 25.500a4 4 0 1 0 .01 0Z']
+	cannon: ['M7 19.500 30.500 7 36 17 18 27.500ZM19 21a8.500 8.500 0 1 0 .01 0Z', 'M19 25.500a4 4 0 1 0 .01 0Z'],
+	spear: ['M22.500 4 29.500 17.500 25 20v19.500h-5V20l-4.500-2.500Z', ''],
+	sun: ['M22.5 7.0 26.1 13.7 33.5 11.5 31.3 18.9 38.0 22.5 31.3 26.1 33.5 33.5 26.1 31.3 22.5 38.0 18.9 31.3 11.5 33.5 13.7 26.1 7.0 22.5 13.7 18.9 11.5 11.5 18.9 13.7Z', 'M22.500 17a5.500 5.500 0 1 0 .01 0Z'],
+	moon: ['M27.500 7.500A15.500 15.500 0 1 0 37.500 28 12.500 12.500 0 0 1 27.500 7.500Z', '']
 } satisfies Record<string, Shape>;
 
 interface TokenSet {
@@ -38,6 +43,12 @@ interface TokenSet {
 	/** Pieces that are not the usual size. */
 	scales?: Record<string, number>;
 	glyphScale: number;
+	/** How far down the picture is centred, if not in the middle. */
+	glyphY?: number;
+	/** The shape points forward, so the far side's pieces are upside down. */
+	points?: boolean;
+	/** Letters of the pieces that can promote and stay on the board, as in shogi. */
+	promotes?: string;
 	/** Keyed by ffish's letters. `middle` is the height each picture is centred on. */
 	roles: Record<string, { shape: Shape; middle: number }>;
 }
@@ -64,6 +75,19 @@ const tokens: Partial<Record<BoardVariant, TokenSet>> = {
 		scales: { k: 1.04, a: 0.76, p: 0.76 },
 		glyphScale: 0.74,
 		roles: xiangqiRoles
+	},
+	shogi: {
+		outline: 'M22.500 2.500 35.500 9 40 42.500H5L9.500 9Z',
+		scale: 0.9,
+		scales: { k: 0.96, p: 0.84 },
+		glyphScale: 0.68,
+		glyphY: 25.5,
+		points: true,
+		promotes: 'rbsnlp',
+		roles: {
+			k: glyph(glyphs.crown), g: glyph(glyphs.sun), s: glyph(glyphs.moon), l: glyph(glyphs.spear),
+			r: piece(shapes.rook), b: piece(shapes.bishop), n: piece(shapes.knight), p: piece(shapes.pawn)
+		}
 	}
 };
 
@@ -73,10 +97,10 @@ const svg = (viewBox: string, body: string) =>
 /** The design draws pieces 1.12 times the size of a 45-unit square, so show 45 / 1.12 units of it. */
 const pieceBox = '2.41 2.41 40.18 40.18';
 
-/** `letter` is as in a FEN: a capital for White. */
-function pieceSvg(variant: BoardVariant, letter: string): string {
+/** `letter` is as in a FEN: a capital for White, with a plus if promoted. `near` is the side at the bottom. */
+function pieceSvg(variant: BoardVariant, letter: string, near: Side): string {
 	const set = tokens[variant];
-	if (set) return tokenSvg(set, letter);
+	if (set) return tokenSvg(set, letter, near);
 	const [outline, detail] = (variant === 'chaturanga' ? chaturanga : western)[letter.toLowerCase()];
 	const isWhite = letter === letter.toUpperCase();
 	const fill = isWhite ? '#fff' : '#000';
@@ -88,19 +112,27 @@ function pieceSvg(variant: BoardVariant, letter: string): string {
 	);
 }
 
-function tokenSvg({ outline, rim = '', scale, scales, glyphScale, roles }: TokenSet, letter: string): string {
-	const role = letter.toLowerCase();
+/** Not in the design: a promoted piece has a bar across its wide end, and a smaller picture to make room. */
+const promotedBar = 'M10.500 37.500H34.500';
+
+function tokenSvg(set: TokenSet, letter: string, near: Side): string {
+	const { outline, rim = '', scale, scales, glyphScale, glyphY = 22.5, points, roles } = set;
+	const promoted = letter.startsWith('+');
+	const role = letter.replace('+', '').toLowerCase();
 	const { shape, middle } = roles[role];
 	const isWhite = letter === letter.toUpperCase();
 	const [fill, ink] = isWhite ? ['#fff', '#000'] : ['#000', '#fff'];
 	const side = 45 / (scales?.[role] ?? scale);
 	const edge = 22.5 - side / 2;
+	const turn = points && isWhite !== (near === 'white') ? ' transform="rotate(180 22.5 22.5)"' : '';
+	const [y, size] = promoted ? [glyphY - 3.5, glyphScale * 0.85] : [glyphY, glyphScale];
 	return svg(
 		`${edge} ${edge} ${side} ${side}`,
-		`<path d="${outline}" fill="${fill}" stroke="${ink}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>` +
+		`<g${turn}><path d="${outline}" fill="${fill}" stroke="${ink}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>` +
 			`<path d="${rim}" fill="none" stroke="${ink}" stroke-width="1.6"/>` +
-			`<g transform="translate(22.5 22.5) scale(${glyphScale}) translate(-22.5 -${middle})"><path d="${shape[0]}" fill="${ink}"/>` +
-			`<path d="${shape[1]}" fill="none" stroke="${fill}" stroke-width="2.4" stroke-linecap="round"/></g>`
+			(promoted ? `<path d="${promotedBar}" stroke="${ink}" stroke-width="4"/>` : '') +
+			`<g transform="translate(22.5 ${y}) scale(${size}) translate(-22.5 -${middle})"><path d="${shape[0]}" fill="${ink}"/>` +
+			`<path d="${shape[1]}" fill="none" stroke="${fill}" stroke-width="2.4" stroke-linecap="round"/></g></g>`
 	);
 }
 
@@ -116,9 +148,22 @@ function lineBoardSvg(river: boolean): string {
 	);
 }
 
+/** Plain squares, with four dots that mark the corners of the promotion zones. */
+function shogiBoardSvg(): string {
+	let lines = '';
+	for (let i = 1; i < 9; i++) lines += `M${i} 0V9M0 ${i}H9`;
+	const dots = [3, 6].flatMap((x) => [3, 6].map((y) => circle(x, y, 0.08))).join('');
+	return svg(
+		'0 0 9 9',
+		`<path fill="#fff" d="M0 0h9v9H0Z"/><g fill="none" stroke="#000"><path d="${lines}" stroke-width=".028"/>` +
+			`<path d="M.03.03H8.97V8.97H.03Z" stroke-width=".06"/></g><path d="${dots}"/>`
+	);
+}
+
 /** The board without pieces. It looks the same from both sides, so flipping needs nothing extra. */
 function patternSvg(variant: BoardVariant): string {
 	if (variant === 'xiangqi' || variant === 'janggi') return lineBoardSvg(variant === 'xiangqi');
+	if (variant === 'shogi') return shogiBoardSvg();
 	let hatch = '';
 	let lines = '';
 	if (variant === 'chaturanga') {
@@ -165,13 +210,13 @@ export const blastBurst = Array.from({ length: 8 }, (_, i) => {
 
 const url = (picture: string) => `url("data:image/svg+xml,${encodeURIComponent(picture)}")`;
 
-export const pieceUrl = (variant: BoardVariant, letter: string) => url(pieceSvg(variant, letter));
+export const pieceUrl = (variant: BoardVariant, letter: string, near: Side = 'white') => url(pieceSvg(variant, letter, near));
 
 /** The CSS variable with a piece's picture. A promoted piece is `+R` in a FEN, but a name can't have a plus, so it is `pR`. */
 export const pieceVar = (letter: string) => `--piece-${letter.replace('+', 'p')}`;
 
 /** CSS variables that hold every picture board.css needs. */
-export function boardPictures(variant: BoardVariant): Record<string, string> {
+export function boardPictures(variant: BoardVariant, near: Side = 'white'): Record<string, string> {
 	const pictures: Record<string, string> = {
 		'--board': url(patternSvg(variant)),
 		'--mark-selected': url(markSvg(ringBox, circle(0, 0, 0.56))),
@@ -183,7 +228,8 @@ export function boardPictures(variant: BoardVariant): Record<string, string> {
 			svg('0 0 1 1', `<g fill="none"><path d="${cornerMarks}" stroke="#fff" stroke-width=".14"/><path d="${cornerMarks}" stroke="#000" stroke-width=".07"/></g>`)
 		)
 	};
-	const letters = Object.keys(tokens[variant]?.roles ?? western);
-	for (const letter of letters.flatMap((each) => [each, each.toUpperCase()])) pictures[pieceVar(letter)] = pieceUrl(variant, letter);
+	const set = tokens[variant];
+	const letters = [...Object.keys(set?.roles ?? western), ...[...(set?.promotes ?? '')].map((letter) => `+${letter}`)];
+	for (const letter of letters.flatMap((each) => [each, each.toUpperCase()])) pictures[pieceVar(letter)] = pieceUrl(variant, letter, near);
 	return pictures;
 }

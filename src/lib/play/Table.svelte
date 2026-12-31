@@ -125,7 +125,7 @@
 			// Endless checks lose whatever the score, so compare rather than assume.
 			const onPoints = !!points && status.reason !== 'checkmate' && status.winner === (points.white > points.black ? 'white' : 'black');
 			const onlyCaptures = variant === 'xiangqi' || variant === 'janggi';
-			const reason = en.endReason(status.reason, status.winner, turn, onlyCaptures ? null : en.pieces[variant].p, onPoints);
+			const reason = en.endReason(status.reason, status.winner, turn, onlyCaptures ? null : en.pieces[variant].p, onPoints, variant === 'shogi' ? 'four' : 'three');
 			return onPoints ? `${reason} ${en.play.pointsDecide}` : reason;
 		}
 		if (mustCapture) return en.play.mustCapture;

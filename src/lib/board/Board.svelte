@@ -57,7 +57,7 @@
 	let choices: Extract<Move, { kind: 'move' }>[] = $state.raw([]);
 
 	const pictures = $derived(
-		Object.entries(boardPictures(variant)).map(([name, value]) => `${name}:${value}`).join(';')
+		Object.entries(boardPictures(variant, orientation)).map(([name, value]) => `${name}:${value}`).join(';')
 	);
 	const size = $derived(boards[variant]);
 	const pieces = $derived(piecesIn(fen));
@@ -316,7 +316,7 @@
 			<div class="choices">
 				{#each choices as move (move.uci)}
 					<button type="button" onclick={() => promote(move.uci)}>
-						<span class="piece" style:background-image={pieceUrl(variant, letterFor(move))}></span>
+						<span class="piece" style:background-image={pieceUrl(variant, letterFor(move), turn)}></span>
 						{wordsFor(move.promotion)}
 					</button>
 				{/each}

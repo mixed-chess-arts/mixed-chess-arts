@@ -70,15 +70,16 @@ async function winsAgainstLevel1(variant: VariantId, person: (game: Game) => str
 	return won;
 }
 
-/** Where a move such as `h3h10` or `e7e8q` ends. */
-const target = (uci: string) => /^[a-i]\d+([a-i]\d+)/.exec(uci)![1];
+/** Where a move such as `h3h10`, `e7e8q` or `P@e5` ends. */
+const target = (uci: string) => /([a-i]\d+)[a-z+]?$/.exec(uci)![1];
 
 /** What a beginner thinks each piece is worth, by ffish's letters. */
 const worth: Partial<Record<VariantId, Record<string, number>>> = {
 	chess: { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 },
 	chaturanga: { p: 1, n: 3, b: 1.5, r: 5, q: 1.5, k: 0 },
 	xiangqi: { p: 1, a: 2, b: 2, n: 4, c: 4.5, r: 9, k: 0 },
-	janggi: { p: 2, a: 3, b: 3, n: 5, c: 7, r: 13, k: 0 }
+	janggi: { p: 2, a: 3, b: 3, n: 5, c: 7, r: 13, k: 0 },
+	shogi: { p: 1, l: 3, n: 3, s: 5, g: 6, b: 8, r: 10, k: 0, '+p': 6, '+l': 6, '+n': 6, '+s': 6, '+b': 10, '+r': 12 }
 };
 
 /**
@@ -136,7 +137,7 @@ describe('the five levels', () => {
 		expect(await winsAgainstLevel1('antichess', giver, 10)).toBeGreaterThan(5);
 	}, 30_000);
 
-	it.each(['chess', 'chaturanga', 'xiangqi', 'janggi'] as const)('level 1 of %s falls behind a beginner who takes what is free', async (variant) => {
+	it.each(['chess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'] as const)('level 1 of %s falls behind a beginner who takes what is free', async (variant) => {
 		expect(await aheadOfLevel1(variant, 10)).toBeGreaterThan(5);
 	}, 30_000);
 

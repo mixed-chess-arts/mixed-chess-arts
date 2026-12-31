@@ -40,7 +40,16 @@ const lineBoards: Level[] = [
 	usual[4]
 ];
 
-const special: Partial<Record<VariantId, Level[]>> = { antichess, xiangqi: lineBoards, janggi: lineBoards };
+/** In shogi the usual level 4 is out of reach too. */
+const shogi: Level[] = [
+	usual[0],
+	usual[1],
+	{ text: 'mixed', randomness: 0.7, skill: 0, depth: 2 },
+	{ text: 'someRandom', randomness: 0.5, skill: 0, depth: 2 },
+	usual[4]
+];
+
+const special: Partial<Record<VariantId, Level[]>> = { antichess, xiangqi: lineBoards, janggi: lineBoards, shogi };
 
 export const levelsFor = (variant: VariantId): Level[] => special[variant] ?? usual;
 

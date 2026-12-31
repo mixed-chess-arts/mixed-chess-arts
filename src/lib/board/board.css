@@ -27,6 +27,25 @@
 .cg-wrap piece.black.k-piece { background-image: var(--piece-k); }
 .cg-wrap piece.black.a-piece { background-image: var(--piece-a); }
 .cg-wrap piece.black.c-piece { background-image: var(--piece-c); }
+/* A promoted shogi rook is `pr`, and so on. */
+.cg-wrap piece.white.l-piece { background-image: var(--piece-L); }
+.cg-wrap piece.white.g-piece { background-image: var(--piece-G); }
+.cg-wrap piece.white.s-piece { background-image: var(--piece-S); }
+.cg-wrap piece.white.pr-piece { background-image: var(--piece-pR); }
+.cg-wrap piece.white.pb-piece { background-image: var(--piece-pB); }
+.cg-wrap piece.white.ps-piece { background-image: var(--piece-pS); }
+.cg-wrap piece.white.pn-piece { background-image: var(--piece-pN); }
+.cg-wrap piece.white.pl-piece { background-image: var(--piece-pL); }
+.cg-wrap piece.white.pp-piece { background-image: var(--piece-pP); }
+.cg-wrap piece.black.l-piece { background-image: var(--piece-l); }
+.cg-wrap piece.black.g-piece { background-image: var(--piece-g); }
+.cg-wrap piece.black.s-piece { background-image: var(--piece-s); }
+.cg-wrap piece.black.pr-piece { background-image: var(--piece-pr); }
+.cg-wrap piece.black.pb-piece { background-image: var(--piece-pb); }
+.cg-wrap piece.black.ps-piece { background-image: var(--piece-ps); }
+.cg-wrap piece.black.pn-piece { background-image: var(--piece-pn); }
+.cg-wrap piece.black.pl-piece { background-image: var(--piece-pl); }
+.cg-wrap piece.black.pp-piece { background-image: var(--piece-pp); }
 
 /* The base file assumes 8 by 8. */
 .cg-wrap piece,

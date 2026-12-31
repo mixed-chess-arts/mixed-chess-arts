@@ -14,5 +14,5 @@ export function exampleOf(variant: PlayableVariant, id: string) {
 export const targets = (variant: PlayableVariant, fen: string, from: string): string[] =>
 	withGame(variant, fen, (game) => {
 		const found = game.legalMoves().flatMap((move) => (move.kind === 'move' && move.from === from ? [move.to] : []));
-		return found.sort();
+		return [...new Set(found)].sort(); // a move with a choice of promotion is listed twice
 	});

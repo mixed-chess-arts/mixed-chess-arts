@@ -29,7 +29,7 @@ Every puzzle has exactly one first move that wins in time. In atomic and antiche
 
 On the dev server, `/puzzle?review=1` plays the ones in `waiting.json`. If there are none, it plays the scheduled ones, starting tomorrow.
 
-`node scripts/puzzles/schedule.ts` gives the approved ones a date, going round the variants. Add an id to take that puzzle out. It never changes today or the next two days. `stock.ts` warns when fewer than 30 days are left, and GitHub runs it every Monday.
+`node scripts/puzzles/schedule.ts` gives the approved ones a date, going round the variants. Add an id to take that puzzle out. It never changes today, the next two days, or a month whose videos are planned. `stock.ts` warns when fewer than 30 days are left, and GitHub runs it every Monday.
 
 ## Finding more
 

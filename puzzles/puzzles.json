@@ -550,272 +550,9 @@
 		}
 	},
 	{
-		"id": "atomic-4LnjCObt-14",
-		"variant": "atomic",
-		"date": "2027-02-01",
-		"position": "r1bqkbnr/1p1p3p/4ppp1/8/8/4P2N/PPPP1PPP/R1B1KB1R w KQkq - 0 8",
-		"solution": [
-			"f1b5",
-			"e8f7",
-			"h3f4",
-			"e6e5",
-			"f4g6"
-		],
-		"difficulty": 3,
-		"source": "https://lichess.org/game/4LnjCObt#14",
-		"setup": {
-			"position": "r1bqkbnr/pp1p3p/1Qn1ppp1/8/8/4P2N/PPPP1PPP/R1B1KB1R b KQkq - 3 7",
-			"move": "a7b6"
-		}
-	},
-	{
-		"id": "xiangqi-590b4a1a",
-		"variant": "xiangqi",
-		"date": "2027-02-02",
-		"position": "3a1a3/4k4/b8/p8/3R5/7p1/9/4B2r1/9/3CK4 b - - 27 74",
-		"solution": [
-			"h3e3",
-			"e1f1",
-			"e3f3"
-		],
-		"difficulty": 1,
-		"source": "self-play",
-		"setup": {
-			"position": "3a1a3/4k4/b2R5/p8/9/7p1/9/4B2r1/9/3CK4 w - - 26 74",
-			"move": "d8d6"
-		}
-	},
-	{
-		"id": "lichess-0WylI",
-		"variant": "chess",
-		"date": "2027-02-03",
-		"position": "3r2k1/5ppp/8/Q4n2/8/P3B1PP/4KPq1/2R5 b - - 17 41",
-		"solution": [
-			"f5g3",
-			"e2e1",
-			"g2g1"
-		],
-		"source": "https://lichess.org/game/lmZKvc1H#81",
-		"setup": {
-			"position": "3r2k1/5ppp/8/5n2/1Q6/P3B1PP/4KPq1/2R5 w - - 16 41",
-			"move": "b4a5"
-		}
-	},
-	{
-		"id": "shogi-593a9b5f",
-		"variant": "shogi",
-		"date": "2027-02-04",
-		"position": "lG6l/5k3/2pb2g2/ppPp4p/7P1/3P3p1/PPS1KPP1P/L4R3/1+b4SNL[NPPPSSRggnnp] b - - 0 57",
-		"solution": [
-			"G@d3",
-			"e3f4",
-			"G@f5"
-		],
-		"difficulty": 1,
-		"source": "self-play",
-		"setup": {
-			"position": "lG6l/5k3/2pb2g2/ppPp4p/7P1/3P3p1/PPS1+rPP1P/L3KR3/1+b4SNL[NPPPSSggnnp] w - - 0 57",
-			"move": "e2e3"
-		}
-	},
-	{
-		"id": "antichess-YY59qRwC-38",
-		"variant": "antichess",
-		"date": "2027-02-05",
-		"position": "rn5r/p4p1p/2p5/2P5/4p2p/8/P3b3/R7 w - - 0 20",
-		"solution": [
-			"a1d1",
-			"e2d1",
-			"a2a4",
-			"d1a4"
-		],
-		"difficulty": 1,
-		"source": "https://lichess.org/game/YY59qRwC#38",
-		"setup": {
-			"position": "rn5r/p4p1p/2p5/2P3p1/4p2P/8/P3b3/R7 b - - 0 19",
-			"move": "g5h4"
-		}
-	},
-	{
-		"id": "janggi-69807f46",
-		"variant": "janggi",
-		"date": "2027-02-06",
-		"position": "2ba1k3/5anC1/r3c4/2B2PBp1/2n6/2CP5/1p3NP2/9/2RK1N3/4AA2R w - - 21 43",
-		"solution": [
-			"f7f8",
-			"a8c8",
-			"i1i10"
-		],
-		"difficulty": 2,
-		"source": "self-play",
-		"setup": {
-			"position": "2ba1k3/5anC1/r3c4/2B1nPBp1/9/2CP5/1p3NP2/9/2RK1N3/4AA2R b - - 20 42",
-			"move": "e7c6"
-		}
-	},
-	{
-		"id": "chaturanga-621e6d4c",
-		"variant": "chaturanga",
-		"date": "2027-02-07",
-		"position": "R7/2N5/1q3k1p/4ppp1/1p1n4/6PK/2r5/8 b - - 7 71",
-		"solution": [
-			"g5g4",
-			"h3h4",
-			"c2h2"
-		],
-		"difficulty": 1,
-		"source": "self-play",
-		"setup": {
-			"position": "R7/2N5/1q3k1p/4ppp1/1p1n4/6P1/2r3K1/8 w - - 6 71",
-			"move": "g2h3"
-		}
-	},
-	{
-		"id": "atomic-L5ybx1dW-32",
-		"variant": "atomic",
-		"date": "2027-02-08",
-		"position": "1k1r4/p1p1N1b1/1p1p1pP1/2n1p3/1P6/4P3/P1PP1P2/RNB1K3 w Q - 7 17",
-		"solution": [
-			"e7c6",
-			"b8a8",
-			"c6a7"
-		],
-		"difficulty": 1,
-		"source": "https://lichess.org/game/L5ybx1dW#32",
-		"setup": {
-			"position": "2kr4/p1p1N1b1/1p1p1pP1/2n1p3/1P6/4P3/P1PP1P2/RNB1K3 b Q - 6 16",
-			"move": "c8b8"
-		}
-	},
-	{
-		"id": "xiangqi-a6548575",
-		"variant": "xiangqi",
-		"date": "2027-02-09",
-		"position": "1r2kabCC/3n4c/1c1ab2R1/p1p1p1p1p/9/9/P1P1P1P1P/8N/7R1/1NBAKAB2 w - - 7 10",
-		"solution": [
-			"h8e8",
-			"b8e8",
-			"i10g10",
-			"e10e9",
-			"h2h9"
-		],
-		"difficulty": 2,
-		"source": "self-play",
-		"setup": {
-			"position": "r3kabCC/3n4c/1c1ab2R1/p1p1p1p1p/9/9/P1P1P1P1P/8N/7R1/1NBAKAB2 b - - 6 9",
-			"move": "a10b10"
-		}
-	},
-	{
-		"id": "lichess-0b02Q",
-		"variant": "chess",
-		"date": "2027-02-10",
-		"position": "8/8/1P1p2k1/3P2pp/4q3/6PK/1P1Q3P/8 b - - 0 47",
-		"solution": [
-			"g5g4",
-			"h3h4",
-			"e4e7",
-			"d2g5",
-			"e7g5"
-		],
-		"source": "https://lichess.org/game/15NcH5N1#93",
-		"setup": {
-			"position": "8/8/3p2k1/1P1P2pp/4q3/6PK/1P1Q3P/8 w - - 0 47",
-			"move": "b5b6"
-		}
-	},
-	{
-		"id": "shogi-c131968d",
-		"variant": "shogi",
-		"date": "2027-02-11",
-		"position": "1n1k2lnl/1s2Rn3/2pp1+Rspp/1L2g4/1S4pb1/2G1p3P/+p2G2PP1/+bP1S1G3/6KNL[ppppppp] w - - 1 68",
-		"solution": [
-			"f7d7",
-			"P@d8",
-			"e8d8+"
-		],
-		"difficulty": 1,
-		"source": "self-play",
-		"setup": {
-			"position": "1n4lnl/1sk1Rn3/2pp1+Rspp/1L2g4/1S4pb1/2G1p3P/+p2G2PP1/+bP1S1G3/6KNL[ppppppp] b - - 0 67",
-			"move": "c8d9"
-		}
-	},
-	{
-		"id": "antichess-llBEgrvf-36",
-		"variant": "antichess",
-		"date": "2027-02-12",
-		"position": "2b4r/r1k2p1p/8/p7/P7/8/2n4P/1N5R w - - 0 19",
-		"solution": [
-			"b1a3",
-			"c2a3",
-			"h1b1",
-			"a3b1",
-			"h2h3",
-			"c8h3"
-		],
-		"difficulty": 2,
-		"source": "https://lichess.org/game/llBEgrvf#36",
-		"setup": {
-			"position": "2b4r/r1k2p1p/8/p7/P7/8/2K4P/nN5R b - - 1 18",
-			"move": "a1c2"
-		}
-	},
-	{
-		"id": "janggi-93b12f78",
-		"variant": "janggi",
-		"date": "2027-02-13",
-		"position": "3ak4/3r5/4a1Rr1/1p2b4/2R6/2CP1p2P/P2P5/5C3/4AK3/c1B3B2 b - - 0 40",
-		"solution": [
-			"h8h2",
-			"g8g2",
-			"h2g2"
-		],
-		"difficulty": 1,
-		"source": "self-play",
-		"setup": {
-			"position": "3ak4/3r5/4a1nr1/1p2b4/2R6/2CP1p2P/P2P5/5C3/4AKR2/c1B3B2 w - - 6 40",
-			"move": "g2g8"
-		}
-	},
-	{
-		"id": "chaturanga-85882d0e",
-		"variant": "chaturanga",
-		"date": "2027-02-14",
-		"position": "6k1/1R6/r2p2p1/2B1N2p/3KN3/3B2P1/1P2Q3/8 w - - 0 61",
-		"solution": [
-			"e4f6",
-			"g8h8",
-			"e5g6"
-		],
-		"difficulty": 1,
-		"source": "self-play",
-		"setup": {
-			"position": "6k1/1R1p4/r5p1/2B1N2p/3KN3/3B2P1/1P2Q3/8 b - - 22 60",
-			"move": "d7d6"
-		}
-	},
-	{
-		"id": "atomic-208ZQz6y-20",
-		"variant": "atomic",
-		"date": "2027-02-15",
-		"position": "rnbq1b1r/pp1pk2p/2p2p2/6p1/7Q/N3P3/PPPP1nPP/R1B1KB1R w KQ - 0 11",
-		"solution": [
-			"h4d4",
-			"f2d3",
-			"d4d7"
-		],
-		"difficulty": 2,
-		"source": "https://lichess.org/game/208ZQz6y#20",
-		"setup": {
-			"position": "rnbq1b1r/pp1pk2p/2p2p2/4pNp1/5P1Q/N3P3/PPPP1nPP/R1B1KB1R b KQ - 1 10",
-			"move": "e5f4"
-		}
-	},
-	{
 		"id": "xiangqi-36b106e9",
 		"variant": "xiangqi",
-		"date": "2027-02-16",
+		"date": "2027-02-01",
 		"position": "3k1aR2/4a4/2PP5/9/P3C1b2/2B1n1B2/9/3A5/4A4/3K5 w - - 1 55",
 		"solution": [
 			"c8c9",
@@ -834,7 +571,7 @@
 	{
 		"id": "lichess-0cbQr",
 		"variant": "chess",
-		"date": "2027-02-17",
+		"date": "2027-02-02",
 		"position": "r1b1k1nr/pppp1ppp/3b4/4q3/8/3BP3/PPP2PPP/RNBQ1RK1 b kq - 3 7",
 		"solution": [
 			"e5h2"
@@ -846,26 +583,26 @@
 		}
 	},
 	{
-		"id": "shogi-938d1934",
+		"id": "shogi-593a9b5f",
 		"variant": "shogi",
-		"date": "2027-02-18",
-		"position": "5s1G1/l2r1ksPl/1pnG1p+b1n/p3p1p1p/2pp5/PPP1PP2P/3S2PR1/4GS3/LNb2K1NL[Gpp] w - - 1 37",
+		"date": "2027-02-03",
+		"position": "lG6l/5k3/2pb2g2/ppPp4p/7P1/3P3p1/PPS1KPP1P/L4R3/1+b4SNL[NPPPSSRggnnp] b - - 0 57",
 		"solution": [
-			"G@e7",
-			"f8e9",
-			"d7d8"
+			"G@d3",
+			"e3f4",
+			"G@f5"
 		],
 		"difficulty": 1,
 		"source": "self-play",
 		"setup": {
-			"position": "5skG1/l2r2sPl/1pnG1p+b1n/p3p1p1p/2pp5/PPP1PP2P/3S2PR1/4GS3/LNb2K1NL[Gpp] b - - 0 36",
-			"move": "g9f8"
+			"position": "lG6l/5k3/2pb2g2/ppPp4p/7P1/3P3p1/PPS1+rPP1P/L3KR3/1+b4SNL[NPPPSSggnnp] w - - 0 57",
+			"move": "e2e3"
 		}
 	},
 	{
 		"id": "antichess-J7uTqAMA-32",
 		"variant": "antichess",
-		"date": "2027-02-19",
+		"date": "2027-02-04",
 		"position": "r1b3n1/3k1ppr/8/8/3K4/8/8/1NB5 w - - 0 17",
 		"solution": [
 			"c1h6",
@@ -883,26 +620,26 @@
 		}
 	},
 	{
-		"id": "janggi-6d6d8629",
+		"id": "janggi-93b12f78",
 		"variant": "janggi",
-		"date": "2027-02-20",
-		"position": "3kc4/4n4/1B1a5/P2pb2pp/1B7/1P7/1P4P2/6NC1/5A3/2rAK4 b - - 3 48",
+		"date": "2027-02-05",
+		"position": "3ak4/3r5/4a1Rr1/1p2b4/2R6/2CP1p2P/P2P5/5C3/4AK3/c1B3B2 b - - 0 40",
 		"solution": [
-			"e7c4",
-			"e1f1",
-			"c1d1"
+			"h8h2",
+			"g8g2",
+			"h2g2"
 		],
 		"difficulty": 1,
 		"source": "self-play",
 		"setup": {
-			"position": "3kc4/4n4/1B1a5/P2pb2pp/1B7/1P7/1P4P2/6NC1/4AA3/2r1K4 w - - 2 48",
-			"move": "e2d1"
+			"position": "3ak4/3r5/4a1nr1/1p2b4/2R6/2CP1p2P/P2P5/5C3/4AKR2/c1B3B2 w - - 6 40",
+			"move": "g2g8"
 		}
 	},
 	{
 		"id": "chaturanga-97599bb2",
 		"variant": "chaturanga",
-		"date": "2027-02-21",
+		"date": "2027-02-06",
 		"position": "2r5/3k4/1p1nbqp1/p2np1B1/Pb5R/1P3P2/2Pr4/2K3R1 b - - 0 55",
 		"solution": [
 			"c8c2",
@@ -919,115 +656,94 @@
 		}
 	},
 	{
-		"id": "atomic-cHMIIoTd-18",
+		"id": "atomic-4LnjCObt-14",
 		"variant": "atomic",
-		"date": "2027-02-22",
-		"position": "r2k1b1r/pp2p1pp/5p2/1B1p4/6b1/4PP2/PP1P2PP/R3K2R w KQ - 2 10",
+		"date": "2027-02-07",
+		"position": "r1bqkbnr/1p1p3p/4ppp1/8/8/4P2N/PPPP1PPP/R1B1KB1R w KQkq - 0 8",
 		"solution": [
-			"a1c1",
-			"e7e5",
-			"c1c8",
-			"d8e7",
-			"c8f8"
+			"f1b5",
+			"e8f7",
+			"h3f4",
+			"e6e5",
+			"f4g6"
 		],
 		"difficulty": 3,
-		"source": "https://lichess.org/game/cHMIIoTd#18",
+		"source": "https://lichess.org/game/4LnjCObt#14",
 		"setup": {
-			"position": "r3kb1r/pp2p1pp/5p2/1B1p4/6b1/4PP2/PP1P2PP/R3K2R b KQkq - 1 9",
-			"move": "e8d8"
+			"position": "r1bqkbnr/pp1p3p/1Qn1ppp1/8/8/4P2N/PPPP1PPP/R1B1KB1R b KQkq - 3 7",
+			"move": "a7b6"
 		}
 	},
 	{
-		"id": "xiangqi-03c99389",
-		"variant": "xiangqi",
-		"date": "2027-02-23",
-		"position": "2ba1k3/9/9/p8/2p5p/P1P3P2/4N3P/4n4/4A2c1/rCBK1A3 b - - 1 44",
-		"solution": [
-			"a1b1",
-			"d1e1",
-			"h2h1"
-		],
-		"difficulty": 1,
-		"source": "self-play",
-		"setup": {
-			"position": "1Cba1k3/9/9/p8/2p5p/P1P3P2/4N3P/4n4/4A2c1/r1BK1A3 w - - 0 44",
-			"move": "b10b1"
-		}
-	},
-	{
-		"id": "lichess-1I7Rc",
+		"id": "lichess-1L9Ec",
 		"variant": "chess",
-		"date": "2027-02-24",
-		"position": "5rk1/p4pp1/8/4pN2/2p1P3/2q4P/P2rQ1P1/5R1K w - - 6 29",
+		"date": "2027-02-08",
+		"position": "1R6/p4ppk/8/5P2/7p/5Q2/3r2qP/4K3 w - - 2 48",
 		"solution": [
-			"f5e7",
-			"g8h7",
-			"e2h5"
+			"f3h5"
 		],
-		"source": "https://lichess.org/game/idf9Peai/black#56",
+		"source": "https://lichess.org/game/lR7lR5yH/black#94",
 		"setup": {
-			"position": "5rk1/p4pp1/8/4pN2/2p1P3/2qr3P/P3Q1P1/5R1K b - - 5 28",
-			"move": "d3d2"
+			"position": "1R4k1/p4pp1/8/5P2/7p/5Q2/3r2qP/4K3 b - - 1 47",
+			"move": "g8h7"
 		}
 	},
 	{
-		"id": "shogi-3e42013b",
+		"id": "shogi-c131968d",
 		"variant": "shogi",
-		"date": "2027-02-25",
-		"position": "S1+P5l/l8/pNkgps1p1/1bnp1spbp/P4p3/4PPG1P/1+p1P2PP1/2R2G3/L3G1KNL[SRnpp] w - - 1 45",
+		"date": "2027-02-09",
+		"position": "1n1k2lnl/1s2Rn3/2pp1+Rspp/1L2g4/1S4pb1/2G1p3P/+p2G2PP1/+bP1S1G3/6KNL[ppppppp] w - - 1 68",
 		"solution": [
-			"R@c8",
-			"c7b7",
-			"c8b8+"
+			"f7d7",
+			"P@d8",
+			"e8d8+"
 		],
 		"difficulty": 1,
 		"source": "self-play",
 		"setup": {
-			"position": "S1+P5l/lk7/pN1gps1p1/1bnp1spbp/P4p3/4PPG1P/1+p1P2PP1/2R2G3/L3G1KNL[SRnpp] b - - 0 44",
-			"move": "b8c7"
+			"position": "1n4lnl/1sk1Rn3/2pp1+Rspp/1L2g4/1S4pb1/2G1p3P/+p2G2PP1/+bP1S1G3/6KNL[ppppppp] b - - 0 67",
+			"move": "c8d9"
 		}
 	},
 	{
-		"id": "antichess-WlEa4foM-43",
+		"id": "antichess-YY59qRwC-38",
 		"variant": "antichess",
-		"date": "2027-02-26",
-		"position": "7r/Q7/8/P5pp/8/N3P1P1/3PN2P/2B1K1R1 b - - 0 22",
+		"date": "2027-02-10",
+		"position": "rn5r/p4p1p/2p5/2P5/4p2p/8/P3b3/R7 w - - 0 20",
 		"solution": [
-			"h8h7",
-			"a7h7",
-			"g5g4",
-			"h7h5"
+			"a1d1",
+			"e2d1",
+			"a2a4",
+			"d1a4"
 		],
 		"difficulty": 1,
-		"source": "https://lichess.org/game/WlEa4foM#43",
+		"source": "https://lichess.org/game/YY59qRwC#38",
 		"setup": {
-			"position": "7r/pQ6/8/P5pp/8/N3P1P1/3PN2P/2B1K1R1 w - - 1 22",
-			"move": "b7a7"
+			"position": "rn5r/p4p1p/2p5/2P3p1/4p2P/8/P3b3/R7 b - - 0 19",
+			"move": "g5h4"
 		}
 	},
 	{
-		"id": "janggi-ba44306a",
+		"id": "janggi-6d6d8629",
 		"variant": "janggi",
-		"date": "2027-02-27",
-		"position": "3k5/1n2aa2n/3c5/4NP1pp/3N3B1/1P7/2p4P1/4C4/5A3/2BbKA3 w - - 1 53",
+		"date": "2027-02-11",
+		"position": "3kc4/4n4/1B1a5/P2pb2pp/1B7/1P7/1P4P2/6NC1/5A3/2rAK4 b - - 3 48",
 		"solution": [
-			"e7c8",
-			"d10d9",
-			"c8b10",
-			"d9d10",
-			"d6c8"
+			"e7c4",
+			"e1f1",
+			"c1d1"
 		],
-		"difficulty": 2,
+		"difficulty": 1,
 		"source": "self-play",
 		"setup": {
-			"position": "3k5/4aa2n/3c5/n3NP1pp/3N3B1/1P7/2p4P1/4C4/5A3/2BbKA3 b - - 0 52",
-			"move": "a7b9"
+			"position": "3kc4/4n4/1B1a5/P2pb2pp/1B7/1P7/1P4P2/6NC1/4AA3/2r1K4 w - - 2 48",
+			"move": "e2d1"
 		}
 	},
 	{
 		"id": "chaturanga-d87c7ec7",
 		"variant": "chaturanga",
-		"date": "2027-02-28",
+		"date": "2027-02-12",
 		"position": "1R1nk3/B4ppp/Pq3n2/1P2pBP1/5b1P/2N2Q2/2PP1K2/4R3 w - - 1 37",
 		"solution": [
 			"e1e5",
@@ -1044,9 +760,321 @@
 		}
 	},
 	{
+		"id": "atomic-cHMIIoTd-18",
+		"variant": "atomic",
+		"date": "2027-02-13",
+		"position": "r2k1b1r/pp2p1pp/5p2/1B1p4/6b1/4PP2/PP1P2PP/R3K2R w KQ - 2 10",
+		"solution": [
+			"a1c1",
+			"e7e5",
+			"c1c8",
+			"d8e7",
+			"c8f8"
+		],
+		"difficulty": 3,
+		"source": "https://lichess.org/game/cHMIIoTd#18",
+		"setup": {
+			"position": "r3kb1r/pp2p1pp/5p2/1B1p4/6b1/4PP2/PP1P2PP/R3K2R b KQkq - 1 9",
+			"move": "e8d8"
+		}
+	},
+	{
+		"id": "xiangqi-590b4a1a",
+		"variant": "xiangqi",
+		"date": "2027-02-14",
+		"position": "3a1a3/4k4/b8/p8/3R5/7p1/9/4B2r1/9/3CK4 b - - 27 74",
+		"solution": [
+			"h3e3",
+			"e1f1",
+			"e3f3"
+		],
+		"difficulty": 1,
+		"source": "self-play",
+		"setup": {
+			"position": "3a1a3/4k4/b2R5/p8/9/7p1/9/4B2r1/9/3CK4 w - - 26 74",
+			"move": "d8d6"
+		}
+	},
+	{
+		"id": "shogi-938d1934",
+		"variant": "shogi",
+		"date": "2027-02-15",
+		"position": "5s1G1/l2r1ksPl/1pnG1p+b1n/p3p1p1p/2pp5/PPP1PP2P/3S2PR1/4GS3/LNb2K1NL[Gpp] w - - 1 37",
+		"solution": [
+			"G@e7",
+			"f8e9",
+			"d7d8"
+		],
+		"difficulty": 1,
+		"source": "self-play",
+		"setup": {
+			"position": "5skG1/l2r2sPl/1pnG1p+b1n/p3p1p1p/2pp5/PPP1PP2P/3S2PR1/4GS3/LNb2K1NL[Gpp] b - - 0 36",
+			"move": "g9f8"
+		}
+	},
+	{
+		"id": "antichess-llBEgrvf-36",
+		"variant": "antichess",
+		"date": "2027-02-16",
+		"position": "2b4r/r1k2p1p/8/p7/P7/8/2n4P/1N5R w - - 0 19",
+		"solution": [
+			"b1a3",
+			"c2a3",
+			"h1b1",
+			"a3b1",
+			"h2h3",
+			"c8h3"
+		],
+		"difficulty": 2,
+		"source": "https://lichess.org/game/llBEgrvf#36",
+		"setup": {
+			"position": "2b4r/r1k2p1p/8/p7/P7/8/2K4P/nN5R b - - 1 18",
+			"move": "a1c2"
+		}
+	},
+	{
+		"id": "janggi-b03e274a",
+		"variant": "janggi",
+		"date": "2027-02-17",
+		"position": "5a3/2RC5/3k2n1c/4b4/3N1p3/4PP2P/P2N3r1/3C5/4A4/3KA4 w - - 3 54",
+		"solution": [
+			"d6f7",
+			"d8e8",
+			"c9c8"
+		],
+		"difficulty": 1,
+		"source": "self-play",
+		"setup": {
+			"position": "5a3/2RCk4/6n1c/4b4/3N1p3/4PP2P/P2N3r1/3C5/4A4/3KA4 b - - 2 53",
+			"move": "e9d8"
+		}
+	},
+	{
+		"id": "chaturanga-621e6d4c",
+		"variant": "chaturanga",
+		"date": "2027-02-18",
+		"position": "R7/2N5/1q3k1p/4ppp1/1p1n4/6PK/2r5/8 b - - 7 71",
+		"solution": [
+			"g5g4",
+			"h3h4",
+			"c2h2"
+		],
+		"difficulty": 1,
+		"source": "self-play",
+		"setup": {
+			"position": "R7/2N5/1q3k1p/4ppp1/1p1n4/6P1/2r3K1/8 w - - 6 71",
+			"move": "g2h3"
+		}
+	},
+	{
+		"id": "atomic-L5ybx1dW-32",
+		"variant": "atomic",
+		"date": "2027-02-19",
+		"position": "1k1r4/p1p1N1b1/1p1p1pP1/2n1p3/1P6/4P3/P1PP1P2/RNB1K3 w Q - 7 17",
+		"solution": [
+			"e7c6",
+			"b8a8",
+			"c6a7"
+		],
+		"difficulty": 1,
+		"source": "https://lichess.org/game/L5ybx1dW#32",
+		"setup": {
+			"position": "2kr4/p1p1N1b1/1p1p1pP1/2n1p3/1P6/4P3/P1PP1P2/RNB1K3 b Q - 6 16",
+			"move": "c8b8"
+		}
+	},
+	{
+		"id": "xiangqi-03c99389",
+		"variant": "xiangqi",
+		"date": "2027-02-20",
+		"position": "2ba1k3/9/9/p8/2p5p/P1P3P2/4N3P/4n4/4A2c1/rCBK1A3 b - - 1 44",
+		"solution": [
+			"a1b1",
+			"d1e1",
+			"h2h1"
+		],
+		"difficulty": 1,
+		"source": "self-play",
+		"setup": {
+			"position": "1Cba1k3/9/9/p8/2p5p/P1P3P2/4N3P/4n4/4A2c1/r1BK1A3 w - - 0 44",
+			"move": "b10b1"
+		}
+	},
+	{
+		"id": "lichess-0WylI",
+		"variant": "chess",
+		"date": "2027-02-21",
+		"position": "3r2k1/5ppp/8/Q4n2/8/P3B1PP/4KPq1/2R5 b - - 17 41",
+		"solution": [
+			"f5g3",
+			"e2e1",
+			"g2g1"
+		],
+		"source": "https://lichess.org/game/lmZKvc1H#81",
+		"setup": {
+			"position": "3r2k1/5ppp/8/5n2/1Q6/P3B1PP/4KPq1/2R5 w - - 16 41",
+			"move": "b4a5"
+		}
+	},
+	{
+		"id": "antichess-WlEa4foM-43",
+		"variant": "antichess",
+		"date": "2027-02-22",
+		"position": "7r/Q7/8/P5pp/8/N3P1P1/3PN2P/2B1K1R1 b - - 0 22",
+		"solution": [
+			"h8h7",
+			"a7h7",
+			"g5g4",
+			"h7h5"
+		],
+		"difficulty": 1,
+		"source": "https://lichess.org/game/WlEa4foM#43",
+		"setup": {
+			"position": "7r/pQ6/8/P5pp/8/N3P1P1/3PN2P/2B1K1R1 w - - 1 22",
+			"move": "b7a7"
+		}
+	},
+	{
+		"id": "janggi-69807f46",
+		"variant": "janggi",
+		"date": "2027-02-23",
+		"position": "2ba1k3/5anC1/r3c4/2B2PBp1/2n6/2CP5/1p3NP2/9/2RK1N3/4AA2R w - - 21 43",
+		"solution": [
+			"f7f8",
+			"a8c8",
+			"i1i10"
+		],
+		"difficulty": 2,
+		"source": "self-play",
+		"setup": {
+			"position": "2ba1k3/5anC1/r3c4/2B1nPBp1/9/2CP5/1p3NP2/9/2RK1N3/4AA2R b - - 20 42",
+			"move": "e7c6"
+		}
+	},
+	{
+		"id": "chaturanga-85882d0e",
+		"variant": "chaturanga",
+		"date": "2027-02-24",
+		"position": "6k1/1R6/r2p2p1/2B1N2p/3KN3/3B2P1/1P2Q3/8 w - - 0 61",
+		"solution": [
+			"e4f6",
+			"g8h8",
+			"e5g6"
+		],
+		"difficulty": 1,
+		"source": "self-play",
+		"setup": {
+			"position": "6k1/1R1p4/r5p1/2B1N2p/3KN3/3B2P1/1P2Q3/8 b - - 22 60",
+			"move": "d7d6"
+		}
+	},
+	{
+		"id": "atomic-208ZQz6y-20",
+		"variant": "atomic",
+		"date": "2027-02-25",
+		"position": "rnbq1b1r/pp1pk2p/2p2p2/6p1/7Q/N3P3/PPPP1nPP/R1B1KB1R w KQ - 0 11",
+		"solution": [
+			"h4d4",
+			"f2d3",
+			"d4d7"
+		],
+		"difficulty": 2,
+		"source": "https://lichess.org/game/208ZQz6y#20",
+		"setup": {
+			"position": "rnbq1b1r/pp1pk2p/2p2p2/4pNp1/5P1Q/N3P3/PPPP1nPP/R1B1KB1R b KQ - 1 10",
+			"move": "e5f4"
+		}
+	},
+	{
+		"id": "xiangqi-5b4a21f6",
+		"variant": "xiangqi",
+		"date": "2027-02-26",
+		"position": "2bak2r1/4a4/2n1b4/2C3p1p/p1P1R4/9/P3P1P1c/1r2B3N/4A4/4KABR1 w - - 2 20",
+		"solution": [
+			"c7c10",
+			"e8c10",
+			"h1h10"
+		],
+		"difficulty": 1,
+		"source": "self-play",
+		"setup": {
+			"position": "2bak2r1/4a4/2n1b4/2C3p1p/p1P1R4/9/P3P1P1c/r3B3N/4A4/4KABR1 b - - 1 19",
+			"move": "a3b3"
+		}
+	},
+	{
+		"id": "lichess-1I7Rc",
+		"variant": "chess",
+		"date": "2027-02-27",
+		"position": "5rk1/p4pp1/8/4pN2/2p1P3/2q4P/P2rQ1P1/5R1K w - - 6 29",
+		"solution": [
+			"f5e7",
+			"g8h7",
+			"e2h5"
+		],
+		"source": "https://lichess.org/game/idf9Peai/black#56",
+		"setup": {
+			"position": "5rk1/p4pp1/8/4pN2/2p1P3/2qr3P/P3Q1P1/5R1K b - - 5 28",
+			"move": "d3d2"
+		}
+	},
+	{
+		"id": "shogi-3e42013b",
+		"variant": "shogi",
+		"date": "2027-02-28",
+		"position": "S1+P5l/l8/pNkgps1p1/1bnp1spbp/P4p3/4PPG1P/1+p1P2PP1/2R2G3/L3G1KNL[SRnpp] w - - 1 45",
+		"solution": [
+			"R@c8",
+			"c7b7",
+			"c8b8+"
+		],
+		"difficulty": 1,
+		"source": "self-play",
+		"setup": {
+			"position": "S1+P5l/lk7/pN1gps1p1/1bnp1spbp/P4p3/4PPG1P/1+p1P2PP1/2R2G3/L3G1KNL[SRnpp] b - - 0 44",
+			"move": "b8c7"
+		}
+	},
+	{
+		"id": "janggi-ba44306a",
+		"variant": "janggi",
+		"date": "2027-03-01",
+		"position": "3k5/1n2aa2n/3c5/4NP1pp/3N3B1/1P7/2p4P1/4C4/5A3/2BbKA3 w - - 1 53",
+		"solution": [
+			"e7c8",
+			"d10d9",
+			"c8b10",
+			"d9d10",
+			"d6c8"
+		],
+		"difficulty": 2,
+		"source": "self-play",
+		"setup": {
+			"position": "3k5/4aa2n/3c5/n3NP1pp/3N3B1/1P7/2p4P1/4C4/5A3/2BbKA3 b - - 0 52",
+			"move": "a7b9"
+		}
+	},
+	{
+		"id": "chaturanga-3b849877",
+		"variant": "chaturanga",
+		"date": "2027-03-02",
+		"position": "8/4q2Q/3nk2p/1p2p2P/7K/5r2/8/8 b - - 1 68",
+		"solution": [
+			"d6f5",
+			"h4g4",
+			"f3g3"
+		],
+		"difficulty": 1,
+		"source": "self-play",
+		"setup": {
+			"position": "8/4q3/3nk1Qp/1p2p2P/7K/5r2/8/8 w - - 0 68",
+			"move": "g6h7"
+		}
+	},
+	{
 		"id": "atomic-Vg9GBypT-33",
 		"variant": "atomic",
-		"date": "2027-03-01",
+		"date": "2027-03-03",
 		"position": "rn2r1Bk/pp4p1/2p4p/6B1/4Npn1/2P2P2/PP3bPP/3R1K1R b - - 5 17",
 		"solution": [
 			"g4e3",
@@ -1061,9 +1089,113 @@
 		}
 	},
 	{
+		"id": "xiangqi-a6548575",
+		"variant": "xiangqi",
+		"date": "2027-03-04",
+		"position": "1r2kabCC/3n4c/1c1ab2R1/p1p1p1p1p/9/9/P1P1P1P1P/8N/7R1/1NBAKAB2 w - - 7 10",
+		"solution": [
+			"h8e8",
+			"b8e8",
+			"i10g10",
+			"e10e9",
+			"h2h9"
+		],
+		"difficulty": 2,
+		"source": "self-play",
+		"setup": {
+			"position": "r3kabCC/3n4c/1c1ab2R1/p1p1p1p1p/9/9/P1P1P1P1P/8N/7R1/1NBAKAB2 b - - 6 9",
+			"move": "a10b10"
+		}
+	},
+	{
+		"id": "lichess-1XaWy",
+		"variant": "chess",
+		"date": "2027-03-05",
+		"position": "Q4R2/6p1/6kp/2r2q2/3p1P2/8/4PPK1/8 b - - 0 41",
+		"solution": [
+			"f5g4",
+			"g2f1",
+			"c5c1"
+		],
+		"source": "https://lichess.org/game/oewEapky#81",
+		"setup": {
+			"position": "Q4R2/6p1/6kp/2r2q2/3p1n2/6P1/4PPK1/8 w - - 2 41",
+			"move": "g3f4"
+		}
+	},
+	{
+		"id": "shogi-81fb1fc7",
+		"variant": "shogi",
+		"date": "2027-03-06",
+		"position": "lRskr3+B/2g6/p1n2gsp1/3N4p/3pP1p2/6G1P/PP+p1K2P1/2P1p3L/L3s1B+n1[GNLPPPPPS] w - - 1 57",
+		"solution": [
+			"L@d7",
+			"c8d7",
+			"G@c8"
+		],
+		"difficulty": 1,
+		"source": "self-play",
+		"setup": {
+			"position": "lR1kr3+B/2gs5/p1n2gsp1/3N4p/3pP1p2/6G1P/PP+p1K2P1/2P1p3L/L3s1B+n1[GNLPPPPPS] b - - 0 56",
+			"move": "d8c9"
+		}
+	},
+	{
+		"id": "antichess-iBE9bIKr-42",
+		"variant": "antichess",
+		"date": "2027-03-07",
+		"position": "4kbn1/3ppp2/8/8/4P1p1/6P1/5r2/4R3 w - - 0 22",
+		"solution": [
+			"e1e2",
+			"f2e2",
+			"e4e5",
+			"e2e5"
+		],
+		"difficulty": 1,
+		"source": "https://lichess.org/game/iBE9bIKr#42",
+		"setup": {
+			"position": "4kbn1/3ppp2/8/8/4P1p1/6P1/3r1P2/4R3 b - - 1 21",
+			"move": "d2f2"
+		}
+	},
+	{
+		"id": "chaturanga-76068a5e",
+		"variant": "chaturanga",
+		"date": "2027-03-08",
+		"position": "5k2/R7/1p4p1/1B1r2Pp/P6P/5pK1/2R5/8 w - - 2 53",
+		"solution": [
+			"c2c8",
+			"d5d8",
+			"c8d8"
+		],
+		"difficulty": 1,
+		"source": "self-play",
+		"setup": {
+			"position": "5k2/R7/1p4p1/1B2r1Pp/P6P/5pK1/2R5/8 b - - 1 52",
+			"move": "e5d5"
+		}
+	},
+	{
+		"id": "atomic-TGu4Nnkc-39",
+		"variant": "atomic",
+		"date": "2027-03-09",
+		"position": "r1b2r1k/p3qB2/6pp/1pP2p2/5P1P/6P1/PP6/RN1Q1RK1 b - - 0 20",
+		"solution": [
+			"e7e3",
+			"g1h1",
+			"e3g1"
+		],
+		"difficulty": 1,
+		"source": "https://lichess.org/game/TGu4Nnkc#39",
+		"setup": {
+			"position": "r1b2r1k/p3qB2/6pp/1p3p2/2P2P1P/6P1/PP6/RN1Q1RK1 w - - 0 20",
+			"move": "c4c5"
+		}
+	},
+	{
 		"id": "xiangqi-8a4a8996",
 		"variant": "xiangqi",
-		"date": "2027-03-02",
+		"date": "2027-03-10",
 		"position": "2Raka3/9/9/5R3/1P7/2Ppc4/9/9/4p4/3A1K3 w - - 2 61",
 		"solution": [
 			"f7f10",
@@ -1080,148 +1212,25 @@
 		}
 	},
 	{
-		"id": "lichess-0k0GC",
+		"id": "lichess-1Fb6V",
 		"variant": "chess",
-		"date": "2027-03-03",
-		"position": "r1bq4/pp2brnk/2pp2p1/n2P4/1P3PP1/2PQ4/P1B4P/RNB3K1 w - - 0 21",
+		"date": "2027-03-11",
+		"position": "2rq2r1/pp1b1pkn/3bp3/3pN1p1/3P4/P1N1P3/1P4PP/1BR2RK1 w - - 0 21",
 		"solution": [
-			"d3g6",
-			"h7g8",
-			"g6h7",
-			"g8f8",
-			"h7h8"
+			"f1f7",
+			"g7h8",
+			"f7h7"
 		],
-		"source": "https://lichess.org/game/oMB7MLRJ/black#40",
+		"source": "https://lichess.org/game/8dqc2hPh/black#40",
 		"setup": {
-			"position": "r1bq3k/pp2brnR/2pp2p1/n2P4/1P3PP1/2PQ4/P1B4P/RNB3K1 b - - 0 20",
-			"move": "h8h7"
-		}
-	},
-	{
-		"id": "shogi-81fb1fc7",
-		"variant": "shogi",
-		"date": "2027-03-04",
-		"position": "lRskr3+B/2g6/p1n2gsp1/3N4p/3pP1p2/6G1P/PP+p1K2P1/2P1p3L/L3s1B+n1[GNLPPPPPS] w - - 1 57",
-		"solution": [
-			"L@d7",
-			"c8d7",
-			"G@c8"
-		],
-		"difficulty": 1,
-		"source": "self-play",
-		"setup": {
-			"position": "lR1kr3+B/2gs5/p1n2gsp1/3N4p/3pP1p2/6G1P/PP+p1K2P1/2P1p3L/L3s1B+n1[GNLPPPPPS] b - - 0 56",
-			"move": "d8c9"
-		}
-	},
-	{
-		"id": "antichess-ovpIAoP3-38",
-		"variant": "antichess",
-		"date": "2027-03-05",
-		"position": "4kbnr/4pp1p/6p1/8/8/8/2NP1k1P/8 w - - 0 20",
-		"solution": [
-			"c2e1",
-			"f2e1",
-			"h2h4",
-			"e1d2",
-			"h4h5",
-			"g6h5"
-		],
-		"difficulty": 2,
-		"source": "https://lichess.org/game/ovpIAoP3#38",
-		"setup": {
-			"position": "4kbnr/4pp1p/6p1/8/8/8/2NP1P1P/5k2 b - - 1 19",
-			"move": "f1f2"
-		}
-	},
-	{
-		"id": "janggi-0710d978",
-		"variant": "janggi",
-		"date": "2027-03-06",
-		"position": "4k3r/1R1a5/4a4/3R4b/2p6/8P/4PN3/n2K5/4A1c2/5A3 w - - 2 54",
-		"solution": [
-			"d7d9",
-			"g2c2",
-			"b9b10",
-			"c2c10",
-			"b10c10"
-		],
-		"difficulty": 2,
-		"source": "self-play",
-		"setup": {
-			"position": "4k3r/1R1aa4/9/3R4b/2p6/8P/4PN3/n2K5/4A1c2/5A3 b - - 1 53",
-			"move": "e9e8"
-		}
-	},
-	{
-		"id": "chaturanga-3b849877",
-		"variant": "chaturanga",
-		"date": "2027-03-07",
-		"position": "8/4q2Q/3nk2p/1p2p2P/7K/5r2/8/8 b - - 1 68",
-		"solution": [
-			"d6f5",
-			"h4g4",
-			"f3g3"
-		],
-		"difficulty": 1,
-		"source": "self-play",
-		"setup": {
-			"position": "8/4q3/3nk1Qp/1p2p2P/7K/5r2/8/8 w - - 0 68",
-			"move": "g6h7"
-		}
-	},
-	{
-		"id": "atomic-TGu4Nnkc-39",
-		"variant": "atomic",
-		"date": "2027-03-08",
-		"position": "r1b2r1k/p3qB2/6pp/1pP2p2/5P1P/6P1/PP6/RN1Q1RK1 b - - 0 20",
-		"solution": [
-			"e7e3",
-			"g1h1",
-			"e3g1"
-		],
-		"difficulty": 1,
-		"source": "https://lichess.org/game/TGu4Nnkc#39",
-		"setup": {
-			"position": "r1b2r1k/p3qB2/6pp/1p3p2/2P2P1P/6P1/PP6/RN1Q1RK1 w - - 0 20",
-			"move": "c4c5"
-		}
-	},
-	{
-		"id": "xiangqi-5b4a21f6",
-		"variant": "xiangqi",
-		"date": "2027-03-09",
-		"position": "2bak2r1/4a4/2n1b4/2C3p1p/p1P1R4/9/P3P1P1c/1r2B3N/4A4/4KABR1 w - - 2 20",
-		"solution": [
-			"c7c10",
-			"e8c10",
-			"h1h10"
-		],
-		"difficulty": 1,
-		"source": "self-play",
-		"setup": {
-			"position": "2bak2r1/4a4/2n1b4/2C3p1p/p1P1R4/9/P3P1P1c/r3B3N/4A4/4KABR1 b - - 1 19",
-			"move": "a3b3"
-		}
-	},
-	{
-		"id": "lichess-1L9Ec",
-		"variant": "chess",
-		"date": "2027-03-10",
-		"position": "1R6/p4ppk/8/5P2/7p/5Q2/3r2qP/4K3 w - - 2 48",
-		"solution": [
-			"f3h5"
-		],
-		"source": "https://lichess.org/game/lR7lR5yH/black#94",
-		"setup": {
-			"position": "1R4k1/p4pp1/8/5P2/7p/5Q2/3r2qP/4K3 b - - 1 47",
-			"move": "g8h7"
+			"position": "2rq2r1/pp1b1pkQ/3bpn2/3pN1p1/3P4/P1N1P3/1P4PP/1BR2RK1 b - - 1 20",
+			"move": "f6h7"
 		}
 	},
 	{
 		"id": "shogi-ad93c698",
 		"variant": "shogi",
-		"date": "2027-03-11",
+		"date": "2027-03-12",
 		"position": "ln1gkr1sl/7+R1/ppppBgn1p/4s1p2/3P1p3/P1P6/1P1SPPP1P/4GGS2/LN3K1NL[PPBp] w - - 0 26",
 		"solution": [
 			"B@d8",
@@ -1233,24 +1242,6 @@
 		"setup": {
 			"position": "ln1gkr2l/7+R1/ppppBgn1p/4s1p2/3P1p3/P1P6/1P1SPPP1P/4GGS2/LN3K1NL[PPBps] b - - 0 25",
 			"move": "S@h9"
-		}
-	},
-	{
-		"id": "antichess-iBE9bIKr-42",
-		"variant": "antichess",
-		"date": "2027-03-12",
-		"position": "4kbn1/3ppp2/8/8/4P1p1/6P1/5r2/4R3 w - - 0 22",
-		"solution": [
-			"e1e2",
-			"f2e2",
-			"e4e5",
-			"e2e5"
-		],
-		"difficulty": 1,
-		"source": "https://lichess.org/game/iBE9bIKr#42",
-		"setup": {
-			"position": "4kbn1/3ppp2/8/8/4P1p1/6P1/3r1P2/4R3 b - - 1 21",
-			"move": "d2f2"
 		}
 	}
 ]

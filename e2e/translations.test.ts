@@ -153,8 +153,20 @@ test('Vietnamese games are spoken in Vietnamese', async ({ page }) => {
 });
 
 test('the Vietnamese check notices English', async ({ page }) => {
-	await open(page, '/vi/licences', false);
+	await open(page, '/vi/play/atomic/friend', true); // the board shows that Svelte has started, so it won't undo the change below
 	expect(await english(page)).toEqual([]);
 	await page.evaluate(() => document.querySelector('main')!.append('Play the computer'));
 	expect(await english(page)).toEqual(['Play the computer']);
+});
+
+test('only Vietnamese pages fetch the Vietnamese letters', async ({ page }) => {
+	const fonts: string[] = [];
+	page.on('request', (request) => request.url().includes('vietnamese') && fonts.push(request.url()));
+	for (const path of ['/variants', '/ja/variants']) {
+		await page.goto(path);
+		await page.evaluate(() => document.fonts.ready);
+	}
+	expect(fonts).toEqual([]);
+	await page.goto('/vi/variants');
+	await expect.poll(() => fonts.length).toBe(1);
 });

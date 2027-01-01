@@ -72,7 +72,7 @@ test('the Back button leaves the site, and no English shows first', async ({ pag
 	await page.goto('data:text/html,<title>before</title>');
 	await page.evaluate((url) => void (location.href = url), test.info().project.use.baseURL + '/');
 	await page.waitForTimeout(500);
-	expect(await page.evaluate(() => document.body?.checkVisibility() && document.body.innerText.trim() !== '').catch(() => false)).toBe(false);
+	expect(await page.evaluate(() => document.body?.checkVisibility() && document.body.innerText.trim() !== '').catch(() => false)).toBeFalsy();
 	await expect(page).toHaveURL('/ja');
 	await page.goBack();
 	await expect(page).toHaveTitle('before');

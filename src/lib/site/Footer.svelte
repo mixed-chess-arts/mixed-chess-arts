@@ -82,6 +82,11 @@
 		font-size: 15px;
 	}
 
+	/* Our Vietnamese letters are a 34 KB file, too much for two letters in one link. */
+	:global(html:not(:lang(vi))) nav a:lang(vi) {
+		font-family: system-ui, sans-serif;
+	}
+
 	nav a[aria-current] {
 		font-weight: 700;
 		text-decoration: none;

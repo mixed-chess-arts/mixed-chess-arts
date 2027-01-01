@@ -1,5 +1,5 @@
-import React from 'react';
-import {registerRoot,Composition,useCurrentFrame,interpolate,AbsoluteFill,Audio,staticFile,Easing,delayRender,continueRender} from 'remotion';
+import React,{useLayoutEffect,useRef} from 'react';
+import {registerRoot,Composition,useCurrentFrame,interpolate,AbsoluteFill,Audio,staticFile,Easing,delayRender,continueRender,cancelRender} from 'remotion';
 import '@fontsource-variable/archivo/standard.css';
 import {SHAPES,TOKEN,GLYPHS,ROLES} from './art.js';
 import * as XQ from './xiangqi.js';
@@ -10,9 +10,9 @@ import * as CT from './chaturanga.js';
 import * as JG from './janggi.js';
 import * as SG from './shogi.js';
 import * as OP from './opera.js';
-import {PUZZLES} from './puzzles.js';
 const h=delayRender('font');
-Promise.all(['700 80px "Archivo Variable"','500 40px "Archivo Variable"'].map(f=>document.fonts.load(f,'Abc'))).then(()=>continueRender(h));
+const fonts=Promise.all(['700 80px "Archivo Variable"','500 40px "Archivo Variable"'].map(f=>document.fonts.load(f,'Abc')));
+fonts.then(()=>continueRender(h));
 const BAR=75,BT=18.75,C={extrapolateLeft:'clamp',extrapolateRight:'clamp'};
 const out=Easing.bezier(.16,1,.3,1),io=Easing.bezier(.65,0,.35,1);
 const t=(f,a,b,x=0,y=1,e=out)=>interpolate(f,[a,b],[x,y],{...C,easing:e});
@@ -28,8 +28,8 @@ const pose=(p,q)=>{let {x,y}=p,lift=0,moving=false;for(const [at,tx,ty] of p.ev|
 const Piece=({p,q,len,g:G})=>{const a=p.in||0,{x,y,lift}=pose(p,q);let o,s;
  if(p.drop){o=t(q,a-.3,a-.05);s=interpolate(q,[a-.3,a],[1.5,1],{...C,easing:Easing.in(Easing.quad)})}else{o=t(q,a,a+.5);s=t(q,a,a+.6,.8,1)}
  if(p.out!=null){o*=t(q,p.out-.05,p.out+.4,1,0);s*=t(q,p.out-.05,p.out+.4,1,.6)}
- o*=t(q,len-.4,len,1,0);if(o<=0)return null;s*=1+.35*lift;
- return <g opacity={o} transform={`translate(${x+.5} ${y+.5}) scale(${s*G.size/45}) translate(-22.5 -22.5)`}><G.Token c={p.c} keep={p.dim!=null?t(q,p.dim,p.dim+.8,1,.14):1}/></g>};
+ o*=t(q,len-.4,len,1,0);if(o<=0)return null;s*=1+.35*lift;const c=(p.turn||[]).reduce((was,[at,now])=>q>=at?now:was,p.c);
+ return <g data-piece={`${c}@${x},${y}`} opacity={o} transform={`translate(${x+.5} ${y+.5}) scale(${s*G.size/45}) translate(-22.5 -22.5)`}><G.Token c={c} keep={p.dim!=null?t(q,p.dim,p.dim+.8,1,.14):1}/></g>};
 const XLines=({f})=>{const ls=[];for(let y=0;y<10;y++)ls.push([`M.5 ${y+.5}H8.5`,75+Math.abs(y-4.5)*3,y%9?.028:.06]);
  for(let x=0;x<9;x++){if(x%8===0)ls.push([`M${x+.5} .5V9.5`,88,.06]);else ls.push([`M${x+.5} 4.5V.5`,90+Math.abs(x-4)*3,.028],[`M${x+.5} 5.5V9.5`,90+Math.abs(x-4)*3,.028])}
  for(const d of ['M3.5.5l2 2','M5.5.5l-2 2','M3.5 7.5l2 2','M5.5 7.5l-2 2'])ls.push([d,112,.028]);
@@ -48,7 +48,7 @@ const SceneBoard=({s,f,g:G})=>{const q=(f-s.a*BAR)/BT,len=(s.b-s.a)*4;if(q<-.4||
   {(s.dash||[]).map(([a,b,d],i)=><path key={i} d={d} fill="none" stroke="#000" strokeWidth={G.dash} strokeDasharray=".16 .14" opacity={win(q,a,b)}/>)}
   {(s.lines||[]).map(([a,b,d],i)=><path key={i} d={d} fill="none" stroke="#000" strokeWidth=".12" strokeLinejoin="round" pathLength="1" strokeDasharray="1 1" strokeDashoffset={1-t(q,a,a+1.2,0,1,io)} opacity={t(q,b-.5,b,1,0)*t(q,a,a+.05)}/>)}
   {(s.dots||[]).map(([a,b,pts],i)=>pts.map(([x,y],j)=><circle key={i+'-'+j} cx={x+.5} cy={y+.5} r={.15*t(q,a+j*.07,a+.5+j*.07)*t(q,b-.4,b,1,0)} fill="#000" stroke="#fff" strokeWidth={G.halo?.16*t(q,a,a+.3)*t(q,b-.4,b,1,0):0} style={{paintOrder:'stroke'}}/>))}
-  {ps.map((p,i)=><Piece key={p.c+p.x+p.y} p={p} q={q} len={len} g={G}/>)}
+  {ps.map((p,i)=><Piece key={p.c+p.x+p.y+(p.in||0)} p={p} q={q} len={len} g={G}/>)}
   {G.halo&&(s.ring||[]).map(([a,b,x,y,R=G.ring],i)=><circle key={'h'+i} cx={x+.5} cy={y+.5} r={t(q,a,a+.7,.8,R)} opacity={win(q,a,b)} fill="none" stroke="#fff" strokeWidth=".22"/>)}
   {(s.ring||[]).map(([a,b,x,y,R=G.ring],i)=><circle key={i} cx={x+.5} cy={y+.5} r={t(q,a,a+.7,.8,R)} opacity={win(q,a,b)} fill="none" stroke="#000" strokeWidth=".07"/>)}
   {(s.cross||[]).map(([a,b,x,y],i)=><g key={i} opacity={win(q,a,b,.3)} transform={`translate(${x+.5} ${y+.5}) scale(${t(q,a,a+.5,1.6,1)})`}><circle r=".3" fill="#fff"/><path d="M-.17-.17L.17.17M.17-.17L-.17.17" stroke="#000" strokeWidth=".1" strokeLinecap="round"/></g>)}
@@ -85,8 +85,8 @@ const CMark=({f})=>[[8,8],[50,8],[29,29],[71,29],[8,50],[50,50],[29,71],[71,71]]
 const AMark=({f})=>{const k=t(f,4,34,0,1,io);return <g opacity={t(f,2,10)} transform={`rotate(${180*k} 50 50)`}><path transform="translate(50 50) scale(2.9) translate(-22.5 -24.4)" d="M22.5 10a5.6 5.6 0 0 1 3.7 9.8L29.5 31h-14l3.3-11.2A5.6 5.6 0 0 1 22.5 10ZM11.5 33.5h22v5h-22Z"/></g>};
 const BMark=({f})=>{const k=t(f,3,24);return <path fillRule="evenodd" d={STAR} opacity={k>0?1:0} transform={`translate(50 50) rotate(${-45*(1-k)}) scale(${k}) translate(-50 -50)`}/>};
 // token games: outline shape, size, flipped side, promoted pieces get a second border
-const token=(game,shape,gs,cy,scale)=>({c,keep=1})=>{const pro=c[0]==='+',b=c.replace('+',''),white=b===b.toUpperCase(),lo=b.toLowerCase(),role=pro&&!'rb'.includes(lo)?'sun':ROLES[game][lo],g=GLYPHS[role]||SHAPES[role],fill=white?'#fff':'#000',ink=white?'#000':'#fff',k=scale[lo]||scale._;
- return <g transform={`${game==='shogi'&&!white?'rotate(180 22.5 22.5) ':''}translate(22.5 22.5) scale(${k}) translate(-22.5 -22.5)`}><path d={shape} fill="#fff"/><g opacity={keep}>
+const token=(game,shape,gs,cy,scale)=>({c,keep=1,flip=false})=>{const pro=c[0]==='+',b=c.replace('+',''),white=b===b.toUpperCase(),lo=b.toLowerCase(),role=pro&&!'rb'.includes(lo)?'sun':ROLES[game][lo],g=GLYPHS[role]||SHAPES[role],fill=white?'#fff':'#000',ink=white?'#000':'#fff',k=scale[lo]||scale._;
+ return <g transform={`${game==='shogi'&&white===flip?'rotate(180 22.5 22.5) ':''}translate(22.5 22.5) scale(${k}) translate(-22.5 -22.5)`}><path d={shape} fill="#fff"/><g opacity={keep}>
   <path d={shape} fill={fill} stroke={white?'#000':'#fff'} strokeWidth="3" strokeLinejoin="round" style={{paintOrder:'stroke'}}/>
   {pro&&<path d={shape} fill="none" stroke={ink} strokeWidth="2.4" strokeLinejoin="round" transform="translate(22.5 24) scale(.84) translate(-22.5 -24)"/>}
   <g transform={`translate(22.5 ${cy}) scale(${pro?gs*.86:gs}) translate(-22.5 -${GLYPHS[role]?22.5:23})`}><path d={g[0]} fill={ink}/><path d={g[1]} fill="none" stroke={fill} strokeWidth="2.4" strokeLinecap="round"/></g></g></g>};
@@ -166,7 +166,7 @@ const Outro=({tall})=>{const f=useCurrentFrame(),L=tall?150:300,o=t(f,L-12,L-1,1
 
 // Famous games: The Opera Game
 const OBOX=[944,112,856,856],OL={position:'absolute',fontFamily:F,fontSize:30,fontWeight:600};
-const Sq=({o,f})=><g opacity={o} fontFamily={F} fontWeight="600" fontSize=".22" textAnchor="middle">{[...'abcdefgh'].map((c,i)=><React.Fragment key={c}><text x={i+.5} y="8.3">{c}</text><text x="-.2" y={7.58-i}>{i+1}</text></React.Fragment>)}</g>;
+const Sq=({o,cols=8,rows=8,flip=false})=><g opacity={o} fontFamily={F} fontWeight="600" fontSize=".22" textAnchor="middle">{[...'abcdefghi'.slice(0,cols)].map((c,i)=><text key={c} x={(flip?cols-1-i:i)+.5} y={rows+.3}>{c}</text>)}{[...Array(rows)].map((_,i)=><text key={i} x="-.2" y={(flip?i:rows-1-i)+.58}>{i+1}</text>)}</g>;
 const Names=({o})=><><div style={{...OL,left:944,top:58,opacity:o}}>The Duke and the Count</div><div style={{...OL,left:944,top:1010,opacity:o}}>Paul Morphy</div></>;
 const OText=({s,f})=>{const q=f/BT-s.a,len=s.b-s.a;if(q<0||q>len)return null;const tag=[...s.tags].reverse().find(x=>q>=x[0]);
  return <div style={{position:'absolute',left:110,top:300,width:740,fontFamily:F}}><div style={{height:62,fontSize:46,fontWeight:600,fontVariantNumeric:'tabular-nums',opacity:t(q,len-.45,len,1,0)}}>{tag&&<span style={{background:'#000',color:'#fff',padding:'6px 18px 8px',borderRadius:8,display:'inline-block',lineHeight:1.1}}>{tag[1]}</span>}</div>
@@ -181,15 +181,36 @@ const Hook=()=>{const f=useCurrentFrame(),o=t(f,0,8)*t(f,214,224,1,0),G=GAMES.Ch
   <OBoard f={400}><Sq o={1}/><SceneBoard s={OP.BOARD} f={180*BT} g={G}/><SceneBoard s={{a:0,b:3,ring:[[1.6,11.4,1,5]]}} f={f} g={G}/></OBoard></div>
   <div style={{position:'absolute',left:110,top:330,width:760,fontFamily:F}}><div style={{fontSize:88,lineHeight:1.05,fontWeight:700,fontStretch:'114%',letterSpacing:'-.02em',...fade(f/BT,.3,11.7)}}>White is about to give away his queen</div><div style={{marginTop:36,fontSize:48,fontWeight:500,lineHeight:1.3,...fade(f/BT,5,11.7)}}>And win on the very next move.</div></div>
   <Audio src={staticFile('hook.wav')}/></AbsoluteFill>};
-// Puzzle Shorts (1080x1920)
-const Puzzle=({id})=>{const f=useCurrentFrame(),P=PUZZLES[id],G=GAMES[P.game],q=f/BT,[left,top,width,height]=TALL[P.game]||[110,664,860,860],[a,b]=P.think,k=interpolate(q,[a,b],[1,0],C),bo=t(q,b,b+.5,1,0),tag=[...P.tags].reverse().find(x=>q>=x[0]);
+// Puzzle Shorts (1080x1920). prepare.ts makes the props, and each frame checks itself against them.
+const SAFE={left:60,right:1020,top:120,bottom:1570};
+const Hand=({list,y,white,g:G,ring})=><>{list.map(([c,n],i)=><g key={c} transform={`translate(${.55+i*1.25} ${y})`}>
+ <g transform={`scale(${.86/45}) translate(-22.5 -22.5)`}><G.Token c={white?c.toUpperCase():c}/></g>
+ {n>1&&<text x=".42" y=".42" fontFamily={F} fontWeight="700" fontSize=".34">{n}</text>}
+ {ring&&ring[2]===c&&<circle r={.62} fill="none" stroke="#000" strokeWidth=".07" opacity={ring[3]}/>}</g>)}</>;
+// Finds the picture through its own element, which React always connects before this runs. The picture's own ref comes later.
+const Check=({f,P})=>{const me=useRef(null);useLayoutEffect(()=>{let gone=false;
+ const wait=delayRender('checking the frame'),el=me.current.parentElement,q=f/BT;
+ const look=()=>{if(gone)return;if(!el.getBoundingClientRect().width)return void requestAnimationFrame(look);
+  const box=el.getBoundingClientRect(),k=1080/box.width,at=e=>{const r=e.getBoundingClientRect();return{left:(r.left-box.left)*k,right:(r.right-box.left)*k,top:(r.top-box.top)*k,bottom:(r.bottom-box.top)*k}};
+  const fail=m=>{throw cancelRender(new Error(`${P.id}, frame ${f}: ${m}`))};
+  const texts=[...el.querySelectorAll('[data-fit]')].map(e=>({e,r:at(e),name:e.textContent}));
+  for(const {e,r,name} of texts){if(r.left<SAFE.left||r.right>SAFE.right||r.top<SAFE.top||r.bottom>+e.dataset.fit+40)fail(`"${name}" is outside its space`);if(e.scrollWidth>e.clientWidth+1)fail(`"${name}" is too wide`)}
+  for(const a of texts)for(const b of texts)if(a!==b&&a.r.left<b.r.right-1&&b.r.left<a.r.right-1&&a.r.top<b.r.bottom-31&&b.r.top<a.r.bottom-31&&a.e.parentElement!==b.e.parentElement)fail(`"${a.name}" runs into "${b.name}"`);
+  const now=P.expect.find(([b])=>Math.round(b*BT)===f);
+  if(now){const seen=[...el.querySelectorAll('[data-piece]')].filter(e=>+e.getAttribute('opacity')>.99).map(e=>e.dataset.piece).sort();if(seen.join()!==now[1].join())fail(`the board shows ${seen.join(' ')} but should show ${now[1].join(' ')}`)}
+  continueRender(wait)};
+ fonts.then(look);return()=>{gone=true;continueRender(wait)}},[f,P]);return <i ref={me} style={{display:'none'}}/>};
+const Puzzle=P=>{const f=useCurrentFrame(),base=GAMES[P.game],q=f/BT,[a,b]=P.think,k=interpolate(q,[a,b],[1,0],C),bo=t(q,b,b+.5,1,0),tag=[...P.tags].reverse().find(x=>q>=x[0]);
+ const G={...base,Token:p=><base.Token {...p} flip={P.flip}/>};
+ const [left,top,width,height]=P.hands?[150,724,720,720]:TALL[P.game]||[110,664,860,860],low=P.hands?630:650,hand=P.hands&&[...P.hands].reverse().find(x=>q>=x[0])[1],hr=P.handRing&&[...P.handRing,win(q,P.handRing[0],P.handRing[1])];
  return <AbsoluteFill style={{background:'#fff',color:'#000',fontFamily:F}}>
   <svg viewBox="0 0 100 100" style={{position:'absolute',left:110,top:150,width:84,height:84}}><G.Mark f={300}/></svg>
-  <div style={{position:'absolute',left:218,top:150,height:84,display:'flex',flexDirection:'column',justifyContent:'space-between'}}><div style={{fontSize:42,lineHeight:1,fontWeight:700}}>Puzzle {P.n}</div><div style={{fontSize:36,lineHeight:1,fontWeight:500}}>{G.name}</div></div>
-  {tag&&<div style={{position:'absolute',right:110,top:158,background:'#000',color:'#fff',borderRadius:10,padding:'10px 22px 13px',fontSize:46,lineHeight:1.05,fontWeight:600}}>{tag[1]}</div>}
-  {P.text.map(([c,d,big,small],i)=>q<c||q>d?null:<div key={i} style={{position:'absolute',left:110,top:284,width:880}}><div style={{fontSize:84,lineHeight:1.04,fontWeight:700,fontStretch:'112%',letterSpacing:'-.02em',whiteSpace:'nowrap',...fade(q,c+.2,d)}}>{big}</div>
-   <div style={{position:'relative',marginTop:22}}>{small.map(([u,v,x],j)=>{const r=c<0?q:q-c;return r<u||r>v?null:<div key={j} style={{position:'absolute',left:0,top:0,width:860,fontSize:50,lineHeight:1.2,fontWeight:500,...fade(r,u,v)}}>{x}</div>})}</div></div>)}
+  <div data-fit="240" style={{position:'absolute',left:218,top:150,height:84,display:'flex',flexDirection:'column',justifyContent:'space-between',whiteSpace:'nowrap'}}><div style={{fontSize:42,lineHeight:1,fontWeight:700}}>Puzzle {P.number}</div><div style={{fontSize:36,lineHeight:1,fontWeight:500}}>{G.name}</div></div>
+  {tag&&<div data-fit="240" style={{position:'absolute',right:110,top:158,background:'#000',color:'#fff',borderRadius:10,padding:'10px 22px 13px',fontSize:46,lineHeight:1.05,fontWeight:600,whiteSpace:'nowrap'}}>{tag[1]}</div>}
+  {P.text.map(([c,d,big,small],i)=>q<c||q>=d?null:<div key={i} style={{position:'absolute',left:110,top:284,width:880}}><div data-fit="400" style={{fontSize:big.length>22?68:84,height:88,display:'flex',alignItems:'center',lineHeight:1.04,fontWeight:700,fontStretch:'112%',letterSpacing:'-.02em',whiteSpace:'nowrap',...fade(q,c+.2,d)}}>{big}</div>
+   <div style={{position:'relative',marginTop:20}}>{small.map(([u,v,x],j)=>{const r=c<0?q:q-c;return r<u||r>=v?null:<div key={j} data-fit={q<b?560:low} style={{position:'absolute',left:0,top:0,width:860,fontSize:50,lineHeight:1.2,fontWeight:500,...fade(r,u,v)}}>{x}</div>})}</div></div>)}
   <div style={{position:'absolute',left:110,top:572,width:860,height:48,opacity:bo,display:'flex',alignItems:'center',gap:26}}><div style={{flex:1,height:16,background:'#ddd',borderRadius:8}}><div style={{width:100*k+'%',height:16,background:'#000',borderRadius:8}}/></div><div style={{width:58,textAlign:'right',fontSize:48,lineHeight:1,fontWeight:700,fontVariantNumeric:'tabular-nums'}}>{Math.max(1,Math.ceil(k*(b-a)*.625-1e-6))}</div></div>
-  <svg viewBox={`0 0 ${G.cols} ${G.rows}`} style={{position:'absolute',left,top,width,height,overflow:'visible'}}><G.Lines f={600}/><Sq o={1}/><SceneBoard s={{a:0,b:P.end/4+1,...P}} f={f} g={G}/></svg>
-  <Audio src={staticFile('puzzle_'+id+'.wav')}/></AbsoluteFill>};
-registerRoot(()=><>{Object.keys(PUZZLES).map(id=><Composition key={id} id={'Puzzle'+id} component={Puzzle} defaultProps={{id}} width={1080} height={1920} fps={30} durationInFrames={Math.round(PUZZLES[id].end*BT)}/>)}{Object.keys(GAMES).map(id=><Composition key={id} id={id} component={V} defaultProps={{id}} width={1920} height={1080} fps={30} durationInFrames={(GAMES[id].END+3)*BAR+45}/>)}{Object.keys(GAMES).map(id=><Composition key={id+'T'} id={id+'Tall'} component={VT} defaultProps={{id}} width={1080} height={1920} fps={30} durationInFrames={tallLen(GAMES[id])}/>)}{[0,1].map(v=><React.Fragment key={v}><Composition id={v?'IntroTall':'Intro'} component={Intro} defaultProps={{tall:!!v}} width={v?1080:1920} height={v?1920:1080} fps={30} durationInFrames={120}/><Composition id={v?'OutroTall':'Outro'} component={Outro} defaultProps={{tall:!!v}} width={v?1080:1920} height={v?1920:1080} fps={30} durationInFrames={v?150:300}/></React.Fragment>)}<Composition id="Opera" component={Opera} width={1920} height={1080} fps={30} durationInFrames={Math.round(OP.END*BT)+12}/><Composition id="Hook" component={Hook} width={1920} height={1080} fps={30} durationInFrames={225}/></>);
+  <svg viewBox={`0 0 ${G.cols} ${G.rows}`} style={{position:'absolute',left,top,width,height,overflow:'visible'}}><G.Lines f={600}/><Sq o={1} cols={G.cols} rows={G.rows} flip={P.flip}/><SceneBoard s={{a:0,b:P.end/4+1,...P}} f={f} g={G}/>
+   {hand&&<><Hand list={hand.far} y={-.62} white={P.flip} g={G}/><Hand list={hand.near} y={G.rows+.95} white={!P.flip} g={G} ring={hr}/></>}</svg>
+  <Audio src={staticFile('puzzle_'+P.id+'.wav')}/><Check f={f} P={P}/></AbsoluteFill>};
+registerRoot(()=><><Composition id="Puzzle" component={Puzzle} width={1080} height={1920} fps={30} durationInFrames={1} defaultProps={{}} calculateMetadata={({props})=>({durationInFrames:props.end?Math.round(props.end*BT):1})}/>{Object.keys(GAMES).map(id=><Composition key={id} id={id} component={V} defaultProps={{id}} width={1920} height={1080} fps={30} durationInFrames={(GAMES[id].END+3)*BAR+45}/>)}{Object.keys(GAMES).map(id=><Composition key={id+'T'} id={id+'Tall'} component={VT} defaultProps={{id}} width={1080} height={1920} fps={30} durationInFrames={tallLen(GAMES[id])}/>)}{[0,1].map(v=><React.Fragment key={v}><Composition id={v?'IntroTall':'Intro'} component={Intro} defaultProps={{tall:!!v}} width={v?1080:1920} height={v?1920:1080} fps={30} durationInFrames={120}/><Composition id={v?'OutroTall':'Outro'} component={Outro} defaultProps={{tall:!!v}} width={v?1080:1920} height={v?1920:1080} fps={30} durationInFrames={v?150:300}/></React.Fragment>)}<Composition id="Opera" component={Opera} width={1920} height={1080} fps={30} durationInFrames={Math.round(OP.END*BT)+12}/><Composition id="Hook" component={Hook} width={1920} height={1080} fps={30} durationInFrames={225}/></>);

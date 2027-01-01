@@ -1,6 +1,7 @@
 {
   "name": "mca-videos",
   "version": "1.0.0",
+  "type": "module",
   "scripts": {},
   "license": "ISC",
   "dependencies": {

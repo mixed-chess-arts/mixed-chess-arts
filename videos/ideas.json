@@ -1,0 +1,9 @@
+{
+	"atomic-dIwINjnd-23": "The queen threatens the bishop next to the king. Castling only puts the king next to it again.",
+	"xiangqi-bda20cb0": "The horse threatens check from g2. White's own pieces box their king in.",
+	"lichess-0EpPu": "The knight guards both h6 and h8, so the king can never take the queen.",
+	"shogi-6e1bd108": "A pawn guards the gold, so the king can't take it. He has to step next to White's silver.",
+	"antichess-J7uTqAMA-32": "White gives away all three pieces, one at a time. Black has to take every one.",
+	"janggi-455f858e": "The king is stuck behind his own guards. His rook can block once, but nothing protects it there.",
+	"chaturanga-dd8dc60c": "The rook holds the whole second rank, and the horse covers f1 and h1. A soldier can finish it."
+}

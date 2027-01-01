@@ -1,0 +1,277 @@
+{
+	"variant": "janggi",
+	"strengths": [
+		{
+			"randomness": 0.8,
+			"skill": -20,
+			"depth": 1,
+			"strength": 0
+		},
+		{
+			"randomness": 0.6,
+			"skill": -20,
+			"depth": 1,
+			"strength": 238
+		},
+		{
+			"randomness": 0.4,
+			"skill": -20,
+			"depth": 1,
+			"strength": 295
+		},
+		{
+			"randomness": 0.2,
+			"skill": -20,
+			"depth": 1,
+			"strength": 387
+		},
+		{
+			"randomness": 0,
+			"skill": -20,
+			"depth": 1,
+			"strength": 555
+		},
+		{
+			"randomness": 0.7,
+			"skill": 0,
+			"depth": 2,
+			"strength": 484
+		},
+		{
+			"randomness": 0.5,
+			"skill": 0,
+			"depth": 2,
+			"strength": 798
+		},
+		{
+			"randomness": 0.3,
+			"skill": 0,
+			"depth": 2,
+			"strength": 1042
+		},
+		{
+			"randomness": 0.15,
+			"skill": 0,
+			"depth": 2,
+			"strength": 1322
+		},
+		{
+			"randomness": 0,
+			"skill": 0,
+			"depth": 2,
+			"strength": 1624
+		},
+		{
+			"randomness": 0.4,
+			"skill": 20,
+			"depth": 4,
+			"strength": 1186
+		},
+		{
+			"randomness": 0.3,
+			"skill": 20,
+			"depth": 4,
+			"strength": 1359
+		},
+		{
+			"randomness": 0.2,
+			"skill": 20,
+			"depth": 4,
+			"strength": 1552
+		},
+		{
+			"randomness": 0.1,
+			"skill": 20,
+			"depth": 4,
+			"strength": 1768
+		},
+		{
+			"randomness": 0.05,
+			"skill": 20,
+			"depth": 4,
+			"strength": 1917
+		},
+		{
+			"randomness": 0.2,
+			"skill": 20,
+			"depth": 6,
+			"strength": 1643
+		},
+		{
+			"randomness": 0.1,
+			"skill": 20,
+			"depth": 6,
+			"strength": 1841
+		},
+		{
+			"randomness": 0.05,
+			"skill": 20,
+			"depth": 6,
+			"strength": 2059
+		}
+	],
+	"steps": [
+		{
+			"step": {
+				"randomness": 0.8,
+				"skill": -20,
+				"depth": 1
+			},
+			"strength": 0
+		},
+		{
+			"step": {
+				"randomness": 0.64,
+				"skill": -20,
+				"depth": 1
+			},
+			"strength": 193,
+			"score": {
+				"won": 306,
+				"drawn": 11,
+				"lost": 163
+			},
+			"share": 0.649
+		},
+		{
+			"step": {
+				"randomness": 0.48,
+				"skill": -20,
+				"depth": 1
+			},
+			"strength": 271,
+			"score": {
+				"won": 309,
+				"drawn": 14,
+				"lost": 157
+			},
+			"share": 0.658
+		},
+		{
+			"step": {
+				"randomness": 0.28,
+				"skill": -20,
+				"depth": 1
+			},
+			"strength": 349,
+			"score": {
+				"won": 329,
+				"drawn": 8,
+				"lost": 143
+			},
+			"share": 0.694
+		},
+		{
+			"step": {
+				"randomness": 0.09,
+				"skill": -20,
+				"depth": 1
+			},
+			"strength": 479,
+			"score": {
+				"won": 324,
+				"drawn": 8,
+				"lost": 148
+			},
+			"share": 0.683
+		},
+		{
+			"step": {
+				"randomness": 0.6,
+				"skill": 0,
+				"depth": 2
+			},
+			"strength": 641,
+			"score": {
+				"won": 308,
+				"drawn": 5,
+				"lost": 167
+			},
+			"share": 0.647
+		},
+		{
+			"step": {
+				"randomness": 0.51,
+				"skill": 0,
+				"depth": 2
+			},
+			"strength": 787,
+			"score": {
+				"won": 312,
+				"drawn": 0,
+				"lost": 168
+			},
+			"share": 0.65
+		},
+		{
+			"step": {
+				"randomness": 0.41,
+				"skill": 0,
+				"depth": 2
+			},
+			"strength": 904,
+			"score": {
+				"won": 339,
+				"drawn": 2,
+				"lost": 139
+			},
+			"share": 0.708
+		},
+		{
+			"step": {
+				"randomness": 0.3,
+				"skill": 0,
+				"depth": 2
+			},
+			"strength": 1050,
+			"score": {
+				"won": 340,
+				"drawn": 0,
+				"lost": 140
+			},
+			"share": 0.708
+		},
+		{
+			"step": {
+				"randomness": 0.21,
+				"skill": 0,
+				"depth": 2
+			},
+			"strength": 1202,
+			"score": {
+				"won": 335,
+				"drawn": 0,
+				"lost": 145
+			},
+			"share": 0.698
+		},
+		{
+			"step": {
+				"randomness": 0.13,
+				"skill": 0,
+				"depth": 2
+			},
+			"strength": 1361,
+			"score": {
+				"won": 338,
+				"drawn": 1,
+				"lost": 141
+			},
+			"share": 0.705
+		},
+		{
+			"step": {
+				"randomness": 0.07,
+				"skill": 0,
+				"depth": 2
+			},
+			"strength": 1488,
+			"score": {
+				"won": 320,
+				"drawn": 1,
+				"lost": 159
+			},
+			"share": 0.668
+		}
+	]
+}

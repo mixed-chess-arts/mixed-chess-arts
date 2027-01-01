@@ -39,6 +39,7 @@ Keep dependencies to these unless there is a clear reason.
 - `src/lib/variants/`: one data file per variant (id, name, rules text, board size, piece names)
 - `src/lib/games/`: a game as plain data (`record.ts`) and the clock (`clock.ts`). Neither touches a page or reads the time, so a server can use them too. Saved games have a version number: old ones must always open.
 - `src/lib/play/`: `GameScreen.svelte` shows a position and reports moves, and does not know who is on the other side. `Match` feeds it a game against a person or the computer, and `Timeline` a game you step through.
+- `src/lib/survival/`: survival mode. `run.ts` is a whole run as plain data, with no page, time or ffish in it. `ladder.ts` says how strong each challenger is: change it by hand, and see `scripts/survival/README.md` for how it was made. A change to `order.ts` changes today's order for everyone.
 - `src/lib/analysis/`: the analysis board. `open.ts` reads links and pasted games, and `writeLink(record)` makes a link. To send a finished game there from any page, use `<AnalyseLink record={...} />`. `chance.ts` turns engine scores into chances, measured by `scripts/analysis/chances.ts`.
 - `src/lib/challenge/`: games between two people by link. `table.ts` decides everything and runs on the server, `protocol.ts` has every message, and the rest is the `/g` pages.
 - `server/`: the game server, a separate Cloudflare Worker with its own packages (`npm ci --prefix server`). `server/README.md` explains it. Pushing to `main` does not update it. The browser tests need it.

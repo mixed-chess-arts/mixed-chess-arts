@@ -62,7 +62,7 @@ export interface Position extends Played {
 export async function pickMove(
 	engine: Pick<Engine, 'bestMove'>,
 	position: Position,
-	level: Level,
+	level: Omit<Level, 'text'>,
 	{ random = Math.random, signal }: { random?: () => number; signal?: AbortSignal } = {}
 ): Promise<string> {
 	const { variant, start, history, legal } = position;

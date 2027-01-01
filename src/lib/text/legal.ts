@@ -31,7 +31,7 @@ export const privacy: Legal = {
 		{
 			title: 'What is kept on your device',
 			text: [
-				'The site remembers up to three choices in your browser’s local storage: your language, how the pieces look, and the computer’s level in each variant. They are never sent to us. Clearing the site’s data in your browser removes them.',
+				'The site remembers up to three choices in your browser’s local storage: your language, how the pieces look, and the computer’s level in each variant. If you play Survival, it also keeps your best scores and your latest run, with the moves of the game you are playing or the one that ended it. None of this is ever sent to us. Clearing the site’s data in your browser removes it.',
 				'If you play a friend by link, it also keeps a random key for each of those games. The key proves which player you are, so it is sent to our game server when you open the game. It stays until you clear the site’s data, or open the game after it has been deleted.',
 				'We don’t set cookies. The computer opponent runs inside your browser, so your moves against it are not sent anywhere.'
 			]

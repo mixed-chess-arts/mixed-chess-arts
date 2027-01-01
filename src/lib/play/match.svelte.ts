@@ -1,24 +1,9 @@
 import { describeMove } from '#lib/board/describe.ts';
 import type { Text } from '#lib/text/en.ts';
-import type { Blast, Game, Move, Rules, Side, Status, VariantId } from '#lib/rules/index.ts';
+import type { Blast, Game, Move, Rules, Side, VariantId } from '#lib/rules/index.ts';
+import { snapshot, type Snapshot } from './snapshot.ts';
 
-export interface Snapshot {
-	fen: string;
-	turn: Side;
-	status: Status;
-	/** What the person at the screen may play. Empty while the computer is thinking. */
-	moves: Move[];
-	lastMove: Move | null;
-	/** What just happened, in words, for people who can't see the board. */
-	news: string;
-	/** Antichess: the person at the screen has to capture. */
-	mustCapture: boolean;
-	/** Janggi: the kings face each other, so the side to move must break it or pass. */
-	facing: boolean;
-	/** Janggi: the score so far. Null in every other variant. */
-	points: Record<Side, number> | null;
-	/** Set only just after an explosion, so taking a move back does not replay an old one. */
-	blast: Blast | null;
+interface MatchSnapshot extends Snapshot {
 	/** Whether a person has played a move that can be taken back. */
 	canUndo: boolean;
 }
@@ -57,7 +42,7 @@ export class Match {
 	#thinking = new AbortController();
 	/** The side the computer plays, if any. */
 	computer: Side | undefined = $state();
-	now: Snapshot = $state.raw()!;
+	now: MatchSnapshot = $state.raw()!;
 	/** The computer could not reply. `retry()` asks it again. */
 	stuck = $state(false);
 
@@ -108,11 +93,8 @@ export class Match {
 		const game = this.#game;
 		const status = game.status();
 		const waiting = !status.over && status.turn === this.computer;
-		const moves = waiting ? [] : game.legalMoves();
 		const canUndo = game.history().length > (this.computer === 'white' ? 1 : 0);
-		const facing = !status.over && game.facingKings();
-		const mustCapture = !waiting && game.mustCapture();
-		this.now = { fen: game.fen(), turn: game.turn(), status, moves, lastMove, news, mustCapture, facing, points: game.points(), blast, canUndo };
+		this.now = { ...snapshot(game, { news, lastMove, blast, waiting }), canUndo };
 
 		this.#thinking.abort();
 		this.stuck = false;

@@ -1,18 +1,13 @@
 <!-- A game with its status and buttons, for two people or against the computer. -->
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
-	import Board from '#lib/board/Board.svelte';
-	import Diagram from '#lib/board/Diagram.svelte';
-	import Hand from '#lib/board/Hand.svelte';
-	import { boards, boardShape } from '#lib/board/boards.ts';
 	import StyleSwitch from '#lib/board/StyleSwitch.svelte';
-	import { charactersFor } from '#lib/board/style.svelte.ts';
-	import { boardPictures, type BoardVariant } from '#lib/board/shapes.ts';
+	import type { BoardVariant } from '#lib/board/shapes.ts';
 	import { forgetEngine, isCancelled, levelsFor, loadEngine, pickMove } from '#lib/engine/index.ts';
 	import { keep, recall } from '#lib/saving/index.ts';
 	import { janggiStart, loadRules, type Game, type Side } from '#lib/rules/index.ts';
-	import { number, words } from '#lib/text/index.ts';
-	import { pieceName } from '#lib/text/pieces.ts';
+	import { words } from '#lib/text/index.ts';
+	import GameScreen from './GameScreen.svelte';
 	import { Match } from './match.svelte.ts';
 
 	const t = $derived(words());
@@ -42,10 +37,8 @@
 	/** While the engine loads and works out its first reply. */
 	let preparing = $state(false);
 	let engineReady = false;
-	let statusBox: HTMLElement;
+	let statusBox: HTMLElement | undefined = $state.raw();
 	let closed = false;
-
-	const pictures = $derived(Object.entries(boardPictures(variant, 'white', charactersFor(variant))).map(([name, value]) => `${name}:${value}`).join(';'));
 
 	// The page is built ahead of time, but ffish only runs in the browser. onMount is browser-only.
 	onMount(() => {
@@ -75,7 +68,7 @@
 
 	/** The question goes away once answered, so put the keyboard somewhere useful first. */
 	function answer(chosen: number) {
-		statusBox.focus();
+		statusBox?.focus();
 		pickLevel(chosen);
 	}
 
@@ -115,7 +108,7 @@
 
 	/** This button disappears once pressed, so put the keyboard somewhere useful first. */
 	function retry() {
-		statusBox.focus();
+		statusBox?.focus();
 		if (failed) load();
 		else match?.retry();
 	}
@@ -152,72 +145,25 @@
 
 	const other = (side: Side): Side => (side === 'white' ? 'black' : 'white');
 
+	/** What only this page knows. Otherwise the screen says whose turn it is, or who won. */
 	const headline = $derived.by(() => {
 		if (failed) return t.play.failed;
-		if (!match) return t.play.loading;
+		if (!match) return undefined;
 		if (match.stuck) return t.play.stuck;
+		if (!computer) return undefined;
 		const { status } = match.now;
 		if (!status.over) {
-			if (!computer) return t.play.toMove(status.turn);
 			if (status.turn !== match.computer) return t.play.yourMove;
 			return preparing ? t.play.preparing : t.play.thinking(status.turn);
 		}
-		if (!status.winner) return t.play.draw;
-		if (!computer) return t.play.wins(status.winner);
+		if (!status.winner) return undefined;
 		return status.winner === match.computer ? t.play.youLose : t.play.youWin;
-	});
-	const detail = $derived.by(() => {
-		if (!match) return '';
-		const { status, turn, mustCapture, facing, points, lastMove } = match.now;
-		if (status.over) {
-			// Endless checks lose whatever the score, so compare rather than assume.
-			const onPoints = !!points && status.reason !== 'checkmate' && status.winner === (points.white > points.black ? 'white' : 'black');
-			const onlyCaptures = variant === 'xiangqi' || variant === 'janggi';
-			const reason = t.endReason(status.reason, status.winner, turn, onlyCaptures ? null : pieceName(t, variant, 'p'), onPoints, variant === 'shogi' ? 4 : 3, variant);
-			return onPoints ? `${reason} ${t.play.pointsDecide}` : reason;
-		}
-		if (mustCapture) return t.play.mustCapture;
-		if (facing) return t.play.facing;
-		if (status.check) return t.play.check(variant);
-		return lastMove?.kind === 'pass' ? t.play.passed(other(turn)) : '';
 	});
 	const over = $derived(match?.now.status.over ?? false);
 </script>
 
-<div class="table" style="{boardShape(boards[variant])};--hands:{boards[variant].hands ? 112 : 0}px">
-	<div class="intro">{@render intro()}</div>
-
-	<div class="board">
-		{#if match}
-			<Board
-				{variant}
-				fen={match.now.fen}
-				turn={match.now.turn}
-				moves={match.now.moves}
-				check={match.now.status.check}
-				lastMove={match.now.lastMove}
-				blast={match.now.blast}
-				{over}
-				{orientation}
-				onmove={(uci) => match?.play(uci)}
-			/>
-		{:else}
-			<!-- Shown until ffish has loaded, so the page never has a hole in it. -->
-			<div style={pictures}>
-				{#if boards[variant].hands}<Hand {variant} side="black" letters={[]} />{/if}
-				<Diagram {variant} fen={boards[variant].start} />
-				{#if boards[variant].hands}<Hand {variant} side="white" letters={[]} />{/if}
-			</div>
-		{/if}
-	</div>
-
-	<div class="panel">
-		<p class={['status', { over }]} role="status" tabindex="-1" bind:this={statusBox}>
-			<!-- A new span each time, so the same words twice in a row are still said. -->
-			{#key match?.now}<span class="sr-only">{preparing ? '' : match?.now.news}</span>{/key}
-			<strong>{headline}</strong>
-			{detail}
-		</p>
+<GameScreen {variant} now={match?.now} {orientation} {headline} {intro} quiet={preparing} bind:statusBox onmove={(uci) => match?.play(uci)}>
+	{#snippet actions()}
 		{#if !answered && !match?.now.canUndo}
 			<fieldset class="ask">
 				<legend>{t.play.experience.ask}</legend>
@@ -252,89 +198,43 @@
 				{/if}
 			{/if}
 		</div>
-		{#if match?.now.points}
-			<p class="points">{t.play.points({ white: number(match.now.points.white), black: number(match.now.points.black) })}</p>
-		{/if}
-		{#if choosing}
-			<fieldset>
-				<legend>{t.play.setup}</legend>
-				<div class="buttons">
-					{#each swapButtons as { side, end, label } (side + end)}
-						<button type="button" aria-pressed={swaps[side][end]} onclick={() => swap(side, end)}>{label}</button>
-					{/each}
-				</div>
-			</fieldset>
-		{/if}
-		{#if computer}
-			<!-- A new level counts from the computer's next move, so there is no need to start again. -->
-			<fieldset>
-				<legend>{t.play.level}</legend>
-				<div class="levels">
-					{#each levels as _, index (index)}
-						<label><input type="radio" name="level" value={index} checked={level === index} onchange={() => pickLevel(index)} /><span>{index + 1}</span></label>
-					{/each}
-				</div>
-				<p aria-live="polite">{t.play.levels[levels[level].text]}</p>
-			</fieldset>
-		{/if}
-		<div class="style"><StyleSwitch {variant} /></div>
-		{#if extra}
-			<div class="extra">{@render extra()}</div>
-		{/if}
-	</div>
-</div>
+	{/snippet}
+
+	{#if choosing}
+		<fieldset>
+			<legend>{t.play.setup}</legend>
+			<div class="buttons">
+				{#each swapButtons as { side, end, label } (side + end)}
+					<button type="button" aria-pressed={swaps[side][end]} onclick={() => swap(side, end)}>{label}</button>
+				{/each}
+			</div>
+		</fieldset>
+	{/if}
+	{#if computer}
+		<!-- A new level counts from the computer's next move, so there is no need to start again. -->
+		<fieldset>
+			<legend>{t.play.level}</legend>
+			<div class="levels">
+				{#each levels as _, index (index)}
+					<label><input type="radio" name="level" value={index} checked={level === index} onchange={() => pickLevel(index)} /><span>{index + 1}</span></label>
+				{/each}
+			</div>
+			<p aria-live="polite">{t.play.levels[levels[level].text]}</p>
+		</fieldset>
+	{/if}
+	<div class="style"><StyleSwitch {variant} /></div>
+	{#if extra}
+		<div class="extra">{@render extra()}</div>
+	{/if}
+</GameScreen>
 
 <style>
-	/* Phone first: words, board edge to edge, then status and buttons. */
-	.table {
-		display: grid;
-		grid-template-areas: 'intro' 'board' 'panel';
-		overflow-x: clip; /* rings and blasts may poke past the edge of the board */
-	}
-
-	.intro {
-		grid-area: intro;
-		padding: 12px 16px;
-	}
-
-	.board {
-		grid-area: board;
-		width: 100%;
-		/* Never taller than the screen, so it also fits when zoomed in or on a phone held sideways. */
-		max-width: min(640px, max(320px, (100vh - 16px - var(--hands)) * var(--cols) / var(--rows)));
-		margin: 0 auto;
-	}
-
-	.panel {
-		grid-area: panel;
-		padding: 12px 16px 32px;
-	}
-
 	.style:not(:empty) {
 		margin-top: 20px;
 	}
 
 	.extra {
 		margin-top: 28px;
-	}
-
-	.status {
-		box-sizing: border-box;
-		min-height: 52px;
-		margin: 0 0 12px;
-		padding: 12px 16px;
-		border: 1px solid #000;
-	}
-
-	.status.over {
-		border-width: 3px;
-		padding: 10px 14px;
-	}
-
-	.status.over strong {
-		display: block;
-		font-size: 22px;
-		line-height: 1.3;
 	}
 
 	.buttons {
@@ -365,10 +265,6 @@
 		border-color: #999;
 		color: #767676;
 		cursor: default;
-	}
-
-	.points {
-		margin: 12px 0 0;
 	}
 
 	button[aria-pressed='true'] {
@@ -449,27 +345,6 @@
 			forced-color-adjust: none;
 			background: Highlight;
 			color: HighlightText;
-		}
-	}
-
-	@media (min-width: 860px) {
-		.table {
-			box-sizing: border-box;
-			max-width: 1360px;
-			margin: 0 auto;
-			/* The board takes up to half the width, and never more than fits on screen. */
-			grid-template: 'intro board' auto 'panel board' 1fr / minmax(0, 1fr) max(320px, min(600px, 50vw - 76px, (100vh - 160px - var(--hands)) * var(--cols) / var(--rows)));
-			column-gap: 72px;
-			padding: 56px 40px 72px;
-		}
-
-		.intro {
-			padding: 0 0 28px;
-		}
-
-		.panel {
-			padding: 0;
-			max-width: 480px;
 		}
 	}
 </style>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import qr from '#lib/assets/discord-qr.png';
+	import { saveLang } from '#lib/text/choose.ts';
 	import { inLang, languages, published, withoutLang } from '#lib/text/languages.ts';
 	import { lang, to, words } from '#lib/text/index.ts';
 	import { discordUrl, sourceUrl } from './links.ts';
@@ -30,7 +31,13 @@
 		<!-- A full load, because a game in progress keeps the words it started with. -->
 		<nav aria-label={t.footer.languages} data-sveltekit-reload>
 			{#each published as each (each)}
-				<a href={inLang(each, path)} lang={languages[each].tag} hreflang={languages[each].tag} aria-current={each === lang() ? 'true' : undefined}>
+				<a
+					href={inLang(each, path)}
+					lang={languages[each].tag}
+					hreflang={languages[each].tag}
+					aria-current={each === lang() ? 'true' : undefined}
+					onclick={() => saveLang(each)}
+				>
 					{languages[each].name}
 				</a>
 			{/each}

@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import logo from '#lib/assets/favicon.svg';
-	import { withoutLang } from '#lib/text/languages.ts';
-	import { to, words } from '#lib/text/index.ts';
+	import { saveLang } from '#lib/text/choose.ts';
+	import { languages, withoutLang } from '#lib/text/languages.ts';
+	import { lang, to, words } from '#lib/text/index.ts';
 	import { playable } from '#lib/variants/playable.ts';
 	import { symbols } from '#lib/variants/symbols.ts';
 	import { discordUrl } from './links.ts';
@@ -53,6 +54,10 @@
 			</div>
 			<a href={to('/puzzle')} aria-current={path === '/puzzle' ? 'page' : undefined}>{t.nav.puzzle}</a>
 			<a href={discordUrl}>{t.nav.discord}</a>
+			{#if lang() !== 'en'}
+				<!-- For someone whose browser asked for a language they can't read. -->
+				<a href={path} lang="en" hreflang="en" data-sveltekit-reload onclick={() => saveLang('en')}>{languages.en.name}</a>
+			{/if}
 		</nav>
 	</div>
 </header>

@@ -25,8 +25,11 @@ export interface Snapshot {
 
 export interface Computer {
 	side: Side;
-	/** Read what you need from `game` before waiting for anything. It may change or go away. */
-	choose: (game: Game) => string | Promise<string>;
+	/**
+	 * Read what you need from `game` before waiting for anything. It may change or go away.
+	 * `signal` says when the answer is no longer wanted.
+	 */
+	choose: (game: Game, signal: AbortSignal) => string | Promise<string>;
 }
 
 /** Time for a piece to finish sliding before any heavy work starts. */
@@ -50,8 +53,8 @@ export class Match {
 	#game: Game;
 	/** Where each game begins, if not in the usual place. */
 	#start: string | undefined;
-	/** Goes up with every change, so a reply to an older position can be ignored. */
-	#change = 0;
+	/** Cancelled by every change, so a reply to an older position is stopped and ignored. */
+	#thinking = new AbortController();
 	/** The side the computer plays, if any. */
 	computer: Side | undefined = $state();
 	now: Snapshot = $state.raw()!;
@@ -97,7 +100,7 @@ export class Match {
 	}
 
 	dispose(): void {
-		this.#change++;
+		this.#thinking.abort();
 		this.#game.dispose();
 	}
 
@@ -111,22 +114,23 @@ export class Match {
 		const mustCapture = !waiting && game.mustCapture();
 		this.now = { fen: game.fen(), turn: game.turn(), status, moves, lastMove, news, mustCapture, facing, points: game.points(), blast, canUndo };
 
-		this.#change++;
+		this.#thinking.abort();
 		this.stuck = false;
 		if (waiting) this.#reply(blast ? thinkingTimeAfterBlast : thinkingTime);
 	}
 
 	async #reply(pause: number): Promise<void> {
-		const change = ++this.#change;
+		this.#thinking.abort();
+		const { signal } = (this.#thinking = new AbortController());
 		this.stuck = false;
 		try {
 			await wait(Math.min(slide, pause));
-			if (change !== this.#change) return;
-			const [uci] = await Promise.all([this.#choose!(this.#game), wait(pause - slide)]);
-			if (change !== this.#change) return;
+			if (signal.aborted) return;
+			const [uci] = await Promise.all([this.#choose!(this.#game, signal), wait(pause - slide)]);
+			if (signal.aborted) return;
 			if (!this.play(uci)) throw new Error(`The computer chose an illegal move: ${uci}`);
 		} catch (error) {
-			if (change !== this.#change) return;
+			if (signal.aborted) return;
 			console.error(error);
 			this.stuck = true;
 		}

@@ -8,7 +8,7 @@
 	import StyleSwitch from '#lib/board/StyleSwitch.svelte';
 	import { charactersFor } from '#lib/board/style.svelte.ts';
 	import { boardPictures, type BoardVariant } from '#lib/board/shapes.ts';
-	import { forgetEngine, levelsFor, loadEngine, pickMove } from '#lib/engine/index.ts';
+	import { forgetEngine, isCancelled, levelsFor, loadEngine, pickMove } from '#lib/engine/index.ts';
 	import { keep, recall } from '#lib/saving/index.ts';
 	import { janggiStart, loadRules, type Game, type Side } from '#lib/rules/index.ts';
 	import { number, words } from '#lib/text/index.ts';
@@ -91,16 +91,18 @@
 	}
 
 	/** Loads the engine the first time it is needed, so just looking at the page stays quick. */
-	async function askEngine(game: Game): Promise<string> {
+	async function askEngine(game: Game, signal: AbortSignal): Promise<string> {
 		const position = { variant: game.variant, start: game.start, history: game.history(), legal: game.legalMoves().map((move) => move.uci) };
 		try {
 			preparing = !engineReady;
-			const move = await pickMove(await loadEngine(), position, levels[level]);
+			const move = await pickMove(await loadEngine(), position, levels[level], { signal });
 			engineReady = true;
 			return move;
 		} catch (error) {
-			forgetEngine();
-			engineReady = false;
+			if (!isCancelled(error)) {
+				forgetEngine();
+				engineReady = false;
+			}
 			throw error;
 		} finally {
 			preparing = false;

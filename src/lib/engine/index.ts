@@ -1,14 +1,14 @@
 /**
  * The only part of the site that touches the engine. It is a large download, so call
- * `loadEngine()` only when a game starts. It works only on pages under /play, which are sent
- * with two special headers. See static/_headers.
+ * `loadEngine()` only when a game starts. It works only on pages that are sent with two special
+ * headers, such as those under /play. See static/_headers.
  */
 import scriptUrl from 'fairy-stockfish-nnue.wasm/stockfish.js?url&no-inline';
 import wasmUrl from 'fairy-stockfish-nnue.wasm/stockfish.wasm?url&no-inline';
 import workerUrl from 'fairy-stockfish-nnue.wasm/stockfish.worker.js?url&no-inline';
 import { Engine, type Stockfish } from './engine.ts';
 
-export type { Engine } from './engine.ts';
+export { isCancelled, type AnalyseOptions, type Engine, type Line, type Played } from './engine.ts';
 export { levelsFor, pickMove, type Level, type Position } from './levels.ts';
 
 type StartStockfish = (options: {

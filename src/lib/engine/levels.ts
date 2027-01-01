@@ -1,6 +1,6 @@
 import type { VariantId } from '#lib/rules/index.ts';
 import type { en } from '#lib/text/en.ts';
-import type { Engine, Strength } from './engine.ts';
+import type { Engine, Played, Strength } from './engine.ts';
 
 export interface Level extends Strength {
 	/** How often it plays any legal move at all. Even the engine's lowest skill is too strong. */
@@ -53,27 +53,22 @@ const special: Partial<Record<VariantId, Level[]>> = { antichess, xiangqi: lineB
 
 export const levelsFor = (variant: VariantId): Level[] => special[variant] ?? usual;
 
-export interface Position {
-	variant: VariantId;
-	/** The position the game began from, if not the usual one. */
-	start?: string;
-	/** Moves played so far. */
-	history: string[];
+export interface Position extends Played {
 	/** Every legal move, from our rules module. */
 	legal: string[];
 }
 
-/** Chooses a move at a level. It is always one of `position.legal`, whatever the engine says. */
+/** Chooses a move at a level. It is always one of `position.legal`, whatever the engine says. `signal` cancels it. */
 export async function pickMove(
 	engine: Pick<Engine, 'bestMove'>,
 	position: Position,
 	level: Level,
-	random: () => number = Math.random
+	{ random = Math.random, signal }: { random?: () => number; signal?: AbortSignal } = {}
 ): Promise<string> {
 	const { variant, start, history, legal } = position;
 	if (legal.length === 0) throw new Error('There is no move to choose');
 	const anyMove = () => legal[Math.floor(random() * legal.length)];
 	if (random() < level.randomness) return anyMove();
-	const best = await engine.bestMove(variant, history, level, start);
+	const best = await engine.bestMove(variant, history, level, start, signal);
 	return legal.includes(best) ? best : anyMove();
 }

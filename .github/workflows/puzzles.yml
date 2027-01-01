@@ -1,5 +1,6 @@
-# Every Monday, finds more puzzles for any variant with fewer than ten left, and gives them days on the website. Nobody has
-# to approve them: ffish proves each one, and every rules test has to pass before they go in. puzzles/README.md explains it.
+# Every Monday, finds more puzzles for any variant with fewer than ten left, and gives them days on the website. If fewer
+# than 30 days are left in all, it fills up to 90. Nobody has to approve them: ffish proves each one, and every test has to
+# pass before they go in. Then it waits until the new ones are on the live site. puzzles/README.md explains it.
 name: Puzzle stock
 
 on:
@@ -61,7 +62,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: scripts/puzzles/find.sh "$VARIANT" 10 900 > "$VARIANT.json"
+      - run: scripts/puzzles/find.sh "$VARIANT" 13 900 > "$VARIANT.json"
       - uses: actions/upload-artifact@v7
         with:
           name: puzzles-${{ matrix.variant }}
@@ -75,11 +76,16 @@ jobs:
     needs: [low, find]
     if: ${{ !cancelled() && needs.low.result == 'success' && needs.low.outputs.variants != '[]' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     permissions:
       contents: write
+    outputs:
+      last: ${{ steps.save.outputs.last }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -91,22 +97,63 @@ jobs:
           path: new
           merge-multiple: true
       - run: node scripts/puzzles/add.ts new/*.json
-      # A push from here does not start the other checks, so they have to pass first.
-      - run: npm run check
-      - run: npm test
-      - run: npm run build
-      - run: |
+      # A push from here does not start the other checks, so every test has to pass first. Nothing is saved otherwise.
+      # If someone else pushed in the meantime, it tests again with their changes before trying once more.
+      - id: save
+        run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add puzzles/puzzles.json puzzles/approved.json
           git diff --cached --quiet && { echo 'Nothing new.'; exit; }
           git commit -m "Add puzzles, found and proved automatically"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          for try in 1 2; do
+            git show origin/main:puzzles/puzzles.json > "$RUNNER_TEMP/before.json"
+            node scripts/puzzles/stock.ts --kept "$RUNNER_TEMP/before.json"
+            npm run check
+            npm test
+            npm run test:e2e -- --workers=3 --retries=1
+            if git push origin HEAD:main; then
+              # The last day, if it is new. Puzzles can also go in without a day yet.
+              node -e '
+                const [before, now] = process.argv.slice(1).map((path) => JSON.parse(require("fs").readFileSync(path)).at(-1).date);
+                if (now !== before) console.log(`last=${now}`);
+              ' "$RUNNER_TEMP/before.json" puzzles/puzzles.json | tee -a "$GITHUB_OUTPUT"
+              exit
+            fi
+            git pull --rebase origin main
+            npm ci
+          done
+          exit 1
+
+  live:
+    name: Wait for them on the live site
+    needs: add
+    if: ${{ !cancelled() && needs.add.outputs.last != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Cloudflare builds the site after the push. Solving the newest puzzle there proves that it did.
+      - env:
+          DATE: ${{ needs.add.outputs.last }}
+        run: |
+          for try in $(seq 1 20); do
+            npx playwright test -c live --retries=0 && exit
+            sleep 45
+          done
+          exit 1
 
   enough:
     name: At least 30 days left
-    needs: [low, find, add]
+    needs: [low, find, add, live]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -122,8 +169,8 @@ jobs:
 
   failed:
     name: Say so if it failed
-    needs: [low, find, add, enough]
-    if: failure()
+    needs: [low, find, add, live, enough]
+    if: ${{ always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

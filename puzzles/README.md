@@ -16,7 +16,7 @@ It is a list, one puzzle per day, in date order.
 | `source` | The address of the game it came from, or `self-play` if the computer played itself |
 | `setup` | Optional. The opponent's `move` that led to `position`, and the `position` before it. The website plays it as an introduction |
 
-After the last date, the website goes round the list again.
+The website picks by the visitor's own date, in their browser. On a day without a puzzle, it goes round the older ones, and never shows a later one early. The videos use the same dates.
 
 The chess puzzles come from the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0), and the atomic and antichess ones from real games in the [Lichess database](https://database.lichess.org) (CC0). The rest come from Fairy-Stockfish playing itself.
 
@@ -31,9 +31,15 @@ On the dev server, `/puzzle?review=1` plays the ones in `waiting.json`. If there
 
 `node scripts/puzzles/schedule.ts` gives the approved ones a day after the last one, going round the variants. Days that are already set never change, unless you name puzzles to take out and the first day that may change.
 
-## It tops itself up
+## It looks after itself
 
-Every Monday, `.github/workflows/puzzles.yml` looks for variants with fewer than ten puzzles left, about ten weeks' worth. For each, `find.sh` finds and judges new ones, and `add.ts` gives them days. Nobody approves them. Instead ffish has to prove each one, a video has to be possible, and every rules test has to pass. If it fails, or fewer than 30 days are left, GitHub opens an issue. To get more at once, start "Puzzle stock" by hand.
+**Every Monday**, `.github/workflows/puzzles.yml` looks for variants with fewer than ten puzzles left, about ten weeks' worth. If fewer than 30 days are left in all, it looks for enough to fill 90. For each variant, `find.sh` finds and judges new ones, and `add.ts` gives them days.
+
+Nobody approves them. Instead ffish has to prove each one, a video has to be possible, and every test has to pass, including solving each one in a browser. Days already set never change, and new ones only go on days nobody has reached yet. If anything fails, nothing is saved. Afterwards it solves the newest one on the live site, which proves that Cloudflare put it there.
+
+**Every day**, `.github/workflows/puzzle-live.yml` opens the live site and solves today's puzzle.
+
+If either fails, or fewer than 30 days are left, GitHub opens an issue, or adds a comment if one is already open. To get more at once, start "Puzzle stock" by hand. To check the live site from here, run `npx playwright test -c live`.
 
 ## Finding more
 

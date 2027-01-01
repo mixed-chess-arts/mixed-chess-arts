@@ -64,7 +64,7 @@ Keep dependencies to these unless there is a clear reason.
 - **Janggi facing kings.** ffish also reports this as check, though the player may still pass. Ask `facingKings()` first.
 - **Shogi promoted pieces.** ffish writes `+R`, chessgroundx calls it `pr-piece`, and our CSS pictures use `--piece-pR`. `pieceVar()` in `shapes.ts` makes the name. The bar that marks them is ours, not in the design.
 - **Chaturanga bare king.** ffish plays on when a side has only its king left. It is not a loss.
-- **Puzzles.** Found by `scripts/puzzles/`, proved by `src/lib/rules/prove.ts`, and described in `puzzles/README.md`. In antichess the last move can be the opponent's. In janggi, passing while the generals face each other can win on points, so the prover can be told to count only checkmate.
+- **Puzzles.** Found by `scripts/puzzles/`, proved by `src/lib/rules/prove.ts`, and described in `puzzles/README.md`. `puzzles.yml` adds more every Monday and `puzzle-live.yml` solves today's on the live site every day, so never change a day that is already in `puzzles.json`. In antichess the last move can be the opponent's. In janggi, passing while the generals face each other can win on points, so the prover can be told to count only checkmate.
 - **Shogi endings.** In ffish a side with no legal move loses, four repeats draw, and there is no move limit.
 - **Sample positions.** The antichess and atomic positions in `Board.dc.html` are mid-game pictures. Take starting positions from ffish.
 - **The engine needs two headers:** `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Set them in the Cloudflare `_headers` file and in the dev server.

@@ -1,0 +1,52 @@
+# Every day, opens the live site and solves today's puzzle, in the first and last places on Earth to reach each day.
+# If it can't, GitHub opens an issue. puzzles/README.md explains it.
+name: Puzzle of the day
+
+on:
+  schedule:
+    - cron: '41 0 * * *'
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Another address to check. Empty means the live site. A wrong one shows what a failure looks like.
+
+permissions:
+  contents: read
+
+jobs:
+  solve:
+    name: Solve it on the live site
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # GitHub's computers already have Chrome.
+      - env:
+          SITE: ${{ inputs.site }}
+        run: npx playwright test -c live
+
+  failed:
+    name: Say so if it failed
+    needs: solve
+    if: ${{ always() && (needs.solve.result == 'failure' || needs.solve.result == 'cancelled') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Today's puzzle could not be solved on the live site
+        run: |
+          body="It looks again every day by itself. What went wrong is here: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number -q '.[0].number')
+          if [ -n "$open" ]; then gh issue comment "$open" -R "$GITHUB_REPOSITORY" --body "$body"
+          else gh issue create -R "$GITHUB_REPOSITORY" --title "$TITLE" --body "$body"; fi

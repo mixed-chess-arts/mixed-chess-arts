@@ -7,13 +7,23 @@ It is a list, one puzzle per day, in date order.
 | Field | What it holds |
 |---|---|
 | `id` | A name that never changes, such as `lichess-0k0GC` |
-| `variant` | `chess` for now. Others will use the site's names, such as `atomic` |
+| `variant` | The site's name for it, such as `chess` or `atomic` |
 | `date` | The day it appears, as `YYYY-MM-DD` |
 | `position` | The starting position, as a FEN. The side to move is the one solving |
-| `solution` | Every move from there to the end, both sides, such as `["e4f6", "g7f6", "h5h7"]`. A promotion adds a letter: `e7e8q` |
+| `solution` | Every move from there to the end, both sides, such as `["e4f6", "g7f6", "h5h7"]`. A promotion adds a letter: `e7e8q`. In antichess the last move can be the opponent's, taking the last piece |
+| `difficulty` | 1 is the easiest, 3 the hardest. The first 60 puzzles don't have it |
 | `source` | The address of the game it came from |
 | `setup` | Optional. The opponent's `move` that led to `position`, and the `position` before it. The website plays it as an introduction |
 
 After the last date, the website goes round the list again.
 
-The puzzles come from the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0).
+The chess puzzles come from the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0), and the atomic and antichess ones from real games in the [Lichess database](https://database.lichess.org) (CC0).
+
+## Files on the way
+
+- `waiting.json`: found and checked, but not approved yet. Play them on the dev server at `/puzzle?review=1`.
+- `approved.json`: approved, but without a date yet. Otherwise the same fields.
+
+## Finding more
+
+The scripts are in `scripts/puzzles/`, and each says how to run it at the top. `lichess.ts` finds forced wins in real games, `second.ts` asks the engine if another move wins too, and `pick.ts` chooses the best. `src/lib/rules/prove.ts` is the checker: it asks ffish about every reply.

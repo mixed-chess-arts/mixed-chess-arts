@@ -2,10 +2,9 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { endsInMate, mateIn, puzzleFor, puzzles, type Puzzle } from '../src/lib/puzzles/index.ts';
 import { en } from '../src/lib/text/en.ts';
+import { open, solve, square, status } from './solve.ts';
 
-const status = (page: Page) => page.getByRole('status');
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-const square = (page: Page, name: string) => page.locator(`[data-square=${name}]`);
 const solver = (puzzle: Puzzle) => (puzzle.position.split(' ')[1] === 'w' ? 'white' : 'black');
 
 /** The first day from 1 January 2027 whose puzzle fits, on a board of eight by eight. */
@@ -17,13 +16,6 @@ function dayWith(fits: (puzzle: Puzzle) => boolean): { date: Date; puzzle: Puzzl
 		if (fits(puzzle) && puzzle.solution.every((uci) => uci.length === 4)) return { date, puzzle, moves: puzzle.solution };
 	}
 	throw new Error('No puzzle fits');
-}
-
-async function open(page: Page, date: Date) {
-	await page.clock.setFixedTime(date);
-	await page.goto('/puzzle');
-	await expect(status(page)).toContainText('then tap where it goes.');
-	await page.waitForTimeout(300); // for the first move to finish sliding
 }
 
 async function move(page: Page, uci: string, side: string) {
@@ -69,34 +61,34 @@ for (const [length, side] of [[1, 'white'], [2, 'white'], [2, 'black'], [3, 'whi
 	});
 }
 
-/** Plays any move by keyboard: drops, rank 10 and promotion too. */
-async function press(page: Page, uci: string) {
-	const [, drop, from, to, promotion] = /^(?:([A-Z])@|([a-i]\d+))([a-i]\d+)([a-z+]?)$/.exec(uci)!;
-	for (const target of [drop ? page.locator(`.hand button[data-hand=${drop.toLowerCase()}]:enabled`) : square(page, from), square(page, to)]) {
-		await target.focus();
-		await page.keyboard.press('Enter');
-		await page.waitForTimeout(150);
-	}
-	const choice = page.getByRole('dialog');
-	if (!(await choice.isVisible())) return;
-	const { yes, no } = en.board.promoteOr;
-	await choice.getByRole('button', { name: promotion === '+' ? yes : promotion ? en.pieces.chess[promotion as 'q'] : no, exact: true }).click();
+// The ones that have passed were solved here before they went in, and can't change. Skipping them keeps this from growing for ever.
+for (const puzzle of puzzles.filter(({ date }) => date >= process.env.TODAY!)) {
+	test(`${puzzle.date}: ${puzzle.id} can be solved, and fits a phone`, async ({ page }) => {
+		await open(page, new Date(`${puzzle.date}T12:00`));
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+		await expect(page.getByText('Not every move here is a check.')).toHaveCount(puzzle.quiet ? 1 : 0);
+		await expect(page.getByText('From a game the computer played against itself')).toHaveCount(puzzle.source === 'self-play' ? 1 : 0);
+		await solve(page, puzzle);
+	});
 }
 
-for (const variant of ['atomic', 'antichess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'] as const) {
-	test(`every ${variant} puzzle can be solved, and fits a phone`, async ({ page }) => {
-		test.setTimeout(150_000);
-		for (const puzzle of puzzles.filter((each) => each.variant === variant)) {
-			await open(page, new Date(`${puzzle.date}T12:00`));
-			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-			await expect(page.getByText('Not every move here is a check.')).toHaveCount(puzzle.quiet ? 1 : 0);
-			await expect(page.getByText('From a game the computer played against itself')).toHaveCount(puzzle.source === 'self-play' ? 1 : 0);
-			for (let i = 0; i < puzzle.solution.length; i += 2) {
-				await press(page, puzzle.solution[i]);
-				if (i < puzzle.solution.length - 2) await expect(status(page), puzzle.id).toContainText('What now?');
-			}
-			await expect(status(page), puzzle.id).toContainText('Solved first try.');
-		}
+for (const days of [1, 2, 1000]) {
+	test(`${days} days after the last puzzle, it shows an older one that can be solved`, async ({ page }) => {
+		const date = new Date(Date.parse(`${puzzles.at(-1)!.date}T12:00`) + days * 86_400_000);
+		const puzzle = puzzles[(days - 1) % puzzles.length];
+		await open(page, date);
+		await solve(page, puzzle);
+	});
+}
+
+// At this moment it is already 11 January in Kiribati, and still 9 January in American Samoa.
+for (const [timezoneId, date] of [['Pacific/Kiritimati', '2027-01-11'], ['Pacific/Pago_Pago', '2027-01-09']]) {
+	test.describe(timezoneId, () => {
+		test.use({ timezoneId });
+		test('a visitor gets the puzzle for their own date', async ({ page }) => {
+			await open(page, new Date('2027-01-10T10:30:00Z'));
+			await solve(page, puzzles.find((puzzle) => puzzle.date === date)!);
+		});
 	});
 }
 

@@ -3,6 +3,8 @@ import { defineConfig } from '@playwright/test';
 /** Plays real games in the built site, on a small phone screen. Uses the Chrome on this computer. */
 // Adds a made-up language to the build, for languages.test.ts. The live site does not have it.
 process.env.TEST_LANGUAGE = '1';
+// Set once here, so that every worker agrees on it even if midnight passes during the tests.
+process.env.TODAY ??= new Date().toISOString().slice(0, 10);
 
 export default defineConfig({
 	testDir: 'e2e',

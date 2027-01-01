@@ -23,14 +23,19 @@ export interface Puzzle {
 
 export const puzzles = list as Puzzle[];
 
-/** The puzzle for a date on the visitor's own clock. Outside the dates we have, go round the list. */
-export function puzzleFor(date: Date): Puzzle {
-	// Counting in UTC keeps every day 24 hours long, even when the clocks change.
+/**
+ * The puzzle for a date on the visitor's own clock. On a day without one, it is an older one, going round them
+ * from the first. It never looks at later ones, so adding puzzles can't change what someone sees today.
+ */
+export function puzzleFor(date: Date, list: Puzzle[] = puzzles): Puzzle {
+	// Counting in UTC keeps every day 24 hours long, even when clocks change.
 	const midnight = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
 	const name = new Date(midnight).toISOString().slice(0, 10);
-	const days = (midnight - Date.parse(puzzles[0].date)) / 86_400_000;
-	const count = puzzles.length;
-	return puzzles.find((puzzle) => puzzle.date === name) ?? puzzles[((days % count) + count) % count];
+	const reached = list.filter((puzzle) => puzzle.date <= name);
+	const last = reached.at(-1);
+	if (!last) return list[0]; // A clock set before the first day.
+	const days = (midnight - Date.parse(last.date)) / 86_400_000;
+	return days === 0 ? last : reached[(days - 1) % reached.length];
 }
 
 /** Whether it ends in checkmate. Atomic also ends with an exploded king, and antichess has no checkmate. */

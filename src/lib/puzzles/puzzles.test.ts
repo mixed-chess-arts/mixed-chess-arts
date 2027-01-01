@@ -51,9 +51,9 @@ describe('every puzzle', () => {
 });
 
 describe('the schedule', () => {
-	it('has one puzzle for every day, in order', () => {
-		const start = Date.parse(puzzles[0].date);
-		puzzles.forEach(({ date }, n) => expect(date).toBe(new Date(start + n * 86_400_000).toISOString().slice(0, 10)));
+	// A day can be missing only if the list once ran out. scripts/puzzles/days.test.ts checks that none are skipped otherwise.
+	it('has at most one puzzle a day, in order', () => {
+		for (let n = 1; n < puzzles.length; n++) expect(puzzles[n].date > puzzles[n - 1].date, puzzles[n].date).toBe(true);
 	});
 
 	it('goes round the variants once it has more than chess', () => {
@@ -63,25 +63,35 @@ describe('the schedule', () => {
 	});
 });
 
-describe('the puzzle for a day', () => {
-	const count = puzzles.length;
-	const day = (n: number, hour = 12) => puzzleFor(new Date(2026, 11, 31 + n, hour));
-
-	it('is different every day, then starts again', () => {
-		expect(new Set(Array.from({ length: count }, (_, n) => day(n).id)).size).toBe(count);
-		expect(day(count)).toBe(day(0));
-	});
+describe('the puzzle of the day', () => {
+	const on = (date: string, list?: Puzzle[]) => puzzleFor(new Date(`${date}T12:00`), list);
 
 	it('is the one with that date in the file', () => {
-		for (const puzzle of puzzles) expect(puzzleFor(new Date(`${puzzle.date}T12:00`))).toBe(puzzle);
-	});
-
-	it('still works before the first date', () => {
-		expect(day(-1)).toBe(day(count - 1));
+		for (const puzzle of puzzles) expect(on(puzzle.date)).toBe(puzzle);
 	});
 
 	it('changes at midnight and not before', () => {
-		expect(day(0, 0)).toBe(day(0, 23));
-		expect(day(1, 0)).not.toBe(day(0, 23));
+		expect(puzzleFor(new Date(2027, 0, 5, 0, 0))).toBe(on('2027-01-05'));
+		expect(puzzleFor(new Date(2027, 0, 5, 23, 59))).toBe(on('2027-01-05'));
+		expect(puzzleFor(new Date(2027, 0, 6, 0, 0))).toBe(on('2027-01-06'));
+	});
+
+	describe('when a day has no puzzle', () => {
+		const list = ['2027-01-01', '2027-01-02', '2027-01-03', '2027-01-10'].map((date) => ({ ...puzzles[0], id: date, date }));
+
+		it('goes round the older ones, and never shows a later one', () => {
+			const shown = ['04', '05', '06', '07', '08', '09', '10', '11'].map((day) => on(`2027-01-${day}`, list).date.slice(-2));
+			expect(shown).toEqual(['01', '02', '03', '01', '02', '03', '10', '01']);
+		});
+
+		it('shows the same one after more are added', () => {
+			expect(on('2027-01-05', list.slice(0, 3))).toBe(list[1]);
+			expect(on('2027-01-05', list)).toBe(list[1]);
+		});
+
+		it('still has one years after the last, and before the first', () => {
+			expect(puzzles).toContain(on('2039-07-01'));
+			expect(on('2020-01-01')).toBe(puzzles[0]);
+		});
 	});
 });

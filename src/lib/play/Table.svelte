@@ -27,12 +27,17 @@
 
 	let { variant, computer, intro, extra }: Props = $props();
 
+	/** Where someone who knows the game starts: level 3, counted from 0. Level 1 would be dull. */
+	const experienced = 2;
+
 	let match: Match | undefined = $state.raw();
 	let failed = $state(false);
 	let orientation: Side = $state('white');
 	const levels = $derived(levelsFor(variant));
 	/** Counted from 0, as in `levels`. */
 	let level = $state(0);
+	/** Whether they have said if they know the game. Until the page is running, we can't know. */
+	let answered = $state(true);
 	/** While the engine loads and works out its first reply. */
 	let preparing = $state(false);
 	let engineReady = false;
@@ -43,12 +48,44 @@
 
 	// The page is built ahead of time, but ffish only runs in the browser. onMount is browser-only.
 	onMount(() => {
+		recallLevel();
 		load();
 		return () => {
 			closed = true;
 			match?.dispose();
 		};
 	});
+
+	const levelKey = $derived(`level-${variant}`);
+
+	/** Someone who has chosen a level for this variant before gets it again, and is not asked. */
+	function recallLevel() {
+		if (!computer) return;
+		let saved: string | null = null;
+		try {
+			saved = localStorage.getItem(levelKey);
+		} catch {
+			// Some browsers refuse to keep anything, so ask each time.
+		}
+		answered = !!saved && Number(saved) in levels;
+		if (answered) level = Number(saved);
+	}
+
+	function pickLevel(chosen: number) {
+		level = chosen;
+		answered = true;
+		try {
+			localStorage.setItem(levelKey, String(chosen));
+		} catch {
+			// It still holds for this game.
+		}
+	}
+
+	/** The question goes away once answered, so put the keyboard somewhere useful first. */
+	function answer(chosen: number) {
+		statusBox.focus();
+		pickLevel(chosen);
+	}
 
 	async function load() {
 		failed = false;
@@ -187,6 +224,15 @@
 			<strong>{headline}</strong>
 			{detail}
 		</p>
+		{#if !answered && !match?.now.canUndo}
+			<fieldset class="ask">
+				<legend>{t.play.experience.ask}</legend>
+				<div class="buttons">
+					<button type="button" onclick={() => answer(0)}>{t.play.experience.new}</button>
+					<button type="button" onclick={() => answer(experienced)}>{t.play.experience.played}</button>
+				</div>
+			</fieldset>
+		{/if}
 		<div class="buttons">
 			{#if failed}
 				<button type="button" class="main" onclick={retry}>{t.play.retry}</button>
@@ -231,7 +277,7 @@
 				<legend>{t.play.level}</legend>
 				<div class="levels">
 					{#each levels as _, index (index)}
-						<label><input type="radio" name="level" value={index} bind:group={level} /><span>{index + 1}</span></label>
+						<label><input type="radio" name="level" value={index} checked={level === index} onchange={() => pickLevel(index)} /><span>{index + 1}</span></label>
 					{/each}
 				</div>
 				<p aria-live="polite">{t.play.levels[levels[level].text]}</p>
@@ -340,6 +386,10 @@
 		margin: 24px 0 0;
 		padding: 0;
 		border: 0;
+	}
+
+	.ask {
+		margin: 0 0 20px;
 	}
 
 	legend {

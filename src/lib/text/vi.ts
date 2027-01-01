@@ -826,6 +826,7 @@ const text: Text = {
 		preparing: 'Đang chuẩn bị máy.',
 		stuck: 'Máy không đáp lại được. Hãy kiểm tra kết nối rồi thử lại.',
 		playAs: (side) => `Cầm quân ${sideName[side]}`,
+		experience: { ask: 'Bạn mới chơi, hay đã từng chơi?', new: 'Mới chơi', played: 'Đã từng chơi' },
 		level: 'Cấp độ',
 		levels: {
 			mostlyRandom: 'Hầu hết là đi bừa. Hãy bắt đầu từ đây.',

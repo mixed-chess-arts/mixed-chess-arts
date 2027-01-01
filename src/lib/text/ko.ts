@@ -833,6 +833,7 @@ const text: Text = {
 		preparing: '컴퓨터를 준비하고 있습니다.',
 		stuck: '컴퓨터가 응답하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.',
 		playAs: (side) => `${sideName[side]}으로 두기`,
+		experience: { ask: '처음인가요, 아니면 둬 본 적이 있나요?', new: '처음입니다', played: '둬 본 적 있음' },
 		level: '레벨',
 		levels: {
 			mostlyRandom: '거의 아무렇게나 둡니다. 여기서 시작하세요.',

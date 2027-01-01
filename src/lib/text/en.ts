@@ -873,6 +873,7 @@ export const en = {
 		preparing: 'Getting the computer ready.',
 		stuck: 'The computer could not reply. Check your connection and try again.',
 		playAs: (side: Side) => `Play ${sideName[side]}`,
+		experience: { ask: 'New to this, or have you played before?', new: 'New to this', played: 'Played before' },
 		level: 'Level',
 		/** What a level is like. Each level picks one of these in src/lib/engine/levels.ts. */
 		levels: {

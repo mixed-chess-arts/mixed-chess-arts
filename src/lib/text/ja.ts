@@ -831,6 +831,7 @@ const text: Text = {
 		preparing: 'コンピューターを準備しています。',
 		stuck: 'コンピューターが応答できませんでした。接続を確かめて、もう一度お試しください。',
 		playAs: (side) => `${sideName[side]}で指す`,
+		experience: { ask: 'はじめてですか？遊んだことがありますか？', new: 'はじめて', played: '遊んだことがある' },
 		level: 'レベル',
 		levels: {
 			mostlyRandom: 'ほとんどでたらめに指します。ここから始めましょう。',

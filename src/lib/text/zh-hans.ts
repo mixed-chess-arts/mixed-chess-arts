@@ -825,6 +825,7 @@ const text: Text = {
 		preparing: '正在准备电脑对手。',
 		stuck: '电脑没有应棋。请检查网络，再试一次。',
 		playAs: (side) => `执${side === 'white' ? '白' : '黑'}`,
+		experience: { ask: '第一次下，还是以前下过？', new: '第一次下', played: '以前下过' },
 		level: '级别',
 		levels: {
 			mostlyRandom: '大多是随便走的。从这里开始。',

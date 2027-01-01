@@ -96,6 +96,33 @@ test('the home page never loads the engine', async ({ page }) => {
 	expect(asked.filter((url) => url.includes('stockfish'))).toEqual([]);
 });
 
+test('a full game asks once if you have played before, and sets the level', async ({ page }) => {
+	const level = (n: number) => page.locator(`input[name=level][value="${n - 1}"]`);
+	const ask = page.getByRole('group', { name: 'New to this, or have you played before?' });
+	await page.goto('/play/shogi');
+	await expect(level(1)).toBeChecked();
+	await ask.getByRole('button', { name: 'Played before' }).tap();
+	await expect(level(3)).toBeChecked();
+	await expect(ask).toHaveCount(0);
+	await page.reload();
+	await expect(level(3)).toBeChecked();
+	await expect(ask).toHaveCount(0);
+
+	// Each variant asks for itself, and playing on without an answer is fine.
+	await page.goto('/play/atomic');
+	await expect(ask).toBeVisible();
+	await ask.getByRole('button', { name: 'New to this' }).tap();
+	await expect(level(1)).toBeChecked();
+	await page.goto('/play/chess');
+	await expect(ask).toBeVisible();
+	await expect(page.locator('cg-board piece').first()).toBeVisible();
+	await press(page, 'e2 e4');
+	await expect(ask).toHaveCount(0);
+	await page.goto('/play/chess/friend');
+	await expect(page.locator('cg-board piece').first()).toBeVisible();
+	await expect(ask).toHaveCount(0);
+});
+
 test('a page that does not exist leads to the same game as the home page', async ({ page }) => {
 	await page.goto('/ja/no-such-page');
 	await main(page).getByRole('link', { name: '将棋で遊ぶ' }).tap();

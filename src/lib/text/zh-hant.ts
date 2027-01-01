@@ -828,6 +828,7 @@ const text: Text = {
 		preparing: '正在準備電腦對手。',
 		stuck: '電腦沒有回應。請檢查網路，再試一次。',
 		playAs: (side) => `執${side === 'white' ? '白' : '黑'}`,
+		experience: { ask: '第一次玩，還是以前玩過？', new: '第一次玩', played: '以前玩過' },
 		level: '難度',
 		levels: {
 			mostlyRandom: '大多是隨便走的。從這裡開始。',

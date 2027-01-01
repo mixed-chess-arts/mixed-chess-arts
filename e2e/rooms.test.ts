@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // The pages waiting for challenge games, survival and analysis. Each feature then gets tests of its own.
-const pages = [['/g/some-id', 'Challenge a friend'], ['/survival', 'Survival'], ['/analysis', 'Analysis board'], ['/ja/g/some-id', '友だちに挑戦']];
+const pages = [['/g/some-id', 'This game is gone'], ['/survival', 'Survival'], ['/analysis', 'Analysis board'], ['/ja/g/some-id', 'この対局はもうありません']];
 
 for (const [path, name] of pages) {
 	test(`${path} opens, and search engines leave it alone`, async ({ page }) => {

@@ -6,6 +6,8 @@ import type { Lang } from '#lib/text/languages.ts';
 declare global {
 	/** Whether to build the made-up test language too. Set in vite.config.ts. */
 	const __TEST_LANGUAGE__: boolean;
+	/** The address of the server for challenge games. Set in vite.config.ts. */
+	const __GAME_SERVER__: string;
 
 	namespace App {
 		// interface Error {}

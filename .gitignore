@@ -28,3 +28,5 @@ vite.config.ts.timestamp-*
 /playwright-report
 # Google keys must never be committed
 client_secret*.json
+
+.claude/worktrees/

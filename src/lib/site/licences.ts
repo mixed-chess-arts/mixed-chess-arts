@@ -11,7 +11,7 @@ interface Work {
 
 const gpl = { licence: 'GPL-3.0', licenceUrl: 'https://www.gnu.org/licenses/gpl-3.0.html' };
 
-/** Other people's work on this site. README.md lists it too. */
+/** Other people's work on this site. docs/README.md lists it too. */
 export const works: Work[] = [
 	{ id: 'rules', name: 'ffish', url: 'https://github.com/fairy-stockfish/Fairy-Stockfish', ...gpl },
 	{ id: 'board', name: 'chessgroundx', url: 'https://github.com/gbtami/chessgroundx', ...gpl },

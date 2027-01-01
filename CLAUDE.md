@@ -4,6 +4,8 @@ An MMA-style chess competition across seven variants: xiangqi, shogi, janggi, We
 
 Read `design/README.md`, then look at `design/screenshots/`, before writing any code.
 
+Session plans live in `docs/`. The current one is `docs/SESSIONS-3.md`.
+
 ## Goal of version 1
 
 A visitor who has never heard of a variant is playing it within one tap. No account.
@@ -90,7 +92,7 @@ Keep dependencies to these unless there is a clear reason.
 
 ## Licence
 
-The code is AGPL-3.0 (`LICENSE`), confirmed by Edward. The MCA name and logo are not covered, and `README.md` says so. ffish, chessgroundx and Fairy-Stockfish are GPL-3.0, which works with this. New dependencies must be compatible with AGPL-3.0. The live site must link to its source code.
+The code is AGPL-3.0 (`LICENSE`), confirmed by Edward. The MCA name and logo are not covered, and `docs/README.md` says so. ffish, chessgroundx and Fairy-Stockfish are GPL-3.0, which works with this. New dependencies must be compatible with AGPL-3.0. The live site must link to its source code.
 
 ## Working with Edward
 

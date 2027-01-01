@@ -1,4 +1,4 @@
-<img src="src/lib/assets/favicon.svg" alt="Mixed Chess Arts logo" width="96" height="96">
+<img src="../src/lib/assets/favicon.svg" alt="Mixed Chess Arts logo" width="96" height="96">
 
 # Mixed Chess Arts website
 
@@ -21,11 +21,11 @@ The pictures shown when someone shares a link are in `static/share`. If a varian
 
 ## Puzzles
 
-The daily puzzles are in [`puzzles/puzzles.json`](puzzles/README.md), a plain data file that other tools can read too.
+The daily puzzles are in [`puzzles/puzzles.json`](../puzzles/README.md), a plain data file that other tools can read too.
 
 ## Licence
 
-The code is free software under the [GNU Affero General Public License, version 3](LICENSE). You may use, change and share it. If you share a changed version, or let people use one over a network, you must offer them its source under the same licence.
+The code is free software under the [GNU Affero General Public License, version 3](../LICENSE). You may use, change and share it. If you share a changed version, or let people use one over a network, you must offer them its source under the same licence.
 
 **The licence does not cover the Mixed Chess Arts name and logo.** Please give your own version a different name and logo.
 

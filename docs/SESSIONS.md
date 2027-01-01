@@ -1,5 +1,7 @@
 # Build order
 
+**Finished. Do not follow this plan.** It is kept as a record. The current plan is `docs/SESSIONS-3.md`.
+
 One session at a time, in order. Each builds on the last. Start a fresh session for each, and paste the prompt.
 
 ## 1. Foundation and rules

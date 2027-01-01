@@ -32,7 +32,7 @@ Three a week, on Monday, Wednesday and Friday at 14:00 UTC. Each shows that day'
 
 1. **On the 20th**, `videos-plan.yml` picks next month's puzzles and opens a pull request, or an issue asking for one if GitHub does not let it. By hand: `node month.ts plan 2027-03`.
 2. Fill in the blank lines in `ideas.json` on that branch. Titles and descriptions are in `months/`, and can be changed.
-3. Each push renders the videos in `videos-render.yml`. Download them from the bottom of that run's page. They are kept for 30 days and never committed.
+3. Each push renders the videos, and `videos-review.yml` puts a link in the pull request to a page that plays them. The page is on GitHub Pages and public, but asks search engines not to list it. To make it here: `node review.ts 2027-02 out`. The videos are kept for 30 days and never committed.
 4. **Merging is the approval.** `videos-upload.yml` renders them again and uploads them as private, each with a time to go public.
 
 Uploading is off until the repository variable `YOUTUBE_UPLOADS` is `on`. Until then the last step only says what it would do. To see the same here: `node upload.ts 2027-02 out`.

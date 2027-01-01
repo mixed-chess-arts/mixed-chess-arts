@@ -39,7 +39,7 @@ jobs:
           git push origin "videos-$month"
           body="Fill in the blank lines in \`videos/ideas.json\` on this branch. Each says in one or two short sentences why the first move works, and must be true of the position. Titles can be changed in \`videos/months/$month.json\`.
 
-          Each push then renders the videos. They are at the bottom of the \"Render videos\" run, to download and watch.
+          Each push then renders the videos, and a comment here links to a page that plays them.
 
           **Merging approves them for upload.**
 

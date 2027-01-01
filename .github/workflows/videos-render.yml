@@ -1,15 +1,19 @@
-# Renders a month of puzzle videos, for a pull request to watch or for videos-upload.yml to send.
+# Renders a month of puzzle videos, for videos-review.yml to show or for videos-upload.yml to send.
 # This runs code from pull requests, so it must never have a key.
 name: Render videos
 
 on:
-  pull_request:
-    paths: ['videos/**', '.github/workflows/videos-render.yml']
   workflow_call:
     inputs:
       month:
+        description: A month such as 2027-02. Empty means the one that the pull request adds.
         type: string
-        required: true
+    outputs:
+      month:
+        value: ${{ jobs.list.outputs.month }}
+      ids:
+        description: The puzzles rendered, as a JSON list. Empty if the pull request adds no month.
+        value: ${{ jobs.list.outputs.ids }}
 
 permissions:
   contents: read
@@ -20,6 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      month: ${{ steps.month.outputs.month }}
       ids: ${{ steps.month.outputs.ids }}
     steps:
       - uses: actions/checkout@v7
@@ -42,6 +47,7 @@ jobs:
             month=$(basename "$changed" .json)
           fi
           node videos/month.ts check "$month"
+          echo "month=$month" >> "$GITHUB_OUTPUT"
           echo "ids=$(node videos/month.ts ids "$month")" >> "$GITHUB_OUTPUT"
           node videos/month.ts list "$month" >> "$GITHUB_STEP_SUMMARY"
 

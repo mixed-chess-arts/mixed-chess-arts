@@ -1,0 +1,14 @@
+{
+  "name": "mca-videos",
+  "version": "1.0.0",
+  "scripts": {},
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@remotion/cli": "^4.0.552",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.552"
+  },
+  "private": true
+}

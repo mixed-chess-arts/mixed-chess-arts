@@ -9,6 +9,7 @@
 	import { charactersFor } from '#lib/board/style.svelte.ts';
 	import { boardPictures, type BoardVariant } from '#lib/board/shapes.ts';
 	import { forgetEngine, levelsFor, loadEngine, pickMove } from '#lib/engine/index.ts';
+	import { keep, recall } from '#lib/saving/index.ts';
 	import { janggiStart, loadRules, type Game, type Side } from '#lib/rules/index.ts';
 	import { number, words } from '#lib/text/index.ts';
 	import { pieceName } from '#lib/text/pieces.ts';
@@ -61,12 +62,7 @@
 	/** Someone who has chosen a level for this variant before gets it again, and is not asked. */
 	function recallLevel() {
 		if (!computer) return;
-		let saved: string | null = null;
-		try {
-			saved = localStorage.getItem(levelKey);
-		} catch {
-			// Some browsers refuse to keep anything, so ask each time.
-		}
+		const saved = recall(levelKey);
 		answered = !!saved && Number(saved) in levels;
 		if (answered) level = Number(saved);
 	}
@@ -74,11 +70,7 @@
 	function pickLevel(chosen: number) {
 		level = chosen;
 		answered = true;
-		try {
-			localStorage.setItem(levelKey, String(chosen));
-		} catch {
-			// It still holds for this game.
-		}
+		keep(levelKey, String(chosen));
 	}
 
 	/** The question goes away once answered, so put the keyboard somewhere useful first. */

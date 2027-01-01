@@ -199,6 +199,23 @@ function patternSvg(variant: BoardVariant): string {
 export const circle = (x: number, y: number, r: number) =>
 	`M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0-${2 * r} 0`;
 
+interface Point {
+	x: number;
+	y: number;
+}
+
+/** An arrow from the middle of one square to another, counted in squares. */
+export function arrow(from: Point, to: Point): string {
+	const angle = Math.atan2(to.y - from.y, to.x - from.x);
+	const at = ({ x, y }: Point, turn: number, r: number) => `${(x + Math.cos(angle + turn) * r).toFixed(3)} ${(y + Math.sin(angle + turn) * r).toFixed(3)}`;
+	const tip = at(to, Math.PI, 0.1);
+	const barb = (turn: number) => {
+		const [x, y] = tip.split(' ').map(Number);
+		return at({ x, y }, turn, 0.34);
+	};
+	return `M${at(from, 0, 0.3)}L${tip}M${barb(Math.PI - 0.6)}L${tip}L${barb(Math.PI + 0.6)}`;
+}
+
 /** Marks are black with a white edge, so they show on any square. */
 const markSvg = (viewBox: string, d: string, dash = '') =>
 	svg(

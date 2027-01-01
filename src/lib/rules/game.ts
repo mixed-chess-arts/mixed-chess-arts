@@ -59,6 +59,11 @@ export class Game {
 		return true;
 	}
 
+	/** How people write a legal move, such as `Nf3` or `P@e5`, with `+` for check and `#` for checkmate. */
+	san(uci: string): string {
+		return this.#live().sanMove(uci);
+	}
+
 	/** Takes back the last move. Returns false if there is none. */
 	undo(): boolean {
 		const board = this.#live();

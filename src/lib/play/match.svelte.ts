@@ -1,4 +1,5 @@
 import { describeMove } from '#lib/board/describe.ts';
+import { recordOf, type GameRecord } from '#lib/games/record.ts';
 import type { Text } from '#lib/text/en.ts';
 import type { Blast, Game, Move, Rules, Side, VariantId } from '#lib/rules/index.ts';
 import { snapshot, type Snapshot } from './snapshot.ts';
@@ -82,6 +83,11 @@ export class Match {
 
 	retry(): void {
 		if (this.stuck) this.#reply(0);
+	}
+
+	/** The game so far, as plain data. */
+	record(details: Pick<GameRecord, 'players' | 'from'>): GameRecord {
+		return recordOf(this.#game, details);
 	}
 
 	dispose(): void {

@@ -10,7 +10,7 @@
 	import Hand from '#lib/board/Hand.svelte';
 	import { boardPictures, type BoardVariant } from '#lib/board/shapes.ts';
 	import { charactersFor } from '#lib/board/style.svelte.ts';
-	import type { Result, Side } from '#lib/rules/index.ts';
+	import type { Move, Result, Side } from '#lib/rules/index.ts';
 	import { number, words } from '#lib/text/index.ts';
 	import { pieceName } from '#lib/text/pieces.ts';
 	import type { Snapshot } from './snapshot.ts';
@@ -24,6 +24,8 @@
 		/** An ending that ffish can't know about, such as running out of time. It locks the board. */
 		result?: Result | null;
 		orientation?: Side;
+		/** A move to point at, such as the engine's best. */
+		arrow?: Move | null;
 		/** Says more than whose turn it is or who won, such as "You win." */
 		headline?: string;
 		/** Keeps what just happened from being read out, while something else is. */
@@ -41,7 +43,7 @@
 
 	// $bindable lets the parent write `bind:statusBox`, and so get the element back.
 	let {
-		variant, now, result = null, orientation = 'white', headline, quiet = false, statusBox = $bindable(), onmove, intro, actions, children
+		variant, now, result = null, orientation = 'white', arrow, headline, quiet = false, statusBox = $bindable(), onmove, intro, actions, children
 	}: Props = $props();
 
 	const pictures = $derived(Object.entries(boardPictures(variant, 'white', charactersFor(variant))).map(([name, value]) => `${name}:${value}`).join(';'));
@@ -88,6 +90,7 @@
 				blast={now.blast}
 				{over}
 				{orientation}
+				{arrow}
 				{onmove}
 			/>
 		{:else}

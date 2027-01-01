@@ -7,6 +7,8 @@ test.skip(!process.env.TEST_LANGUAGE, 'needs a build with TEST_LANGUAGE');
 
 const variants = ['atomic', 'antichess', 'chess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'];
 const paths = ['/', '/variants', '/puzzle', '/licences', '/privacy', '/terms', ...variants.flatMap((id) => [`/${id}`, `/play/${id}`, `/play/${id}/friend`])];
+/** Not in search engines, so they don't name their other versions. */
+const hidden = ['/survival', '/analysis', '/g/some-id'];
 const fake = (path: string) => `/en-xa${path === '/' ? '' : path}`;
 
 test.beforeEach(({ context }) =>
@@ -44,7 +46,7 @@ const leftovers = (page: Page) =>
 		return found;
 	});
 
-for (const path of paths) {
+for (const path of [...paths, ...hidden]) {
 	test(`${path} in the made-up language has no English left, and fits a 360 px screen`, async ({ page }) => {
 		await open(page, path);
 		await expect(page.locator('html')).toHaveAttribute('lang', 'en-XA');

@@ -7,6 +7,7 @@
 	import { recallStyles } from '#lib/board/style.svelte.ts';
 	import { languages, langOf, withoutLang } from '#lib/text/languages.ts';
 	import { words } from '#lib/text/index.ts';
+	import { usesEngine } from '#lib/site/links.ts';
 	import Footer from '#lib/site/Footer.svelte';
 	import Header from '#lib/site/Header.svelte';
 	import type { LayoutProps } from './$types';
@@ -15,8 +16,8 @@
 	// A layout wraps every page. `children` is the page itself, as in React.
 	let { children }: LayoutProps = $props();
 
-	// Leaving a play page needs a full load, or its headers stay behind and block YouTube.
-	const reload = $derived(withoutLang(page.url.pathname).startsWith('/play/') ? '' : 'off');
+	// Leaving a page that uses the engine needs a full load, or its headers stay behind and block YouTube.
+	const reload = $derived(usesEngine(withoutLang(page.url.pathname)) ? '' : 'off');
 
 	onMount(recallStyles);
 

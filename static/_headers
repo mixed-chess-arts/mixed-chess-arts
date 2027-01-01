@@ -8,13 +8,29 @@
   Strict-Transport-Security: max-age=31536000
 
 # The engine needs these two headers on its page and on its own files. They can block YouTube,
-# so no other page gets them.
+# so no other page gets them. Keep this the same as usesEngine in src/lib/site/links.ts.
 /play/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
+/survival
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
+/analysis
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
 
 # The same pages in other languages, such as /ja/play/atomic.
 /:lang/play/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
+/:lang/survival
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
+/:lang/analysis
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
 

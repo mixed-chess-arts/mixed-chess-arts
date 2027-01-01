@@ -1,0 +1,121 @@
+# Runs when a month of videos is merged, which is the approval. Renders them again, then uploads them as private
+# with a time to go public. Until the repository variable YOUTUBE_UPLOADS is "on", it only says what it would do.
+name: Upload videos
+
+on:
+  push:
+    branches: [main]
+    paths: ['videos/months/**']
+  workflow_dispatch:
+    inputs:
+      month:
+        description: A month such as 2027-02
+        required: true
+
+permissions:
+  contents: read
+
+# Two runs at once could upload a video twice.
+concurrency:
+  group: videos-upload
+  cancel-in-progress: false
+
+jobs:
+  month:
+    name: Which month
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      month: ${{ steps.month.outputs.month }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: month
+        env:
+          MONTH: ${{ inputs.month }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          month=$MONTH
+          if [ -z "$month" ]; then
+            changed=$(git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- videos/months)
+            if [ "$(grep -c . <<< "$changed")" -ne 1 ]; then echo "Expected one month to change, but got: $changed"; exit 1; fi
+            month=$(basename "$changed" .json)
+          fi
+          [[ $month =~ ^20[0-9]{2}-(0[1-9]|1[0-2])$ ]] || { echo "Not a month: $month"; exit 1; }
+          echo "month=$month" >> "$GITHUB_OUTPUT"
+
+  render:
+    name: Render
+    needs: month
+    uses: ./.github/workflows/videos-render.yml
+    with:
+      month: ${{ needs.month.outputs.month }}
+
+  dry-run:
+    name: Say what would be uploaded
+    needs: [month, render]
+    if: vars.YOUTUBE_UPLOADS != 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: video-*
+          path: films
+          merge-multiple: true
+      - env:
+          MONTH: ${{ needs.month.outputs.month }}
+        run: node videos/upload.ts "$MONTH" films
+
+  upload:
+    name: Upload to YouTube
+    needs: [month, render]
+    if: vars.YOUTUBE_UPLOADS == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The keys are only in this environment, which only main may use.
+    environment: youtube
+    permissions:
+      contents: write # for the video-records branch
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: video-*
+          path: films
+          merge-multiple: true
+      # Nothing is installed here, so that no package is ever near the keys.
+      - env:
+          MONTH: ${{ needs.month.outputs.month }}
+          GITHUB_TOKEN: ${{ github.token }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: node videos/upload.ts "$MONTH" films --upload
+
+  failed:
+    name: Say so if it failed
+    needs: [month, render, dry-run, upload]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create -R "$GITHUB_REPOSITORY" --title "Uploading videos stopped" --body "Some may not be uploaded. See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

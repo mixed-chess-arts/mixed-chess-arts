@@ -1,9 +1,10 @@
 /**
- * Gives every approved puzzle a day, going round the variants. It never changes today, tomorrow or
- * the past, so it is safe to run again after approving more. To take puzzles out first, name them:
- *   node scripts/puzzles/schedule.ts [id ...]
+ * Gives every approved puzzle a day, going round the variants. It never changes the past, today, the
+ * next two days, or a month whose videos are planned, so it is safe to run again after approving more.
+ * To take puzzles out first, name them. To leave more days alone, give the first one it may change:
+ *   node scripts/puzzles/schedule.ts [--from=2027-02-01] [id ...]
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 interface Stored {
 	id: string;
@@ -21,9 +22,16 @@ const folder = new URL('../../puzzles/', import.meta.url);
 const read = (name: string): Stored[] => JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
 const write = (name: string, list: Stored[]) => writeFileSync(new URL(name, folder), JSON.stringify(list, null, '\t') + '\n');
 
-const unwanted = new Set(process.argv.slice(2));
+const given = process.argv.slice(2);
+const from = given.find((each) => each.startsWith('--from='))?.slice(7);
+const unwanted = new Set(given.filter((each) => !each.startsWith('--')));
 // It is already tomorrow somewhere, so leave a day to spare.
-const fixedUntil = new Date(Date.now() + 2 * day).toISOString().slice(0, 10);
+const soon = new Date(Date.now() + 2 * day).toISOString().slice(0, 10);
+const dayBefore = from ? new Date(Date.parse(from) - day).toISOString().slice(0, 10) : '';
+// A video shows its puzzle's place in the list, so planned months must stay as they are.
+const months = new URL('../../videos/months/', import.meta.url);
+const planned = existsSync(months) ? readdirSync(months).filter((name) => name.endsWith('.json')).map((name) => `${name.slice(0, 7)}-31`) : [];
+const fixedUntil = [soon, dayBefore, ...planned].sort().at(-1)!;
 const scheduled = read('puzzles.json');
 const fixed = scheduled.filter(({ date }) => date! <= fixedUntil);
 const pool = [...scheduled.filter(({ date }) => date! > fixedUntil), ...read('approved.json')].filter(({ id }) => !unwanted.has(id));
@@ -39,13 +47,16 @@ for (;;) {
 	const stocked = order.filter((variant) => pool.some((puzzle) => puzzle.variant === variant));
 	// With few variants left it would hardly be a rotation. Keep the rest for when there are more.
 	if (stocked.length < 4) break;
+	const date = new Date(last ? Date.parse(last.date!) + day : Date.now());
+	// Seven variants in seven days would give each its own weekday for ever, and the videos come out on
+	// only three of them. So slip by one every Monday.
+	if (date.getUTCDay() === 1) turn++;
 	while (!stocked.includes(order[turn % order.length]) || order[turn % order.length] === last?.variant) turn++;
 	const choices = pool.filter(({ variant }) => variant === order[turn % order.length]);
 	const next = choices.find((puzzle) => level(puzzle) === (days.length % 3) + 1) ?? choices[0];
 	pool.splice(pool.indexOf(next), 1);
-	const date = new Date(last ? Date.parse(last.date!) + day : Date.now()).toISOString().slice(0, 10);
 	const { id, variant, date: _, ...rest } = next;
-	days.push({ id, variant, date, ...rest });
+	days.push({ id, variant, date: date.toISOString().slice(0, 10), ...rest });
 	turn++;
 }
 write('puzzles.json', days);

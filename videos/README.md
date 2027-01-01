@@ -4,7 +4,7 @@ The code behind the rules videos and the puzzle Shorts. It is separate from the 
 
 ## Make a puzzle Short
 
-Needs Node 24, Python 3 and ffmpeg. Run `npm ci` in the folder above first, because the videos use the same rules engine as the site. Then here:
+Needs Node 24, Python 3, ffmpeg and the font Noto Sans CJK (`fonts-noto-cjk` on Ubuntu). Run `npm ci` in the folder above first, because the videos use the same rules engine as the site. Then here:
 
     npm ci
     pip install numpy scipy
@@ -14,8 +14,14 @@ That makes `out/atomic-dIwINjnd-23.mp4`. Set `CHROME=/usr/bin/google-chrome` to 
 
 To make another:
 1. Pick an `id` from `../puzzles/puzzles.json`. There is no second copy of the puzzles here.
-2. Add a line for it in `ideas.json`: one or two short sentences on why the first move works. Without one, it will not render.
+2. Add a line for it in `ideas.json`: one or two short sentences on why the first move works. Without one, it will not render. Xiangqi, shogi and janggi also need it in their own language, in `ideas-native.json`.
 3. Run `./render.sh <id>`.
+
+## Languages
+
+Xiangqi is in Simplified Chinese, shogi in Japanese and janggi in Korean, with traditional pieces. The other four are in English. That covers the words on screen, the idea line, the title and the description. `words.ts` holds all of them except the idea lines. `months/` and the review page also give the English meaning, which is not published.
+
+No fluent player has checked the Chinese, Japanese or Korean yet.
 
 ## How it works
 
@@ -23,8 +29,25 @@ To make another:
 - `src/index.jsx` draws it. `Puzzle` is the Short, and `GAMES` holds the boards and pieces of all seven variants.
 - `score.py` and `puzzlemusic.py` write the music from scratch, timed to the moves. There are no samples or licensed tracks.
 - **Every frame checks itself.** The render stops if text is too wide, too long, outside the safe area or over other text, or if the board differs from what ffish says after any move.
-- Videos last 34 seconds for a win in two and 39 or 40 for a win in three. A win in one is about 29. Times are in beats of 0.625 seconds.
+- Videos last 34 seconds for a win in two and 39 or 40 for a win in three. A win in one is 26. Times are in beats of 0.625 seconds.
 - The number on screen is the puzzle's place in `puzzles.json`, so a day's video and the website show the same puzzle.
+
+## A month of videos
+
+Three a week, on Monday, Wednesday and Friday at 14:00 UTC. Each shows that day's puzzle on the website.
+
+1. **On the 20th**, `videos-plan.yml` picks next month's puzzles and opens a pull request, or an issue asking for one if GitHub does not let it. By hand: `node month.ts plan 2027-03`.
+2. Fill in the blank lines in `ideas.json` and `ideas-native.json` on that branch. Titles and descriptions are in `months/`, and can be changed.
+3. Each push renders the videos, and `videos-review.yml` puts a link in the pull request to a page that plays them. The page is on GitHub Pages and public, but asks search engines not to list it. To make it here: `node review.ts 2027-02 out`. The videos are kept for 30 days and never committed.
+4. **Merging is the approval.** `videos-upload.yml` renders them again and uploads them as private, each with a time to go public.
+
+Uploading is off until the repository variable `YOUTUBE_UPLOADS` is `on`. Until then the last step only says what it would do. To see the same here: `node upload.ts 2027-02 out`.
+
+**No video is uploaded twice.** `uploads.json`, on the `video-records` branch, notes each upload before it starts and YouTube's id after it. If a run dies in between, the next one stops and asks you to look in YouTube Studio. Any failure opens an issue.
+
+**The keys** belong in a GitHub environment called `youtube` that only `main` can use. Rendering never sees them, and the job that does installs no packages.
+
+**Once a month is planned, its puzzles are fixed.** `scripts/puzzles/schedule.ts` leaves those days alone, because the number in a video is the puzzle's place in the list.
 
 ## Older code
 

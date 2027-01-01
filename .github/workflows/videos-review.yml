@@ -1,0 +1,73 @@
+# Renders the month a pull request adds, puts the videos on a web page, and links to it from the pull request.
+# The page is public, but asks search engines not to list it. Each new one replaces the last.
+name: Review videos
+
+on:
+  pull_request:
+    paths: ['videos/**', '.github/workflows/videos-re*.yml']
+
+permissions:
+  contents: read
+
+# A new push makes the renders before it useless.
+concurrency:
+  group: videos-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    name: Render
+    uses: ./.github/workflows/videos-render.yml
+
+  page:
+    name: Make the page
+    needs: render
+    # Other people's copies of the repository can't publish here.
+    if: needs.render.outputs.ids != '[]' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: video-*
+          path: page
+          merge-multiple: true
+      - env:
+          MONTH: ${{ needs.render.outputs.month }}
+        run: node videos/review.ts "$MONTH" "$PWD/page"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: page
+
+  publish:
+    name: Publish the page
+    needs: page
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # This job can publish, so it runs no code from the pull request.
+    permissions:
+      pages: write
+      id-token: write
+      pull-requests: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
+      - name: Link to it from the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          PAGE: ${{ steps.deploy.outputs.page_url }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          body="**[Watch the videos]($PAGE)**, made from ${COMMIT:0:7}. Merging this pull request approves them."
+          gh pr comment "$NUMBER" --edit-last --body "$body" || gh pr comment "$NUMBER" --body "$body"

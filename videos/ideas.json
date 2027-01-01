@@ -5,5 +5,17 @@
 	"shogi-6e1bd108": "A pawn guards the gold, so the king can't take it. He has to step next to White's silver.",
 	"antichess-J7uTqAMA-32": "White gives away all three pieces, one at a time. Black has to take every one.",
 	"janggi-455f858e": "The king is stuck behind his own guards. His rook can block once, but nothing protects it there.",
-	"chaturanga-dd8dc60c": "The rook holds the whole second rank, and the horse covers f1 and h1. A soldier can finish it."
+	"chaturanga-dd8dc60c": "The rook holds the whole second rank, and the horse covers f1 and h1. A soldier can finish it.",
+	"xiangqi-36b106e9": "The soldier on c9 now guards d9. The next soldier can step there, and the king can't take it.",
+	"shogi-593a9b5f": "The dragon horse on b1 guards the gold, so the king has to run. Then the second gold catches him.",
+	"janggi-93b12f78": "A cannon covers the back row, so the king can't step back. His rook can block once, but nothing protects it.",
+	"lichess-1L9Ec": "The rook covers the back rank and the pawn covers g6, so the king has nowhere to go.",
+	"antichess-YY59qRwC-38": "Black has to take the rook, then the pawn. White's last pawn is blocked, so White can't move.",
+	"chaturanga-d87c7ec7": "The rook takes with check, so the king must step aside. Then both rooks aim at e8.",
+	"shogi-938d1934": "The gold on d7 guards the new one, so the king can't take it. His only way out is e9.",
+	"janggi-b03e274a": "Moving the horse opens the file. The cannon on d3 now gives check by jumping the other horse.",
+	"atomic-L5ybx1dW-32": "The knight attacks both a7 and d8. Wherever the king steps, one of those captures blows him up.",
+	"antichess-WlEa4foM-43": "White has to take the rook, then the pawn on h5. Black's last pawn is blocked, so Black can't move.",
+	"chaturanga-85882d0e": "The king can go to f8 or h8. Either way, the other horse takes on g6 and it's checkmate.",
+	"xiangqi-5b4a21f6": "The elephant has to take the cannon. Now it can't block the rook, and the guard is pinned to the king."
 }

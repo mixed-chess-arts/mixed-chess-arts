@@ -1,0 +1,91 @@
+# Renders a month of puzzle videos, for videos-review.yml to show or for videos-upload.yml to send.
+# This runs code from pull requests, so it must never have a key.
+name: Render videos
+
+on:
+  workflow_call:
+    inputs:
+      month:
+        description: A month such as 2027-02. Empty means the one that the pull request adds.
+        type: string
+    outputs:
+      month:
+        value: ${{ jobs.list.outputs.month }}
+      ids:
+        description: The puzzles rendered, as a JSON list. Empty if the pull request adds no month.
+        value: ${{ jobs.list.outputs.ids }}
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    name: Check the month
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      month: ${{ steps.month.outputs.month }}
+      ids: ${{ steps.month.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - id: month
+        env:
+          MONTH: ${{ inputs.month }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          month=$MONTH
+          if [ -z "$month" ]; then
+            changed=$(git diff --name-only --diff-filter=AM "$BASE...HEAD" -- videos/months)
+            if [ -z "$changed" ]; then echo 'No month changed, so there is nothing to render.'; echo 'ids=[]' >> "$GITHUB_OUTPUT"; exit; fi
+            if [ "$(wc -l <<< "$changed")" -gt 1 ]; then echo 'Change one month at a time.'; exit 1; fi
+            month=$(basename "$changed" .json)
+          fi
+          node videos/month.ts check "$month"
+          echo "month=$month" >> "$GITHUB_OUTPUT"
+          echo "ids=$(node videos/month.ts ids "$month")" >> "$GITHUB_OUTPUT"
+          node videos/month.ts list "$month" >> "$GITHUB_STEP_SUMMARY"
+
+  render:
+    name: ${{ matrix.id }}
+    needs: list
+    if: needs.list.outputs.ids != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      matrix:
+        id: ${{ fromJSON(needs.list.outputs.ids) }}
+    env:
+      ID: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            videos/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm ci
+        working-directory: videos
+      - run: pip install numpy scipy
+      # The font is for the Chinese, Japanese and Korean videos.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
+      - run: CHROME=$(command -v google-chrome) ./videos/render.sh "$ID"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: video-${{ matrix.id }}
+          path: videos/out/${{ matrix.id }}.mp4
+          if-no-files-found: error
+          retention-days: 30

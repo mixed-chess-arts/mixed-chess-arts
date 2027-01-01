@@ -10,18 +10,28 @@ import * as CT from './chaturanga.js';
 import * as JG from './janggi.js';
 import * as SG from './shogi.js';
 import * as OP from './opera.js';
+import {characters} from '../../src/lib/board/characters.ts';
 const h=delayRender('font');
 const fonts=Promise.all(['700 80px "Archivo Variable"','500 40px "Archivo Variable"'].map(f=>document.fonts.load(f,'Abc')));
 fonts.then(()=>continueRender(h));
+// Chinese, Japanese and Korean letters come from Noto Sans CJK, which must be installed. If it is not, the render stops.
+const CJK={'zh-hans':['SC','sc','zh-Hans'],ja:['JP','jp','ja'],ko:['KR','kr','ko']},loaded={};
+const fontsFor=lang=>!CJK[lang]?fonts:loaded[lang]??=Promise.all([fonts,...[['Bold','700'],['Regular','500']].map(async([cut,weight])=>{const [a,b]=CJK[lang];
+ const face=new FontFace('Video CJK',`local("Noto Sans CJK ${a} ${cut}"),local("Noto Sans CJK ${a}${cut==='Bold'?' Bold':''}"),local("NotoSansCJK${b}-${cut}")`,{weight});
+ try{document.fonts.add(await face.load())}catch{throw new Error(`The font Noto Sans CJK ${a} ${cut} is not installed. On Ubuntu: sudo apt-get install fonts-noto-cjk`)}})]);
+// How wide a headline is, in letters. Chinese, Japanese and Korean ones are square.
+const wide=s=>[...s].reduce((n,c)=>n+(c>'\u2e7f'?1:c===' '?.3:.68),0);
 const BAR=75,BT=18.75,C={extrapolateLeft:'clamp',extrapolateRight:'clamp'};
 const out=Easing.bezier(.16,1,.3,1),io=Easing.bezier(.65,0,.35,1);
 const t=(f,a,b,x=0,y=1,e=out)=>interpolate(f,[a,b],[x,y],{...C,easing:e});
 const win=(q,a,b,i=.6,o=.4)=>t(q,a,a+i)*t(q,b-o,b,1,0);
-const XToken=({c,keep=1})=>{const white=c===c.toUpperCase(),role=ROLES.xiangqi[c.toLowerCase()],g=GLYPHS[role]||SHAPES[role],fill=white?'#fff':'#000',ink=white?'#000':'#fff';
+// A traditional piece has its character instead of a picture.
+const charOf=(chars,c)=>chars&&(chars[c]??chars[c.toLowerCase()]);
+const XToken=({c,keep=1,chars})=>{const white=c===c.toUpperCase(),role=ROLES.xiangqi[c.toLowerCase()],g=GLYPHS[role]||SHAPES[role],fill=white?'#fff':'#000',ink=white?'#000':'#fff';
  return <><circle cx="22.5" cy="22.5" r="20.5" fill="#fff"/><g opacity={keep}>
   <path d={TOKEN.xiangqi} fill={fill} stroke={white?'#000':'#fff'} strokeWidth="3" style={{paintOrder:'stroke'}}/>
   <path d="M22.5 6.5a16 16 0 1 0 .01 0Z" fill="none" stroke={ink} strokeWidth="1.6"/>
-  <g transform={`translate(22.5 22.5) scale(.66) translate(-22.5 -${GLYPHS[role]?22.5:23})`}><path d={g[0]} fill={ink}/><path d={g[1]} fill="none" stroke={fill} strokeWidth="2.4" strokeLinecap="round"/></g></g></>};
+  {chars?<path transform={`translate(22.5 22.5) scale(${25/400})`} d={charOf(chars,c)} fill={ink}/>:<g transform={`translate(22.5 22.5) scale(.66) translate(-22.5 -${GLYPHS[role]?22.5:23})`}><path d={g[0]} fill={ink}/><path d={g[1]} fill="none" stroke={fill} strokeWidth="2.4" strokeLinecap="round"/></g>}</g></>};
 // a move [beat, x, y, kind] lands exactly on its beat
 const pose=(p,q)=>{let {x,y}=p,lift=0,moving=false;for(const [at,tx,ty] of p.ev||[]){const d=Math.min(1.1,.6+.07*Math.hypot(tx-x,ty-y));const k=t(q,at-d,at,0,1,io);
   if(k>0&&k<1){lift=Math.sin(Math.PI*k);moving=true}x+=(tx-x)*k;y+=(ty-y)*k}return{x,y,lift,moving}};
@@ -85,13 +95,13 @@ const CMark=({f})=>[[8,8],[50,8],[29,29],[71,29],[8,50],[50,50],[29,71],[71,71]]
 const AMark=({f})=>{const k=t(f,4,34,0,1,io);return <g opacity={t(f,2,10)} transform={`rotate(${180*k} 50 50)`}><path transform="translate(50 50) scale(2.9) translate(-22.5 -24.4)" d="M22.5 10a5.6 5.6 0 0 1 3.7 9.8L29.5 31h-14l3.3-11.2A5.6 5.6 0 0 1 22.5 10ZM11.5 33.5h22v5h-22Z"/></g>};
 const BMark=({f})=>{const k=t(f,3,24);return <path fillRule="evenodd" d={STAR} opacity={k>0?1:0} transform={`translate(50 50) rotate(${-45*(1-k)}) scale(${k}) translate(-50 -50)`}/>};
 // token games: outline shape, size, flipped side, promoted pieces get a second border
-const token=(game,shape,gs,cy,scale)=>({c,keep=1,flip=false})=>{const pro=c[0]==='+',b=c.replace('+',''),white=b===b.toUpperCase(),lo=b.toLowerCase(),role=pro&&!'rb'.includes(lo)?'sun':ROLES[game][lo],g=GLYPHS[role]||SHAPES[role],fill=white?'#fff':'#000',ink=white?'#000':'#fff',k=scale[lo]||scale._;
+const token=(game,shape,gs,cy,scale,size)=>({c,keep=1,flip=false,chars})=>{const pro=c[0]==='+',b=c.replace('+',''),white=b===b.toUpperCase(),lo=b.toLowerCase(),role=pro&&!'rb'.includes(lo)?'sun':ROLES[game][lo],g=GLYPHS[role]||SHAPES[role],fill=white?'#fff':'#000',ink=white?'#000':'#fff',k=scale[lo]||scale._;
  return <g transform={`${game==='shogi'&&white===flip?'rotate(180 22.5 22.5) ':''}translate(22.5 22.5) scale(${k}) translate(-22.5 -22.5)`}><path d={shape} fill="#fff"/><g opacity={keep}>
   <path d={shape} fill={fill} stroke={white?'#000':'#fff'} strokeWidth="3" strokeLinejoin="round" style={{paintOrder:'stroke'}}/>
   {pro&&<path d={shape} fill="none" stroke={ink} strokeWidth="2.4" strokeLinejoin="round" transform="translate(22.5 24) scale(.84) translate(-22.5 -24)"/>}
-  <g transform={`translate(22.5 ${cy}) scale(${pro?gs*.86:gs}) translate(-22.5 -${GLYPHS[role]?22.5:23})`}><path d={g[0]} fill={ink}/><path d={g[1]} fill="none" stroke={fill} strokeWidth="2.4" strokeLinecap="round"/></g></g></g>};
-const JToken=token('janggi',TOKEN.janggi,.74,22.5,{k:1.04,p:.76,a:.76,_:.92});
-const SToken=token('shogi',TOKEN.shogi,.68,25.5,{p:.84,k:.96,_:.9});
+  {chars?<path transform={`translate(22.5 ${cy}) scale(${size*(pro?.86:1)/400})`} d={charOf(chars,c)} fill={ink}/>:<g transform={`translate(22.5 ${cy}) scale(${pro?gs*.86:gs}) translate(-22.5 -${GLYPHS[role]?22.5:23})`}><path d={g[0]} fill={ink}/><path d={g[1]} fill="none" stroke={fill} strokeWidth="2.4" strokeLinecap="round"/></g>}</g></g>};
+const JToken=token('janggi',TOKEN.janggi,.74,22.5,{k:1.04,p:.76,a:.76,_:.92},28);
+const SToken=token('shogi',TOKEN.shogi,.68,25.5,{p:.84,k:.96,_:.9},27);
 const drawn=(ls,f)=>ls.map(([d,a,w],i)=>{const k=t(f,a,a+32,0,1,io);return k<=0?null:<path key={i} d={d} pathLength="1" strokeDasharray="1 1" strokeDashoffset={1-k} fill="none" stroke="#000" strokeWidth={w}/>});
 const JLines=({f})=>{const ls=[];for(let y=0;y<10;y++)ls.push([`M.5 ${y+.5}H8.5`,75+Math.abs(y-4.5)*3,y%9?.028:.06]);for(let x=0;x<9;x++)ls.push([`M${x+.5} .5V9.5`,88+Math.abs(x-4)*2,x%8?.028:.06]);
  for(const d of ['M3.5.5l2 2','M5.5.5l-2 2','M3.5 7.5l2 2','M5.5 7.5l-2 2'])ls.push([d,112,.028]);return drawn(ls,f)};
@@ -199,15 +209,15 @@ const Check=({f,P})=>{const me=useRef(null);useLayoutEffect(()=>{let gone=false;
   const now=P.expect.find(([b])=>Math.round(b*BT)===f);
   if(now){const seen=[...el.querySelectorAll('[data-piece]')].filter(e=>+e.getAttribute('opacity')>.99).map(e=>e.dataset.piece).sort();if(seen.join()!==now[1].join())fail(`the board shows ${seen.join(' ')} but should show ${now[1].join(' ')}`)}
   continueRender(wait)};
- fonts.then(look);return()=>{gone=true;continueRender(wait)}},[f,P]);return <i ref={me} style={{display:'none'}}/>};
+ fontsFor(P.lang).then(look,cancelRender);return()=>{gone=true;continueRender(wait)}},[f,P]);return <i ref={me} style={{display:'none'}}/>};
 const Puzzle=P=>{const f=useCurrentFrame(),base=GAMES[P.game],q=f/BT,[a,b]=P.think,k=interpolate(q,[a,b],[1,0],C),bo=t(q,b,b+.5,1,0),tag=[...P.tags].reverse().find(x=>q>=x[0]);
- const G={...base,Token:p=><base.Token {...p} flip={P.flip}/>};
+ const G={...base,Token:p=><base.Token {...p} flip={P.flip} chars={P.lang!=='en'&&characters[P.variant]}/>};
  const [left,top,width,height]=P.hands?[150,724,720,720]:TALL[P.game]||[110,664,860,860],low=P.hands?630:650,hand=P.hands&&[...P.hands].reverse().find(x=>q>=x[0])[1],hr=P.handRing&&[...P.handRing,win(q,P.handRing[0],P.handRing[1])];
- return <AbsoluteFill style={{background:'#fff',color:'#000',fontFamily:F}}>
+ return <AbsoluteFill lang={CJK[P.lang]?.[2]??'en'} style={{background:'#fff',color:'#000',fontFamily:'"Archivo Variable","Video CJK",sans-serif',wordBreak:{ja:'auto-phrase',ko:'keep-all'}[P.lang]}}>
   <svg viewBox="0 0 100 100" style={{position:'absolute',left:110,top:150,width:84,height:84}}><G.Mark f={300}/></svg>
-  <div data-fit="240" style={{position:'absolute',left:218,top:150,height:84,display:'flex',flexDirection:'column',justifyContent:'space-between',whiteSpace:'nowrap'}}><div style={{fontSize:42,lineHeight:1,fontWeight:700}}>Puzzle {P.number}</div><div style={{fontSize:36,lineHeight:1,fontWeight:500}}>{G.name}</div></div>
+  <div data-fit="240" style={{position:'absolute',left:218,top:150,height:84,display:'flex',flexDirection:'column',justifyContent:'space-between',whiteSpace:'nowrap'}}><div style={{fontSize:42,lineHeight:1,fontWeight:700}}>{P.label}</div><div style={{fontSize:36,lineHeight:1,fontWeight:500}}>{P.name||G.name}</div></div>
   {tag&&<div data-fit="240" style={{position:'absolute',right:110,top:158,background:'#000',color:'#fff',borderRadius:10,padding:'10px 22px 13px',fontSize:46,lineHeight:1.05,fontWeight:600,whiteSpace:'nowrap'}}>{tag[1]}</div>}
-  {P.text.map(([c,d,big,small],i)=>q<c||q>=d?null:<div key={i} style={{position:'absolute',left:110,top:284,width:880}}><div data-fit="400" style={{fontSize:big.length>22?68:84,height:88,display:'flex',alignItems:'center',lineHeight:1.04,fontWeight:700,fontStretch:'112%',letterSpacing:'-.02em',whiteSpace:'nowrap',...fade(q,c+.2,d)}}>{big}</div>
+  {P.text.map(([c,d,big,small],i)=>q<c||q>=d?null:<div key={i} style={{position:'absolute',left:110,top:284,width:880}}><div data-fit="400" style={{fontSize:P.lang!=='en'?Math.min(84,Math.floor(850/wide(big))):big.length>22?68:84,height:88,display:'flex',alignItems:'center',lineHeight:1.04,fontWeight:700,fontStretch:'112%',letterSpacing:'-.02em',whiteSpace:'nowrap',...fade(q,c+.2,d)}}>{big}</div>
    <div style={{position:'relative',marginTop:20}}>{small.map(([u,v,x],j)=>{const r=c<0?q:q-c;return r<u||r>=v?null:<div key={j} data-fit={q<b?560:low} style={{position:'absolute',left:0,top:0,width:860,fontSize:50,lineHeight:1.2,fontWeight:500,...fade(r,u,v)}}>{x}</div>})}</div></div>)}
   <div style={{position:'absolute',left:110,top:572,width:860,height:48,opacity:bo,display:'flex',alignItems:'center',gap:26}}><div style={{flex:1,height:16,background:'#ddd',borderRadius:8}}><div style={{width:100*k+'%',height:16,background:'#000',borderRadius:8}}/></div><div style={{width:58,textAlign:'right',fontSize:48,lineHeight:1,fontWeight:700,fontVariantNumeric:'tabular-nums'}}>{Math.max(1,Math.ceil(k*(b-a)*.625-1e-6))}</div></div>
   <svg viewBox={`0 0 ${G.cols} ${G.rows}`} style={{position:'absolute',left,top,width,height,overflow:'visible'}}><G.Lines f={600}/><Sq o={1} cols={G.cols} rows={G.rows} flip={P.flip}/><SceneBoard s={{a:0,b:P.end/4+1,...P}} f={f} g={G}/>

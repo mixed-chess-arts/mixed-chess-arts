@@ -692,19 +692,19 @@ const text: Text = {
 		description: '每天一道西洋棋謎題，來自真實對局。找出將死的走法。',
 		teaser: '來自真實對局，一到三步就能將死對方。每天都有新題目。',
 		solveToday: '挑戰今天的謎題',
-		goal: (solver, moves) => `${sideName[solver]}先走，${numbers[moves]}步殺棋。`,
+		goal: (solver, moves, mate) => `${sideName[solver]}先走，${mate ? `${numbers[moves]}步殺棋。` : `${numbers[moves]}步獲勝。`}`,
 		watch: (solver) => `看${sideName[other[solver]]}怎麼走。`,
 		start: (solver) => `先點${sideName[solver]}的棋子，再點要去的格子。`,
-		wrong: (moves) => `不是這一步。找找看${numbers[moves]}步殺棋。`,
+		wrong: (moves, mate) => `不是這一步。${mate ? `找找看${numbers[moves]}步殺棋。` : `找找看${numbers[moves]}步獲勝的走法。`}`,
 		right: '答對了，繼續。',
 		next: (solver) => `${sideName[other[solver]]}回了一步。接下來呢？`,
 		hinted: (piece, square) => (square ? `走 ${square} 的${piece}。` : `打入持駒${piece}。`),
 		showing: '答案是這樣。',
-		solved: (wrong, hinted) => {
+		solved: (wrong, hinted, mate) => {
 			const how = wrong ? `走錯 ${wrong} 次後解開了` : hinted ? '看了提示後解開了' : '一次就解開了';
-			return `將死。${how}。明天再來挑戰新題目。`;
+			return `${mate ? '將死。' : '你贏了。'}${how}。明天再來挑戰新題目。`;
 		},
-		shown: '將死。這就是答案。明天再來挑戰新題目。',
+		shown: (mate) => `${mate ? '將死。' : '你贏了。'}這就是答案。明天再來挑戰新題目。`,
 		hint: '提示',
 		answer: '看答案',
 		again: '再試一次',

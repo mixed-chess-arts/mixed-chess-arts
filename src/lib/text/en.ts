@@ -724,19 +724,20 @@ export const en = {
 		description: 'A new chess puzzle every day, from a real game. Find the checkmate.',
 		teaser: 'A real game, and checkmate is one, two or three moves away. There is a new one every day.',
 		solveToday: 'Solve today’s puzzle',
-		goal: (solver: Side, moves: number) => `${sideName[solver]} to move. Checkmate in ${numbers[moves]}.`,
+		/** `mate` is false in atomic and antichess, which are not always won by checkmate. */
+		goal: (solver: Side, moves: number, mate: boolean) => `${sideName[solver]} to move. ${mate ? `Checkmate in ${numbers[moves]}.` : `Win in ${numbers[moves]}.`}`,
 		watch: (solver: Side) => `Watch ${sideName[other[solver]]}’s move.`,
 		start: (solver: Side) => `Tap a ${solver} piece, then tap where it goes.`,
-		wrong: (moves: number) => `Not that one. Look for checkmate in ${numbers[moves]}.`,
+		wrong: (moves: number, mate: boolean) => `Not that one. ${mate ? `Look for checkmate in ${numbers[moves]}.` : `Look for a win in ${numbers[moves]}.`}`,
 		right: 'Yes. Keep going.',
 		next: (solver: Side) => `${sideName[other[solver]]} replied. What now?`,
 		hinted: (piece: string, square: string | null) => (square ? `Move the ${piece} on ${square}.` : `Drop the captured ${piece}.`),
 		showing: 'Here is the answer.',
-		solved: (wrong: number, hinted: boolean) => {
+		solved: (wrong: number, hinted: boolean, mate: boolean) => {
 			const how = wrong ? ` after ${wrong} wrong ${wrong === 1 ? 'move' : 'moves'}` : hinted ? ' with a hint' : ' first try';
-			return `Checkmate. Solved${how}. Come back tomorrow for a new one.`;
+			return `${mate ? 'Checkmate.' : 'You win.'} Solved${how}. Come back tomorrow for a new one.`;
 		},
-		shown: 'Checkmate. That was the answer. Come back tomorrow for a new one.',
+		shown: (mate: boolean) => `${mate ? 'Checkmate.' : 'You win.'} That was the answer. Come back tomorrow for a new one.`,
 		hint: 'Hint',
 		answer: 'Show the answer',
 		again: 'Try again',

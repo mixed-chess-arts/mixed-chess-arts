@@ -697,19 +697,19 @@ const text: Text = {
 		description: '実際の対局から、毎日1問のチェス問題。チェックメイトを見つけましょう。',
 		teaser: '実際の対局から、1手から3手でチェックメイト。毎日新しい問題が出ます。',
 		solveToday: '今日の問題を解く',
-		goal: (solver, moves) => `${sideName[solver]}の番。${moves}手でチェックメイト。`,
+		goal: (solver, moves, mate) => `${sideName[solver]}の番。${mate ? `${moves}手でチェックメイト。` : `${moves}手で勝ち。`}`,
 		watch: (solver) => `${sideName[other[solver]]}の手を見てください。`,
 		start: (solver) => `${sideName[solver]}の駒をタップし、次に行き先をタップします。`,
-		wrong: (moves) => `その手ではありません。${moves}手でのチェックメイトを探しましょう。`,
+		wrong: (moves, mate) => `その手ではありません。${mate ? `${moves}手でのチェックメイトを探しましょう。` : `${moves}手で勝つ手順を探しましょう。`}`,
 		right: '正解。続けましょう。',
 		next: (solver) => `${sideName[other[solver]]}が応じました。次の手は？`,
 		hinted: (piece, square) => (square ? `${square} の${piece}を動かしましょう。` : `持ち駒の${piece}を打ちましょう。`),
 		showing: '答えはこうです。',
-		solved: (wrong, hinted) => {
+		solved: (wrong, hinted, mate) => {
 			const how = wrong ? `${wrong}回まちがえて解けました` : hinted ? 'ヒントを使って解けました' : '一発で解けました';
-			return `チェックメイト。${how}。明日も新しい問題が出ます。`;
+			return `${mate ? 'チェックメイト。' : 'あなたの勝ちです。'}${how}。明日も新しい問題が出ます。`;
 		},
-		shown: 'チェックメイト。これが答えです。明日も新しい問題が出ます。',
+		shown: (mate) => `${mate ? 'チェックメイト。' : 'あなたの勝ちです。'}これが答えです。明日も新しい問題が出ます。`,
 		hint: 'ヒント',
 		answer: '答えを見る',
 		again: 'もう一度',

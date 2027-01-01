@@ -4,11 +4,11 @@
 	import Diagram from '#lib/board/Diagram.svelte';
 	import { boardPictures } from '#lib/board/shapes.ts';
 	import { Attempt } from '#lib/puzzles/attempt.svelte.ts';
-	import { mateIn, puzzleFor, type Puzzle } from '#lib/puzzles/index.ts';
+	import { endsInMate, mateIn, puzzleFor, type Puzzle } from '#lib/puzzles/index.ts';
 	import { loadRules } from '#lib/rules/index.ts';
 	import Head from '#lib/site/Head.svelte';
 	import { pieceName } from '#lib/text/pieces.ts';
-	import { words } from '#lib/text/index.ts';
+	import { to, words } from '#lib/text/index.ts';
 	import { symbols } from '#lib/variants/symbols.ts';
 
 	const t = $derived(words());
@@ -19,6 +19,8 @@
 	let puzzle: Puzzle | undefined = $state.raw();
 	let attempt: Attempt | undefined = $state.raw();
 	let failed = $state(false);
+	/** Dev server only: `?review=3` plays the third puzzle waiting for approval. */
+	let review: { at: number; of: number } | undefined = $state.raw();
 	let closed = false;
 
 	onMount(() => {
@@ -33,8 +35,8 @@
 		failed = false;
 		try {
 			const rules = await loadRules();
+			const today = (import.meta.env.DEV && (await waiting())) || puzzleFor(new Date());
 			if (closed) return;
-			const today = puzzleFor(new Date());
 			if (today === puzzle) return;
 			attempt?.dispose();
 			puzzle = today;
@@ -43,6 +45,14 @@
 			console.error(error);
 			failed = true;
 		}
+	}
+
+	async function waiting(): Promise<Puzzle | undefined> {
+		const at = Number(new URLSearchParams(location.search).get('review'));
+		if (!at) return;
+		const { default: list } = await import('../../../../puzzles/waiting.json');
+		review = { at, of: list.length };
+		return list[at - 1] as unknown as Puzzle;
 	}
 
 	/** A tab left open overnight gets the new puzzle when someone comes back to it. */
@@ -60,7 +70,7 @@
 			case 'start':
 				return text.start(solver);
 			case 'wrong':
-				return text.wrong(mateIn(puzzle));
+				return text.wrong(mateIn(puzzle), endsInMate(puzzle));
 			case 'right':
 				return text.right;
 			case 'next':
@@ -70,9 +80,9 @@
 			case 'showing':
 				return text.showing;
 			case 'solved':
-				return text.solved(wrong, hinted);
+				return text.solved(wrong, hinted, endsInMate(puzzle));
 			case 'shown':
-				return text.shown;
+				return text.shown(endsInMate(puzzle));
 		}
 	});
 	const done = $derived(attempt?.phase === 'solved' || attempt?.phase === 'shown');
@@ -93,6 +103,7 @@
 				moves={attempt.now.moves}
 				check={attempt.now.check}
 				lastMove={attempt.now.lastMove}
+				blast={attempt.now.blast}
 				ring={attempt.hint?.square ?? undefined}
 				orientation={attempt.solver}
 				onmove={(uci) => attempt?.play(uci)}
@@ -111,7 +122,7 @@
 					<img src={symbols[puzzle.variant]} alt="" width="100" height="100" />{t.variants[puzzle.variant]}
 				</strong>
 			{/if}
-			{#if attempt && puzzle}<span>{text.goal(attempt.solver, mateIn(puzzle))}</span>{/if}
+			{#if attempt && puzzle}<span>{text.goal(attempt.solver, mateIn(puzzle), endsInMate(puzzle))}</span>{/if}
 		</p>
 		<p class={['say', { done }]} role="status">
 			{#key attempt?.now}<span class="sr-only">{attempt?.now.news}</span>{/key}
@@ -136,6 +147,15 @@
 		<p class="source">
 			{#if puzzle}<a href={puzzle.source}>{text.source}</a>{/if}
 		</p>
+		<p class="source">
+			{#if puzzle}<a href={to(`/${puzzle.variant}`)}>{t.rules[puzzle.variant].how}</a>{/if}
+		</p>
+		{#if review}
+			<p>
+				{review.at} / {review.of}, level {puzzle?.difficulty}
+				{#if review.at < review.of}<a class="action" href="?review={review.at + 1}" data-sveltekit-reload>Next</a>{/if}
+			</p>
+		{/if}
 	</div>
 </main>
 

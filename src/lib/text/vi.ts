@@ -693,19 +693,19 @@ const text: Text = {
 		description: 'Mỗi ngày một câu đố cờ vua từ ván cờ thật. Hãy tìm nước chiếu hết.',
 		teaser: 'Từ một ván cờ thật, chỉ còn một, hai hoặc ba nước là chiếu hết. Mỗi ngày có một câu mới.',
 		solveToday: 'Giải câu đố hôm nay',
-		goal: (solver, moves) => `${sideName[solver]} đi trước. Chiếu hết trong ${moves} nước.`,
+		goal: (solver, moves, mate) => `${sideName[solver]} đi trước. ${mate ? `Chiếu hết trong ${moves} nước.` : `Thắng trong ${moves} nước.`}`,
 		watch: (solver) => `Hãy xem nước đi của ${sideName[other[solver]]}.`,
 		start: (solver) => `Chạm vào một quân ${colour[solver]}, rồi chạm vào ô muốn đến.`,
-		wrong: (moves) => `Không phải nước đó. Hãy tìm cách chiếu hết trong ${moves} nước.`,
+		wrong: (moves, mate) => `Không phải nước đó. ${mate ? `Hãy tìm cách chiếu hết trong ${moves} nước.` : `Hãy tìm cách thắng trong ${moves} nước.`}`,
 		right: 'Đúng rồi. Tiếp tục nhé.',
 		next: (solver) => `${sideName[other[solver]]} đã đáp lại. Tiếp theo là gì?`,
 		hinted: (piece, square) => (square ? `Hãy đi ${piece} ở ${square}.` : `Hãy thả ${piece} bắt được.`),
 		showing: 'Đây là đáp án.',
-		solved: (wrong, hinted) => {
+		solved: (wrong, hinted, mate) => {
 			const how = wrong ? `Bạn đã giải được sau ${wrong} nước sai` : hinted ? 'Bạn đã giải được nhờ gợi ý' : 'Bạn đã giải được ngay lần đầu';
-			return `Chiếu hết. ${how}. Ngày mai sẽ có câu mới.`;
+			return `${mate ? 'Chiếu hết.' : 'Bạn thắng.'} ${how}. Ngày mai sẽ có câu mới.`;
 		},
-		shown: 'Chiếu hết. Đó là đáp án. Ngày mai sẽ có câu mới.',
+		shown: (mate) => `${mate ? 'Chiếu hết.' : 'Bạn thắng.'} Đó là đáp án. Ngày mai sẽ có câu mới.`,
 		hint: 'Gợi ý',
 		answer: 'Xem đáp án',
 		again: 'Thử lại',

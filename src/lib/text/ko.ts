@@ -699,19 +699,19 @@ const text: Text = {
 		description: '실제 대국에서 가져온 체스 퍼즐을 날마다 하나씩. 체크메이트를 찾아보세요.',
 		teaser: '실제 대국에서 한 수에서 세 수면 체크메이트입니다. 날마다 새 문제가 나옵니다.',
 		solveToday: '오늘의 퍼즐 풀기',
-		goal: (solver, moves) => `${sideName[solver]} 차례. ${moves}수 메이트.`,
+		goal: (solver, moves, mate) => `${sideName[solver]} 차례. ${mate ? `${moves}수 메이트.` : `${moves}수 안에 승리.`}`,
 		watch: (solver) => `${sideName[other[solver]]}의 수를 보세요.`,
 		start: (solver) => `${sideName[solver]} 기물을 누르고, 갈 곳을 누르세요.`,
-		wrong: (moves) => `그 수가 아닙니다. ${moves}수 메이트를 찾아보세요.`,
+		wrong: (moves, mate) => `그 수가 아닙니다. ${mate ? `${moves}수 메이트를 찾아보세요.` : `${moves}수 안에 이기는 길을 찾아보세요.`}`,
 		right: '맞습니다. 계속하세요.',
 		next: (solver) => `${josa(sideName[other[solver]], '이', '가')} 응수했습니다. 다음 수는?`,
 		hinted: (piece, square) => (square ? `${square}의 ${josa(piece, '을', '를')} 움직이세요.` : `잡은 ${josa(piece, '을', '를')} 놓으세요.`),
 		showing: '정답은 이렇습니다.',
-		solved: (wrong, hinted) => {
+		solved: (wrong, hinted, mate) => {
 			const how = wrong ? `${wrong}번 틀린 뒤 풀었습니다` : hinted ? '힌트를 보고 풀었습니다' : '한 번에 풀었습니다';
-			return `체크메이트. ${how}. 내일 새 문제로 만나요.`;
+			return `${mate ? '체크메이트.' : '당신이 이겼습니다.'} ${how}. 내일 새 문제로 만나요.`;
 		},
-		shown: '체크메이트. 이것이 정답입니다. 내일 새 문제로 만나요.',
+		shown: (mate) => `${mate ? '체크메이트.' : '당신이 이겼습니다.'} 이것이 정답입니다. 내일 새 문제로 만나요.`,
 		hint: '힌트',
 		answer: '정답 보기',
 		again: '다시 하기',

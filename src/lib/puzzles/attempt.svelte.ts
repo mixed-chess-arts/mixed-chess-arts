@@ -61,10 +61,9 @@ export class Attempt {
 	play(uci: string): void {
 		if (this.phase !== 'solving' || !this.#push(uci)) return;
 		this.hint = null;
-		const last = this.#next === this.#answer.length - 1;
-		const status = this.#game.status();
+		const last = this.#answer.length - this.#next <= 2;
 		// At the end any win will do. Before that, only one move is right.
-		const right = uci === this.#answer[this.#next] || (last && status.over && status.winner === this.solver);
+		const right = uci === this.#answer[this.#next] || (last && this.#hasWon());
 		if (!right) {
 			this.wrong++;
 			this.#show('waiting', 'wrong');
@@ -76,11 +75,31 @@ export class Attempt {
 			return;
 		}
 		this.#next++;
-		if (last) return this.#show('solved', 'solved');
+		if (last && this.#game.status().over) return this.#show('solved', 'solved');
 		this.#show('waiting', 'right');
 		this.#later(() => {
+			if (last) {
+				// Antichess: the reply takes the last piece. After a different win, any reply does.
+				this.#play(uci === this.#answer[this.#next - 1] ? this.#answer[this.#next] : this.#game.legalMoves()[0].uci);
+				return this.#show('solved', 'solved');
+			}
 			this.#playAnswer();
 			this.#show('solving', 'next');
+		});
+	}
+
+	/** Whether the solver has won, or wins whatever the reply. */
+	#hasWon(): boolean {
+		const won = () => {
+			const status = this.#game.status();
+			return status.over && status.winner === this.solver;
+		};
+		if (this.#game.status().over) return won();
+		return this.#game.legalMoves().every((reply) => {
+			this.#game.play(reply.uci);
+			const lost = won();
+			this.#game.undo();
+			return lost;
 		});
 	}
 

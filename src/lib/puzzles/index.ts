@@ -9,12 +9,14 @@ export interface Puzzle {
 	date: string;
 	/** The position to solve. */
 	position: string;
-	/** The answer, with the opponent's replies. */
+	/** The answer, with the opponent's replies. In antichess it can end with one, taking the last piece. */
 	solution: string[];
 	/** The game it came from. */
 	source: string;
 	/** The opponent's move that led to `position`, and the position before it. */
 	setup?: { position: string; move: string };
+	/** 1 is the easiest, 3 the hardest. */
+	difficulty?: 1 | 2 | 3;
 }
 
 export const puzzles = list as Puzzle[];
@@ -29,5 +31,8 @@ export function puzzleFor(date: Date): Puzzle {
 	return puzzles.find((puzzle) => puzzle.date === name) ?? puzzles[((days % count) + count) % count];
 }
 
+/** Whether it ends in checkmate. Atomic also ends with an exploded king, and antichess has no checkmate. */
+export const endsInMate = ({ variant }: Puzzle): boolean => variant !== 'atomic' && variant !== 'antichess';
+
 /** How many moves the solver has to find. */
-export const mateIn = (puzzle: Puzzle): number => (puzzle.solution.length + 1) / 2;
+export const mateIn = (puzzle: Puzzle): number => Math.ceil(puzzle.solution.length / 2);

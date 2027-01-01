@@ -2492,5 +2492,24 @@
 			"position": "1k6/6p1/2NK2P1/1PN2P2/3p4/PP6/3Pb3/r7 b - - 2 67",
 			"move": "b8c8"
 		}
+	},
+	{
+		"id": "atomic-QzPiOaTI-33",
+		"variant": "atomic",
+		"date": "2027-05-22",
+		"position": "2k5/pp5p/5pb1/8/1b6/5P2/PP4PP/2K4R b - - 1 17",
+		"solution": [
+			"g6c2",
+			"b2b3",
+			"b4d2",
+			"c1b2",
+			"c2b3"
+		],
+		"difficulty": 3,
+		"source": "https://lichess.org/game/QzPiOaTI#33",
+		"setup": {
+			"position": "2k5/pp5p/5pb1/8/1b6/5P2/PP4PP/3K3R w - - 0 17",
+			"move": "d1c1"
+		}
 	}
 ]

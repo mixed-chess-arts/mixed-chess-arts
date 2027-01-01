@@ -34,6 +34,8 @@ export default defineConfig({
 	define: { __TEST_LANGUAGE__: JSON.stringify(!!process.env.TEST_LANGUAGE) },
 	// puzzles/ sits outside src because other tools read it too.
 	server: { fs: { allow: ['puzzles'] } },
+	// Otherwise the dev server may keep an old copy, from before scripts/patch-ffish.mjs changed it.
+	optimizeDeps: { exclude: ['ffish-es6'] },
 	plugins: [
 		{
 			name: 'engine-headers',
@@ -51,8 +53,8 @@ export default defineConfig({
 				mode: 'hash',
 				directives: {
 					'default-src': ['self'],
-					// ffish 0.7.10 builds functions from text, which counts as eval. This also allows WebAssembly.
-					'script-src': ['self', 'unsafe-eval'],
+					// For ffish and the engine, which are WebAssembly. scripts/patch-ffish.mjs removes ffish's need for 'unsafe-eval'.
+					'script-src': ['self', 'wasm-unsafe-eval'],
 					// Boards set their size and pictures in style attributes, which can't have a hash.
 					'style-src': ['self', 'unsafe-inline'],
 					'img-src': ['self', 'data:'],

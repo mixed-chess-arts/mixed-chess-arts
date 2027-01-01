@@ -11,6 +11,16 @@ test('pages send the security headers, and only play pages get the engine’s', 
 	}
 });
 
+test('every variant loads without letting the page build code from text', async ({ page }) => {
+	for (const variant of ['atomic', 'antichess', 'chess', 'chaturanga', 'xiangqi', 'janggi', 'shogi']) {
+		await page.goto(`/play/${variant}`);
+		const policy = await page.locator('meta[http-equiv="content-security-policy"]').getAttribute('content');
+		expect(policy).toContain("'wasm-unsafe-eval'");
+		expect(policy).not.toContain("'unsafe-eval'");
+		await expect(page.getByRole('status')).toContainText('Your move.');
+	}
+});
+
 test('the content policy blocks other scripts, and nothing the site needs', async ({ page, context }) => {
 	await context.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'video' }));
 	await page.addInitScript(() => {

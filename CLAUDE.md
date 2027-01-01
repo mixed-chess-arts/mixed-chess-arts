@@ -39,6 +39,7 @@ Keep dependencies to these unless there is a clear reason.
 - `src/lib/variants/`: one data file per variant (id, name, rules text, board size, piece names)
 - `src/lib/games/`: a game as plain data (`record.ts`) and the clock (`clock.ts`). Neither touches a page or reads the time, so a server can use them too. Saved games have a version number: old ones must always open.
 - `src/lib/play/`: `GameScreen.svelte` shows a position and reports moves, and does not know who is on the other side. `Match` feeds it a game against a person or the computer, and `Timeline` a game you step through.
+- `src/lib/survival/`: survival mode. `run.ts` is a whole run as plain data, with no page, time or ffish in it. `ladder.ts` says how strong each challenger is: change it by hand, and see `scripts/survival/README.md` for how it was made. A change to `order.ts` changes today's order for everyone.
 - `src/lib/saving/`: the only code that keeps things in the browser. It copes when storage is full or blocked.
 - `src/lib/text/en.ts`: every word shown or read out to a visitor, so no text typed straight into pages. Other languages are files of the same shape. In a component, `const t = $derived(words())` gives the page's words and `to('/puzzle')` makes a link in the same language.
 - `src/lib/text/features.ts`: words for one feature, in `analysis/`, `challenge/` and `survival/`, with a file for each language. A page gets them from the `load` in its `+page.ts`.

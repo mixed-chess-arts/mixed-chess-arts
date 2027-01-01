@@ -1,9 +1,12 @@
 <!-- SvelteKit shows this for any address that does not exist, or if a page breaks. -->
 <script lang="ts">
 	import { page } from '$app/state';
-	import { to, words } from '#lib/text/index.ts';
+	import { lang, to, words } from '#lib/text/index.ts';
+	import { firstGames } from '#lib/variants/first.ts';
 
 	const t = $derived(words());
+	/** The game on the home page, which differs by language. */
+	const first = $derived(firstGames[lang()].first);
 	const text = $derived(page.status === 404 ? t.notFound : t.broken);
 </script>
 
@@ -16,8 +19,8 @@
 	<p>{text.text}</p>
 	<!-- A full load, so this still works if the page itself is what broke. -->
 	<div class="actions">
-		<a class="action main" href={to('/')} data-sveltekit-reload>{t.errorActions.play}</a>
-		<a class="action" href={to('/atomic')} data-sveltekit-reload>{t.rules.atomic.how}</a>
+		<a class="action main" href={to('/')} data-sveltekit-reload>{t.rules[first].play}</a>
+		<a class="action" href={to(`/${first}`)} data-sveltekit-reload>{t.rules[first].how}</a>
 	</div>
 </main>
 

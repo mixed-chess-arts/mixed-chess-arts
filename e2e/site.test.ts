@@ -27,47 +27,13 @@ test.beforeEach(({ context }) =>
 	context.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'video' }))
 );
 
-test('the home page board can be played straight away, and the computer replies', async ({ page }) => {
+test('the home page board can be played straight away by touch', async ({ page }) => {
 	await page.goto('/');
 	await expect(pieces(page)).toHaveCount(32);
-	await expect(status(page)).toContainText('Your move.');
-
-	await move(page, 'e2e4');
-	await expect(status(page)).toContainText('Black is thinking.');
-	await expect(status(page)).toContainText('Your move.');
-	await expect(square(page, 'e4')).toHaveAccessibleName('e4, white pawn');
-
-	// Undo goes back to your own last turn, not the computer's.
-	await page.getByRole('button', { name: 'Undo' }).tap();
-	await expect(status(page)).toContainText('Your move.');
-	await expect(square(page, 'e2')).toHaveAccessibleName('e2, white pawn');
-	await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
-});
-
-test('undo while the computer is thinking cancels its reply', async ({ page }) => {
-	await page.goto('/');
-	await expect(pieces(page)).toHaveCount(32);
-	await move(page, 'e2e4');
-	await page.getByRole('button', { name: 'Undo' }).tap();
-	await page.waitForTimeout(1000);
-	await expect(status(page)).toContainText('Your move.');
-	await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
-});
-
-test('the home page game can be won', async ({ page }) => {
-	// The same "random" numbers every time, so the computer plays the same game.
-	await page.addInitScript(() => (Math.random = () => 0));
-	await page.goto('/');
-	await expect(pieces(page)).toHaveCount(32);
-	for (const uci of ['g1f3', 'f3e5']) {
-		await move(page, uci);
-		await expect(status(page)).toContainText('Black is thinking.');
-		await expect(status(page)).toContainText('Your move.');
-		await page.waitForTimeout(300);
-	}
-	await move(page, 'e5f7');
+	await expect(status(page)).toContainText('Tap a white piece');
+	await move(page, 'c4f7');
 	await expect(status(page)).toContainText('You win.');
-	await expect(status(page)).toContainText('The black king exploded.');
+	await expect(page.locator('svg.blast')).toBeVisible();
 });
 
 test('the rules page shows seven pictures and leads to both boards', async ({ page }) => {
@@ -90,7 +56,7 @@ test('a wrong address says so and leads back to the board', async ({ page }) => 
 	expect(response!.status()).toBe(404);
 	await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
 	await page.getByRole('link', { name: 'Play atomic' }).tap();
-	await expect(status(page)).toContainText('Your move.');
+	await expect(status(page)).toContainText('Tap a white piece');
 });
 
 for (const [path, name] of [['/atomic', 'Atomic'], ['/play/atomic', 'Atomic'], ['/play/atomic/friend', 'Atomic for two']]) {
@@ -175,7 +141,7 @@ for (const path of ['/variants', '/chess', '/play/chess']) {
 		await page.setViewportSize({ width: 360, height: 640 });
 		await logo.tap();
 		await expect(page).toHaveURL('/');
-		await expect(status(page)).toContainText('Your move.');
+		await expect(status(page)).toContainText('Tap a white piece');
 	});
 }
 

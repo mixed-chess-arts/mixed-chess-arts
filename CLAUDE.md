@@ -8,7 +8,7 @@ Read `design/README.md`, then look at `design/screenshots/`, before writing any 
 
 A visitor who has never heard of a variant is playing it within one tap. No account.
 
-1. **Home page** with a live atomic board they can play straight away
+1. **Home page** with a live board they can play straight away: a quick win in the game they most likely know, atomic in English
 2. **A page for each variant:** short rules and a "Play" button
 3. **Play the computer**, starting very easy
 4. **Puzzle of the day**
@@ -65,7 +65,7 @@ Keep dependencies to these unless there is a clear reason.
 - **Content policy.** It is in `vite.config.ts`, and the other security headers are in `static/_headers`. It has to allow `unsafe-eval`, because ffish builds functions from text. Anything new from another site needs adding there, or browsers block it.
 - **Changing language needs a full load.** A game in progress keeps the words it started with, so the language links use `data-sveltekit-reload`.
 - **Names that stay the same in every language**, such as ffish, need `translate="no"`, or the made-up language test reports them.
-- **Those headers can block YouTube embeds.** Send them only on the play pages. A page only gets them on a full load, so links into and out of play pages need `data-sveltekit-reload`. The home page board therefore uses ffish plus a simple built-in opponent, not the engine.
+- **Those headers can block YouTube embeds.** Send them only on the play pages. A page only gets them on a full load, so links into and out of play pages need `data-sveltekit-reload`. The home page board therefore uses ffish and a position from `src/lib/puzzles/openings.ts`, not the engine.
 - **Load the engine only when a game starts.** Never on the home or rules pages.
 - **The easiest level must be beatable by a child.** Low engine skill is still too strong, so mix in random legal moves.
 - **Lichess puzzle database:** the position given is one move before the puzzle starts. Play the first move, then show the board. Use the free database download, not their API.

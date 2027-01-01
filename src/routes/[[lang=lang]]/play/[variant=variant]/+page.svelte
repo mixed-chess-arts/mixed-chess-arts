@@ -15,7 +15,7 @@
 <Head title={t.variants[variant]} description={text.playIntro} image={variant} />
 
 <main id="main" tabindex="-1">
-	<Table {variant} computer="engine">
+	<Table {variant} computer>
 		{#snippet intro()}
 			<h1 class="with-symbol"><img src={symbols[variant]} alt="" width="100" height="100" />{t.variants[variant]}</h1>
 			<p>{text.playIntro}</p>

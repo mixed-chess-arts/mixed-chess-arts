@@ -704,12 +704,17 @@ export const en = {
 
 	notFound: { title: 'Page not found', text: 'There is nothing at this address.' },
 	broken: { title: 'Something went wrong', text: 'This page did not load. Please try again.' },
-	errorActions: { play: 'Play atomic' },
 
 	home: {
 		description: 'Play atomic chess in your browser, free and with no account. Every capture explodes.',
 		headline: ['Seven variants.', 'Two fighters.'],
 		hint: 'This is atomic. You are White. Capture next to the black king to blow him up.',
+		/** For every first game but atomic. */
+		mateHint: (name: string, moves: number, _variant: VariantId) => `This is ${name.toLowerCase()}. You are White. Checkmate in ${numbers[moves]}.`,
+		wrong: 'Not that one. Try another move.',
+		shown: 'That was the answer.',
+		pitch: 'You know this one. Now try one you don’t.',
+		full: 'Play a full game',
 		about: 'Pick your best variant, then survive theirs. Mixed Chess Arts puts players from different chess traditions in one match.',
 		discord: 'Join the Discord'
 	},
@@ -725,7 +730,7 @@ export const en = {
 		wrong: (moves: number) => `Not that one. Look for checkmate in ${numbers[moves]}.`,
 		right: 'Yes. Keep going.',
 		next: (solver: Side) => `${sideName[other[solver]]} replied. What now?`,
-		hinted: (piece: string, square: string) => `Move the ${piece} on ${square}.`,
+		hinted: (piece: string, square: string | null) => (square ? `Move the ${piece} on ${square}.` : `Drop the captured ${piece}.`),
 		showing: 'Here is the answer.',
 		solved: (wrong: number, hinted: boolean) => {
 			const how = wrong ? ` after ${wrong} wrong ${wrong === 1 ? 'move' : 'moves'}` : hinted ? ' with a hint' : ' first try';

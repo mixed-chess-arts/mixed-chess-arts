@@ -1,30 +1,30 @@
 <script lang="ts">
-	import Table from '#lib/play/Table.svelte';
+	import FirstGame from '#lib/play/FirstGame.svelte';
 	import { discordUrl } from '#lib/site/links.ts';
 	import Head from '#lib/site/Head.svelte';
-	import { to, words } from '#lib/text/index.ts';
+	import { lang, to, words } from '#lib/text/index.ts';
+	import { firstGames } from '#lib/variants/first.ts';
 
 	const t = $derived(words());
 </script>
 
-<Head description={t.home.description} image="home" />
+<!-- Only some languages start with atomic. -->
+<Head description={firstGames[lang()].first === 'atomic' ? t.home.description : t.share.home} image="home" />
 
 <main id="main" tabindex="-1">
-	<Table variant="atomic" computer="simple">
-		{#snippet intro()}
+	<FirstGame>
+		{#snippet title()}
 			<h1>
 				{#each t.home.headline as line (line)}<span>{line} </span>{/each}
 			</h1>
-			<p>{t.home.hint}</p>
 		{/snippet}
 		{#snippet extra()}
+			<p class="about">{t.home.about}</p>
 			<div class="actions">
-				<a class="action main" href={to('/atomic')}>{t.rules.atomic.how}</a>
 				<a class="action" href={discordUrl}>{t.home.discord}</a>
 			</div>
-			<p class="about">{t.home.about}</p>
 		{/snippet}
-	</Table>
+	</FirstGame>
 
 	<section aria-labelledby="variants">
 		<div>
@@ -62,7 +62,7 @@
 	}
 
 	.about {
-		margin-top: 24px;
+		margin: 12px 0 16px;
 	}
 
 	.actions .action {

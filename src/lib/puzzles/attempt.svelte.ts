@@ -1,8 +1,12 @@
 import { describeMove } from '#lib/board/describe.ts';
 import type { Text } from '#lib/text/en.ts';
-import type { Game, Move, Rules, Side } from '#lib/rules/index.ts';
+import type { Blast, Game, Move, Rules, Side } from '#lib/rules/index.ts';
+import { parseMove } from '#lib/rules/moves.ts';
 import { piecesIn } from '#lib/rules/position.ts';
 import type { Puzzle } from './index.ts';
+
+/** What an attempt needs to know about a puzzle. */
+type Task = Pick<Puzzle, 'variant' | 'position' | 'solution' | 'setup'>;
 
 export interface Snapshot {
 	fen: string;
@@ -11,6 +15,8 @@ export interface Snapshot {
 	moves: Move[];
 	lastMove: Move | null;
 	check: boolean;
+	/** Atomic: the explosion the last move caused. */
+	blast: Blast | null;
 	/** What just happened, in words, for people who can't see the board. */
 	news: string;
 }
@@ -27,7 +33,7 @@ export class Attempt {
 	readonly solver: Side;
 	readonly #text: Text;
 	readonly #rules: Rules;
-	readonly #puzzle: Puzzle;
+	readonly #puzzle: Task;
 	readonly #answer: string[];
 	#game: Game;
 	/** Which move of the answer comes next. */
@@ -39,10 +45,10 @@ export class Attempt {
 	message: Message = $state('watch');
 	wrong = $state(0);
 	hinted = $state(false);
-	/** The piece to move, once a hint has been asked for. */
-	hint: { square: string; piece: string } | null = $state.raw(null);
+	/** The piece to move, once a hint has been asked for. A piece to drop has no square. */
+	hint: { square: string | null; piece: string } | null = $state.raw(null);
 
-	constructor(text: Text, rules: Rules, puzzle: Puzzle) {
+	constructor(text: Text, rules: Rules, puzzle: Task) {
 		this.#text = text;
 		this.#rules = rules;
 		this.#puzzle = puzzle;
@@ -57,8 +63,8 @@ export class Attempt {
 		this.hint = null;
 		const last = this.#next === this.#answer.length - 1;
 		const status = this.#game.status();
-		// At the end any checkmate will do. Before that there is only one right move.
-		const right = uci === this.#answer[this.#next] || (last && status.over && status.reason === 'checkmate');
+		// At the end any win will do. Before that, only one move is right.
+		const right = uci === this.#answer[this.#next] || (last && status.over && status.winner === this.solver);
 		if (!right) {
 			this.wrong++;
 			this.#show('waiting', 'wrong');
@@ -80,8 +86,9 @@ export class Attempt {
 
 	askHint(): void {
 		if (this.phase !== 'solving') return;
-		const square = this.#answer[this.#next].slice(0, 2);
-		this.hint = { square, piece: piecesIn(this.#game.fen()).get(square)!.toLowerCase() };
+		const move = parseMove(this.#answer[this.#next]);
+		if (move.kind === 'pass') return;
+		this.hint = move.kind === 'drop' ? { square: null, piece: move.piece } : { square: move.from, piece: piecesIn(this.#game.fen()).get(move.from)! };
 		this.hinted = true;
 		this.message = 'hint';
 	}
@@ -159,6 +166,7 @@ export class Attempt {
 			moves: phase === 'solving' ? game.legalMoves() : [],
 			lastMove: game.lastMove(),
 			check: game.status().check,
+			blast: game.lastBlast(),
 			news: this.#news
 		};
 	}

@@ -93,7 +93,7 @@
 				moves={attempt.now.moves}
 				check={attempt.now.check}
 				lastMove={attempt.now.lastMove}
-				ring={attempt.hint?.square}
+				ring={attempt.hint?.square ?? undefined}
 				orientation={attempt.solver}
 				onmove={(uci) => attempt?.play(uci)}
 			/>

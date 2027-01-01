@@ -676,12 +676,18 @@ const text: Text = {
 
 	notFound: { title: 'ページが見つかりません', text: 'このアドレスには何もありません。' },
 	broken: { title: '問題が起きました', text: 'ページを読みこめませんでした。もう一度お試しください。' },
-	errorActions: { play: 'アトミックチェスで遊ぶ' },
 
 	home: {
 		description: 'アトミックチェスをブラウザで。無料、登録不要。駒を取るたびに爆発します。',
 		headline: ['7つの種目。', '2人の勝負。'],
 		hint: 'これはアトミックチェス。あなたは白です。黒のキングのとなりで駒を取り、爆発させましょう。',
+		mateHint: (name, moves, variant) =>
+			// Shogi problems count both sides' moves.
+			`${name}です。あなたは白。${variant === 'shogi' ? `${moves * 2 - 1}手詰め` : `${moves}手でチェックメイト`}です。`,
+		wrong: 'その手ではありません。別の手を探しましょう。',
+		shown: 'これが答えです。',
+		pitch: 'これは知っているゲーム。次は、知らないゲームに挑戦しましょう。',
+		full: '最初から対局する',
 		about: '得意な種目を選び、相手の種目を耐えぬく。Mixed Chess Arts は、異なる伝統のプレイヤーが1つの試合で戦う場です。',
 		discord: 'Discord に参加'
 	},
@@ -697,7 +703,7 @@ const text: Text = {
 		wrong: (moves) => `その手ではありません。${moves}手でのチェックメイトを探しましょう。`,
 		right: '正解。続けましょう。',
 		next: (solver) => `${sideName[other[solver]]}が応じました。次の手は？`,
-		hinted: (piece, square) => `${square} の${piece}を動かしましょう。`,
+		hinted: (piece, square) => (square ? `${square} の${piece}を動かしましょう。` : `持ち駒の${piece}を打ちましょう。`),
 		showing: '答えはこうです。',
 		solved: (wrong, hinted) => {
 			const how = wrong ? `${wrong}回まちがえて解けました` : hinted ? 'ヒントを使って解けました' : '一発で解けました';

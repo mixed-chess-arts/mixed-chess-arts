@@ -680,12 +680,16 @@ const text: Text = {
 
 	notFound: { title: '페이지를 찾을 수 없습니다', text: '이 주소에는 아무것도 없습니다.' },
 	broken: { title: '문제가 생겼습니다', text: '페이지를 불러오지 못했습니다. 다시 시도해 주세요.' },
-	errorActions: { play: '아토믹 체스 두기' },
 
 	home: {
 		description: '브라우저에서 아토믹 체스를 두어 보세요. 무료이고, 가입도 필요 없습니다. 기물을 잡을 때마다 폭발합니다.',
 		headline: ['일곱 가지 종목.', '두 사람의 승부.'],
 		hint: '아토믹 체스입니다. 당신은 백입니다. 흑 킹 옆에서 기물을 잡아 폭발시키세요.',
+		mateHint: (name, moves, variant) => `${name}입니다. 당신은 백입니다. ${moves}수 안에 ${josa(checkmate(variant), '으로', '로')} 이기세요.`,
+		wrong: '그 수가 아닙니다. 다른 수를 찾아보세요.',
+		shown: '이것이 정답입니다.',
+		pitch: '이 게임은 이미 아시네요. 이제 모르는 게임에 도전해 보세요.',
+		full: '처음부터 두기',
 		about: '가장 자신 있는 종목을 고르고, 상대의 종목에서 살아남으세요. Mixed Chess Arts는 서로 다른 전통의 선수들이 한 경기에서 겨루는 곳입니다.',
 		discord: 'Discord 참여하기'
 	},
@@ -701,7 +705,7 @@ const text: Text = {
 		wrong: (moves) => `그 수가 아닙니다. ${moves}수 메이트를 찾아보세요.`,
 		right: '맞습니다. 계속하세요.',
 		next: (solver) => `${josa(sideName[other[solver]], '이', '가')} 응수했습니다. 다음 수는?`,
-		hinted: (piece, square) => `${square}의 ${josa(piece, '을', '를')} 움직이세요.`,
+		hinted: (piece, square) => (square ? `${square}의 ${josa(piece, '을', '를')} 움직이세요.` : `잡은 ${josa(piece, '을', '를')} 놓으세요.`),
 		showing: '정답은 이렇습니다.',
 		solved: (wrong, hinted) => {
 			const how = wrong ? `${wrong}번 틀린 뒤 풀었습니다` : hinted ? '힌트를 보고 풀었습니다' : '한 번에 풀었습니다';

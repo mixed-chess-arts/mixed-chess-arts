@@ -13,14 +13,13 @@
 	import { number, words } from '#lib/text/index.ts';
 	import { pieceName } from '#lib/text/pieces.ts';
 	import { Match } from './match.svelte.ts';
-	import { chooseMove } from './opponent.ts';
 
 	const t = $derived(words());
 	interface Props {
 		/** Fixed for the life of the component. Moving to another variant is a full page load. */
 		variant: BoardVariant;
-		/** `engine` works only on pages under /play. Leave out for two people sharing the screen. */
-		computer?: 'simple' | 'engine';
+		/** Play the computer. It works only on pages under /play. Leave out for two people sharing the screen. */
+		computer?: boolean;
 		// A snippet is a piece of markup passed in by the parent, like a render prop.
 		intro: Snippet;
 		extra?: Snippet;
@@ -55,7 +54,7 @@
 		failed = false;
 		try {
 			const rules = await loadRules();
-			if (!closed) match = new Match(t, rules, variant, computer && { side: 'black', choose: computer === 'engine' ? askEngine : (game) => chooseMove(game) });
+			if (!closed) match = new Match(t, rules, variant, computer ? { side: 'black', choose: askEngine } : undefined);
 		} catch (error) {
 			console.error(error);
 			failed = true;
@@ -208,7 +207,7 @@
 				<button type="button" class={{ main: over }} aria-disabled={!match?.now.lastMove} onclick={newGame}>
 					{t.play.newGame}
 				</button>
-				{#if computer === 'engine'}
+				{#if computer}
 					<button type="button" disabled={!match} onclick={swapSides}>{t.play.playAs(match?.computer ?? 'black')}</button>
 				{/if}
 			{/if}
@@ -226,7 +225,7 @@
 				</div>
 			</fieldset>
 		{/if}
-		{#if computer === 'engine'}
+		{#if computer}
 			<!-- A new level counts from the computer's next move, so there is no need to start again. -->
 			<fieldset>
 				<legend>{t.play.level}</legend>

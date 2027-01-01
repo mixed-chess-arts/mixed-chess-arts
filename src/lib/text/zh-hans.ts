@@ -673,12 +673,16 @@ const text: Text = {
 
 	notFound: { title: '找不到这个页面', text: '这个网址没有内容。' },
 	broken: { title: '出错了', text: '页面没有加载成功，请再试一次。' },
-	errorActions: { play: '下原子棋' },
 
 	home: {
 		description: '在浏览器里下原子棋，免费，不用注册。每次吃子都会爆炸。',
 		headline: ['七大棋种，', '两人对决。'],
 		hint: '这是原子棋，你是白方。在黑王旁边吃子，把它炸掉。',
+		mateHint: (name, moves) => `这是${name}，你是白方。${numbers[moves]}步杀。`,
+		wrong: '不是这一步，再试试。',
+		shown: '这就是答案。',
+		pitch: '这种棋你会。现在试试没下过的。',
+		full: '下一整局',
 		about: '选出你最拿手的棋种，再闯过对手的。Mixed Chess Arts 让不同棋类的高手在同一场比赛里较量。',
 		discord: '加入 Discord'
 	},
@@ -694,7 +698,7 @@ const text: Text = {
 		wrong: (moves) => `不是这一步。找找${numbers[moves]}步杀。`,
 		right: '对了，继续。',
 		next: (solver) => `${sideName[other[solver]]}应了一步。接下来呢？`,
-		hinted: (piece, square) => `走 ${square} 的${piece}。`,
+		hinted: (piece, square) => (square ? `走 ${square} 的${piece}。` : `打入持驹${piece}。`),
 		showing: '答案是这样的。',
 		solved: (wrong, hinted) => {
 			const how = wrong ? `走错 ${wrong} 次后解开了` : hinted ? '看了提示，解开了' : '一次就解开了';

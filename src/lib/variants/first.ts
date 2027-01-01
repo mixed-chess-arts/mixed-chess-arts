@@ -1,9 +1,10 @@
+import type { OpeningVariant } from '#lib/puzzles/openings.ts';
 import type { Lang } from '#lib/text/languages.ts';
 import type { PlayableVariant } from './playable.ts';
 
 interface FirstGame {
-	/** What the home page opens on: the game a visitor most likely knows. */
-	first: PlayableVariant;
+	/** What the home page opens on: the game a visitor most likely knows. openings.ts has its position. */
+	first: OpeningVariant;
 	/** What to try after winning it. */
 	next: PlayableVariant;
 }

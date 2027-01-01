@@ -674,12 +674,16 @@ const text: Text = {
 
 	notFound: { title: 'Không tìm thấy trang', text: 'Không có gì ở địa chỉ này.' },
 	broken: { title: 'Đã có lỗi', text: 'Trang này không tải được. Hãy thử lại.' },
-	errorActions: { play: 'Chơi cờ nguyên tử' },
 
 	home: {
 		description: 'Chơi cờ nguyên tử trên trình duyệt, miễn phí và không cần tài khoản. Mỗi lần ăn quân đều gây nổ.',
 		headline: ['Bảy môn cờ.', 'Hai đấu thủ.'],
 		hint: 'Đây là cờ nguyên tử. Bạn cầm quân Trắng. Hãy ăn quân ngay cạnh Vua đen để cho nổ Vua.',
+		mateHint: (name, moves) => `Đây là ${name.replace('Cờ', 'cờ')}. Bạn cầm quân Trắng. Chiếu hết trong ${moves} nước.`,
+		wrong: 'Không phải nước đó. Hãy thử nước khác.',
+		shown: 'Đó là đáp án.',
+		pitch: 'Môn này bạn biết rồi. Giờ hãy thử môn bạn chưa biết.',
+		full: 'Chơi cả ván',
 		about: 'Chọn môn cờ bạn giỏi nhất, rồi trụ vững ở môn của đối thủ. Mixed Chess Arts đưa kỳ thủ từ nhiều truyền thống cờ vào cùng một trận đấu.',
 		discord: 'Tham gia Discord'
 	},
@@ -695,7 +699,7 @@ const text: Text = {
 		wrong: (moves) => `Không phải nước đó. Hãy tìm cách chiếu hết trong ${moves} nước.`,
 		right: 'Đúng rồi. Tiếp tục nhé.',
 		next: (solver) => `${sideName[other[solver]]} đã đáp lại. Tiếp theo là gì?`,
-		hinted: (piece, square) => `Hãy đi ${piece} ở ${square}.`,
+		hinted: (piece, square) => (square ? `Hãy đi ${piece} ở ${square}.` : `Hãy thả ${piece} bắt được.`),
 		showing: 'Đây là đáp án.',
 		solved: (wrong, hinted) => {
 			const how = wrong ? `Bạn đã giải được sau ${wrong} nước sai` : hinted ? 'Bạn đã giải được nhờ gợi ý' : 'Bạn đã giải được ngay lần đầu';

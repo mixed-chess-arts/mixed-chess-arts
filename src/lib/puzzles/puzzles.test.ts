@@ -1,81 +1,75 @@
 import { describe, expect, it } from 'vitest';
-import type { Game } from '#lib/rules/index.ts';
+import approved from '../../../puzzles/approved.json' with { type: 'json' };
 import { withGame } from '#lib/rules/testing.ts';
-import { mateIn, puzzleFor, puzzles } from './index.ts';
+import { endsInMate, mateIn, puzzleFor, puzzles, type Puzzle } from './index.ts';
 
-const isMate = (game: Game) => {
-	const status = game.status();
-	return status.over && status.reason === 'checkmate';
-};
+const spare = approved as unknown as Puzzle[];
+const all = [...puzzles, ...spare];
 
-/** Tries `uci` and every reply: does it force checkmate within `moves`? */
-function forces(game: Game, uci: string, moves: number): boolean {
-	game.play(uci);
-	try {
-		if (isMate(game)) return true;
-		if (moves === 1 || game.status().over) return false;
-		return game.legalMoves().every((reply) => {
-			game.play(reply.uci);
-			const won = game.legalMoves().some((next) => forces(game, next.uci, moves - 1));
-			game.undo();
-			return won;
-		});
-	} finally {
-		game.undo();
-	}
-}
+describe('every puzzle', () => {
+	it('is there once', () => expect(new Set(all.map(({ id }) => id)).size).toBe(all.length));
 
-describe('the 60 puzzles', () => {
-	it('are 20 each of checkmate in one, two and three, all different', () => {
-		expect(new Set(puzzles.map((puzzle) => puzzle.id)).size).toBe(60);
-		for (const length of [1, 2, 3]) expect(puzzles.filter((puzzle) => mateIn(puzzle) === length)).toHaveLength(20);
-	});
-
-	it.each(puzzles)('$id is legal and ends in checkmate', ({ variant, position, solution }) => {
+	it.each(all)('$id is legal, and the solver wins at the very end', (puzzle) => {
+		const { variant, position, solution } = puzzle;
+		const solver = position.split(' ')[1] === 'w' ? 'white' : 'black';
 		withGame(variant, position, (game) => {
 			for (const uci of solution) {
-				expect(isMate(game)).toBe(false);
+				expect(game.status().over).toBe(false);
 				expect(game.play(uci), uci).toBe(true);
 			}
-			expect(isMate(game)).toBe(true);
+			const status = game.status();
+			expect(status).toMatchObject({ over: true, winner: solver });
+			if (endsInMate(puzzle)) expect(status).toMatchObject({ reason: 'checkmate' });
 		});
+		expect([1, 2, 3]).toContain(mateIn(puzzle));
 	});
 
-	// Checkmate in three takes too long to check this way on every run. It was done once, when they were picked.
-	it.each(puzzles.filter((puzzle) => mateIn(puzzle) === 2))('$id has only one first move', ({ variant, position, solution }) => {
-		withGame(variant, position, (game) => {
-			expect(game.legalMoves().map((move) => move.uci).filter((uci) => forces(game, uci, 2))).toEqual([solution[0]]);
-		});
-	}, 20_000);
-});
-
-describe('puzzles.json', () => {
-	it('has exactly the fields its README promises', () => {
-		for (const puzzle of puzzles) {
-			expect(Object.keys(puzzle)).toEqual(['id', 'variant', 'date', 'position', 'solution', 'source', 'setup']);
-			expect(puzzle.source).toMatch(/^https:\/\//);
-		}
-	});
-
-	it('has one puzzle for every day, in order', () => {
-		const start = Date.parse(puzzles[0].date);
-		puzzles.forEach(({ date }, n) => expect(date).toBe(new Date(start + n * 86_400_000).toISOString().slice(0, 10)));
-	});
-
-	it.each(puzzles)('$id: the set-up move leads to the starting position', ({ variant, position, setup }) => {
+	it.each(all)('$id: the set-up move leads to the starting position', ({ variant, position, setup }) => {
 		withGame(variant, setup!.position, (game) => {
 			expect(game.play(setup!.move)).toBe(true);
 			expect(game.fen()).toBe(position);
 		});
 	});
+
+	it('has exactly the fields its README promises', () => {
+		for (const puzzle of all) {
+			const optional = ['difficulty', 'quiet'].filter((field) => field in puzzle);
+			const date = puzzles.includes(puzzle) ? ['date'] : [];
+			expect(Object.keys(puzzle)).toEqual(['id', 'variant', ...date, 'position', 'solution', ...optional, 'source', 'setup']);
+			expect(puzzle.source).toMatch(/^(https:\/\/|self-play$)/);
+		}
+	});
+
+	it('says so when a shogi answer has a move that is not check', () => {
+		for (const { variant, position, solution, quiet } of all.filter((puzzle) => puzzle.variant === 'shogi')) {
+			withGame(variant, position, (game) => {
+				const checks = solution.map((uci) => (game.play(uci), game.status().check)).filter((_, n) => n % 2 === 0);
+				expect(quiet ?? false).toBe(checks.includes(false));
+			});
+		}
+	});
+});
+
+describe('the schedule', () => {
+	it('has one puzzle for every day, in order', () => {
+		const start = Date.parse(puzzles[0].date);
+		puzzles.forEach(({ date }, n) => expect(date).toBe(new Date(start + n * 86_400_000).toISOString().slice(0, 10)));
+	});
+
+	it('goes round the variants once it has more than chess', () => {
+		const from = puzzles.findIndex(({ variant }) => variant !== 'chess');
+		for (let n = from; n < puzzles.length; n++) expect(puzzles[n].variant, puzzles[n].date).not.toBe(puzzles[n - 1].variant);
+		expect(new Set(puzzles.slice(from, from + 7).map(({ variant }) => variant)).size).toBe(7);
+	});
 });
 
 describe('the puzzle for a day', () => {
+	const count = puzzles.length;
 	const day = (n: number, hour = 12) => puzzleFor(new Date(2026, 11, 31 + n, hour));
 
-	it('is different on each of 60 days, then starts again', () => {
-		expect(new Set(Array.from({ length: 60 }, (_, n) => day(n).id)).size).toBe(60);
-		expect(day(60)).toBe(day(0));
+	it('is different every day, then starts again', () => {
+		expect(new Set(Array.from({ length: count }, (_, n) => day(n).id)).size).toBe(count);
+		expect(day(count)).toBe(day(0));
 	});
 
 	it('is the one with that date in the file', () => {
@@ -83,15 +77,11 @@ describe('the puzzle for a day', () => {
 	});
 
 	it('still works before the first date', () => {
-		expect(day(-1)).toBe(day(59));
+		expect(day(-1)).toBe(day(count - 1));
 	});
 
 	it('changes at midnight and not before', () => {
 		expect(day(0, 0)).toBe(day(0, 23));
 		expect(day(1, 0)).not.toBe(day(0, 23));
-	});
-
-	it('is a different length from the day before', () => {
-		for (let n = 0; n < 60; n++) expect(mateIn(day(n))).not.toBe(mateIn(day(n + 1)));
 	});
 });

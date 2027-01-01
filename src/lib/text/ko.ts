@@ -656,7 +656,7 @@ const text: Text = {
 		home: '브라우저에서 일곱 가지 게임을 배우고 두어 보세요. 무료이고, 가입도 필요 없습니다.',
 		variantsTitle: '일곱 가지 종목',
 		variants: '아토믹 체스, 안티체스, 체스, 차투랑가, 샹치, 장기, 쇼기.',
-		puzzle: '실제 대국에서 가져온 문제를 날마다 하나씩. 체크메이트를 찾아보세요.'
+		puzzle: '일곱 가지 종목 중 하나에서 날마다 하나씩. 이기는 수를 찾아보세요.'
 	},
 
 	licences: {
@@ -671,7 +671,7 @@ const text: Text = {
 			rules: '모든 종목의 규칙을 판정합니다.',
 			board: '판을 그리고 기물을 움직입니다.',
 			engine: '함께 두는 컴퓨터입니다.',
-			puzzles: '오늘의 퍼즐에 쓰인 실제 대국입니다.',
+			puzzles: '오늘의 퍼즐 일부에 쓰인 실제 대국.',
 			font: '영문과 숫자의 글꼴입니다.',
 			characters: '전통 기물에 쓰인 글자입니다.',
 			pages: '페이지를 만듭니다.'
@@ -696,26 +696,28 @@ const text: Text = {
 
 	puzzle: {
 		title: '오늘의 퍼즐',
-		description: '실제 대국에서 가져온 체스 퍼즐을 날마다 하나씩. 체크메이트를 찾아보세요.',
-		teaser: '실제 대국에서 한 수에서 세 수면 체크메이트입니다. 날마다 새 문제가 나옵니다.',
+		description: '일곱 가지 종목 중 하나에서 날마다 새 퍼즐을. 이기는 수를 찾아보세요.',
+		teaser: '한 수에서 세 수면 이깁니다. 날마다 일곱 가지 종목 중 하나에서 새 문제가 나옵니다.',
 		solveToday: '오늘의 퍼즐 풀기',
-		goal: (solver, moves, mate) => `${sideName[solver]} 차례. ${mate ? `${moves}수 메이트.` : `${moves}수 안에 승리.`}`,
+		goal: (solver, moves, mate) => `${sideName[solver]} 차례. ${mate === 'janggi' ? `${moves}수 외통.` : mate ? `${moves}수 메이트.` : `${moves}수 안에 승리.`}`,
 		watch: (solver) => `${sideName[other[solver]]}의 수를 보세요.`,
 		start: (solver) => `${sideName[solver]} 기물을 누르고, 갈 곳을 누르세요.`,
-		wrong: (moves, mate) => `그 수가 아닙니다. ${mate ? `${moves}수 메이트를 찾아보세요.` : `${moves}수 안에 이기는 길을 찾아보세요.`}`,
+		wrong: (moves, mate) => `그 수가 아닙니다. ${mate === 'janggi' ? `${moves}수 외통을 찾아보세요.` : mate ? `${moves}수 메이트를 찾아보세요.` : `${moves}수 안에 이기는 길을 찾아보세요.`}`,
 		right: '맞습니다. 계속하세요.',
 		next: (solver) => `${josa(sideName[other[solver]], '이', '가')} 응수했습니다. 다음 수는?`,
 		hinted: (piece, square) => (square ? `${square}의 ${josa(piece, '을', '를')} 움직이세요.` : `잡은 ${josa(piece, '을', '를')} 놓으세요.`),
 		showing: '정답은 이렇습니다.',
 		solved: (wrong, hinted, mate) => {
 			const how = wrong ? `${wrong}번 틀린 뒤 풀었습니다` : hinted ? '힌트를 보고 풀었습니다' : '한 번에 풀었습니다';
-			return `${mate ? '체크메이트.' : '당신이 이겼습니다.'} ${how}. 내일 새 문제로 만나요.`;
+			return `${mate ? `${checkmate(mate)}.` : '당신이 이겼습니다.'} ${how}. 내일 새 문제로 만나요.`;
 		},
-		shown: (mate) => `${mate ? '체크메이트.' : '당신이 이겼습니다.'} 이것이 정답입니다. 내일 새 문제로 만나요.`,
+		shown: (mate) => `${mate ? `${checkmate(mate)}.` : '당신이 이겼습니다.'} 이것이 정답입니다. 내일 새 문제로 만나요.`,
 		hint: '힌트',
 		answer: '정답 보기',
 		again: '다시 하기',
-		source: 'Lichess의 실제 대국에서'
+		source: 'Lichess의 실제 대국에서',
+		selfPlay: '컴퓨터끼리 둔 대국에서',
+		quiet: '이 문제에는 장군이 아닌 수도 있습니다.'
 	},
 
 	variantsPage: {

@@ -680,7 +680,7 @@ export const en = {
 		home: 'Learn and play seven kinds of chess in your browser. Free, with no account.',
 		variantsTitle: 'Seven variants',
 		variants: 'Atomic, antichess, Western chess, chaturanga, xiangqi, janggi and shogi.',
-		puzzle: 'A new one every day, from a real game. Find the checkmate.'
+		puzzle: 'A new one every day, in one of seven variants. Find the win.'
 	},
 
 	licences: {
@@ -695,7 +695,7 @@ export const en = {
 			rules: 'Knows the rules of every variant.',
 			board: 'Draws the board and moves the pieces.',
 			engine: 'The computer you play against.',
-			puzzles: 'Real games behind the puzzle of the day.',
+			puzzles: 'Real games behind some of the daily puzzles.',
 			font: 'The typeface.',
 			characters: 'The characters on traditional pieces.',
 			pages: 'Puts the pages together.'
@@ -721,27 +721,33 @@ export const en = {
 
 	puzzle: {
 		title: 'Puzzle of the day',
-		description: 'A new chess puzzle every day, from a real game. Find the checkmate.',
-		teaser: 'A real game, and checkmate is one, two or three moves away. There is a new one every day.',
+		description: 'A new puzzle every day, in one of seven chess variants. Find the win.',
+		teaser: 'The win is one, two or three moves away. There is a new one every day, in any of the seven variants.',
 		solveToday: 'Solve today’s puzzle',
-		/** `mate` is false in atomic and antichess, which are not always won by checkmate. */
-		goal: (solver: Side, moves: number, mate: boolean) => `${sideName[solver]} to move. ${mate ? `Checkmate in ${numbers[moves]}.` : `Win in ${numbers[moves]}.`}`,
+		/**
+		 * `mate` is the variant, as some have their own word for checkmate. It is null in atomic and
+		 * antichess, which are not always won that way.
+		 */
+		goal: (solver: Side, moves: number, mate: VariantId | null) => `${sideName[solver]} to move. ${mate ? `Checkmate in ${numbers[moves]}.` : `Win in ${numbers[moves]}.`}`,
 		watch: (solver: Side) => `Watch ${sideName[other[solver]]}’s move.`,
 		start: (solver: Side) => `Tap a ${solver} piece, then tap where it goes.`,
-		wrong: (moves: number, mate: boolean) => `Not that one. ${mate ? `Look for checkmate in ${numbers[moves]}.` : `Look for a win in ${numbers[moves]}.`}`,
+		wrong: (moves: number, mate: VariantId | null) => `Not that one. ${mate ? `Look for checkmate in ${numbers[moves]}.` : `Look for a win in ${numbers[moves]}.`}`,
 		right: 'Yes. Keep going.',
 		next: (solver: Side) => `${sideName[other[solver]]} replied. What now?`,
 		hinted: (piece: string, square: string | null) => (square ? `Move the ${piece} on ${square}.` : `Drop the captured ${piece}.`),
 		showing: 'Here is the answer.',
-		solved: (wrong: number, hinted: boolean, mate: boolean) => {
+		solved: (wrong: number, hinted: boolean, mate: VariantId | null) => {
 			const how = wrong ? ` after ${wrong} wrong ${wrong === 1 ? 'move' : 'moves'}` : hinted ? ' with a hint' : ' first try';
 			return `${mate ? 'Checkmate.' : 'You win.'} Solved${how}. Come back tomorrow for a new one.`;
 		},
-		shown: (mate: boolean) => `${mate ? 'Checkmate.' : 'You win.'} That was the answer. Come back tomorrow for a new one.`,
+		shown: (mate: VariantId | null) => `${mate ? 'Checkmate.' : 'You win.'} That was the answer. Come back tomorrow for a new one.`,
 		hint: 'Hint',
 		answer: 'Show the answer',
 		again: 'Try again',
-		source: 'From a real game on Lichess'
+		source: 'From a real game on Lichess',
+		selfPlay: 'From a game the computer played against itself',
+		/** Shogi problems by tradition check on every move, so say when one does not. */
+		quiet: 'Not every move here is a check.'
 	},
 
 	variantsPage: {

@@ -649,7 +649,7 @@ const text: Text = {
 		home: '在瀏覽器裡學會七種棋。免費，不必註冊。',
 		variantsTitle: '七大棋種',
 		variants: '原子棋、有子必吃、西洋棋、恰圖蘭卡、象棋、韓國將棋和日本將棋。',
-		puzzle: '每天一題，來自真實對局。找出將死的走法。'
+		puzzle: '每天一題，出自七個棋種之一。找出致勝的走法。'
 	},
 
 	licences: {
@@ -664,7 +664,7 @@ const text: Text = {
 			rules: '判斷每個棋種的規則。',
 			board: '顯示棋盤，移動棋子。',
 			engine: '跟你對戰的電腦。',
-			puzzles: '每日謜題背後的真實對局。',
+			puzzles: '部分每日謎題所用的真實對局。',
 			font: '本站的英文字型。',
 			characters: '傳統棋子上的文字。',
 			pages: '組成網頁。'
@@ -689,8 +689,8 @@ const text: Text = {
 
 	puzzle: {
 		title: '每日謎題',
-		description: '每天一道西洋棋謎題，來自真實對局。找出將死的走法。',
-		teaser: '來自真實對局，一到三步就能將死對方。每天都有新題目。',
+		description: '每天一道謎題，出自七個棋種之一。找出致勝的走法。',
+		teaser: '一到三步就能獲勝。每天都有新題目，七個棋種都會出現。',
 		solveToday: '挑戰今天的謎題',
 		goal: (solver, moves, mate) => `${sideName[solver]}先走，${mate ? `${numbers[moves]}步殺棋。` : `${numbers[moves]}步獲勝。`}`,
 		watch: (solver) => `看${sideName[other[solver]]}怎麼走。`,
@@ -708,7 +708,9 @@ const text: Text = {
 		hint: '提示',
 		answer: '看答案',
 		again: '再試一次',
-		source: '來自 Lichess 上的真實對局'
+		source: '來自 Lichess 上的真實對局',
+		selfPlay: '來自電腦自我對弈的一局棋',
+		quiet: '這一題並非每步都是將軍。'
 	},
 
 	variantsPage: {

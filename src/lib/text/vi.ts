@@ -650,7 +650,7 @@ const text: Text = {
 		home: 'Học và chơi bảy môn cờ ngay trên trình duyệt. Miễn phí, không cần tài khoản.',
 		variantsTitle: 'Bảy môn cờ',
 		variants: 'Cờ nguyên tử, phản cờ vua, cờ vua, Saturanga, cờ tướng, Janggi và Shogi.',
-		puzzle: 'Mỗi ngày một câu đố từ ván cờ thật. Hãy tìm nước chiếu hết.'
+		puzzle: 'Mỗi ngày một câu, thuộc một trong bảy môn cờ. Hãy tìm nước thắng.'
 	},
 
 	licences: {
@@ -665,7 +665,7 @@ const text: Text = {
 			rules: 'Nắm luật của mọi môn cờ.',
 			board: 'Vẽ bàn cờ và di chuyển quân.',
 			engine: 'Máy đấu với bạn.',
-			puzzles: 'Các ván cờ thật dùng cho câu đố hằng ngày.',
+			puzzles: 'Những ván cờ thật dùng cho một số câu đố hằng ngày.',
 			font: 'Kiểu chữ của trang.',
 			characters: 'Chữ trên các quân cờ truyền thống.',
 			pages: 'Dựng nên các trang.'
@@ -690,8 +690,8 @@ const text: Text = {
 
 	puzzle: {
 		title: 'Câu đố hằng ngày',
-		description: 'Mỗi ngày một câu đố cờ vua từ ván cờ thật. Hãy tìm nước chiếu hết.',
-		teaser: 'Từ một ván cờ thật, chỉ còn một, hai hoặc ba nước là chiếu hết. Mỗi ngày có một câu mới.',
+		description: 'Mỗi ngày một câu đố mới, thuộc một trong bảy môn cờ. Hãy tìm nước thắng.',
+		teaser: 'Chỉ còn một, hai hoặc ba nước là thắng. Mỗi ngày có một câu mới, thuộc một trong bảy môn cờ.',
 		solveToday: 'Giải câu đố hôm nay',
 		goal: (solver, moves, mate) => `${sideName[solver]} đi trước. ${mate ? `Chiếu hết trong ${moves} nước.` : `Thắng trong ${moves} nước.`}`,
 		watch: (solver) => `Hãy xem nước đi của ${sideName[other[solver]]}.`,
@@ -709,7 +709,9 @@ const text: Text = {
 		hint: 'Gợi ý',
 		answer: 'Xem đáp án',
 		again: 'Thử lại',
-		source: 'Từ một ván cờ thật trên Lichess'
+		source: 'Từ một ván cờ thật trên Lichess',
+		selfPlay: 'Từ một ván máy tính tự chơi với chính mình',
+		quiet: 'Trong câu này, không phải nước nào cũng là nước chiếu.'
 	},
 
 	variantsPage: {

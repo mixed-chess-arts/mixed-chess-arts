@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { mateIn, puzzleFor, type Puzzle } from '../src/lib/puzzles/index.ts';
+import { endsInMate, mateIn, puzzleFor, puzzles, type Puzzle } from '../src/lib/puzzles/index.ts';
 import { en } from '../src/lib/text/en.ts';
 
 const status = (page: Page) => page.getByRole('status');
@@ -8,11 +8,12 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const square = (page: Page, name: string) => page.locator(`[data-square=${name}]`);
 const solver = (puzzle: Puzzle) => (puzzle.position.split(' ')[1] === 'w' ? 'white' : 'black');
 
-/** The first day from 1 January 2027 whose puzzle fits. */
+/** The first day from 1 January 2027 whose puzzle fits, on a board of eight by eight. */
 function dayWith(fits: (puzzle: Puzzle) => boolean): { date: Date; puzzle: Puzzle; moves: string[] } {
-	for (let n = 1; n <= 60; n++) {
+	for (let n = 1; n < puzzles.length; n++) {
 		const date = new Date(2027, 0, n, 12);
 		const puzzle = puzzleFor(date);
+		if (['xiangqi', 'janggi', 'shogi'].includes(puzzle.variant)) continue;
 		if (fits(puzzle) && puzzle.solution.every((uci) => uci.length === 4)) return { date, puzzle, moves: puzzle.solution };
 	}
 	throw new Error('No puzzle fits');
@@ -48,29 +49,72 @@ test.beforeEach(({ page }) => {
 	});
 });
 
-for (const length of [1, 2, 3]) {
-	for (const side of ['white', 'black']) {
-		test(`solves a checkmate in ${length} as ${side}`, async ({ page }) => {
-			const { date, moves } = dayWith((puzzle) => mateIn(puzzle) === length && solver(puzzle) === side);
-			await open(page, date);
-			const words = ['', 'one', 'two', 'three'][length];
-			await expect(page.getByText(`${side === 'white' ? 'White' : 'Black'} to move. Checkmate in ${words}.`)).toBeVisible();
-			for (let i = 0; i < moves.length; i += 2) {
-				await move(page, moves[i], side);
-				if (i < moves.length - 1) {
-					await expect(status(page)).toContainText('Yes. Keep going.');
-					await expect(status(page)).toContainText('What now?');
-					await page.waitForTimeout(300);
-				}
+for (const [length, side] of [[1, 'white'], [2, 'white'], [2, 'black'], [3, 'white'], [3, 'black']] as const) {
+	test(`solves a win in ${length} as ${side}`, async ({ page }) => {
+		const { date, puzzle, moves } = dayWith((each) => mateIn(each) === length && solver(each) === side);
+		await open(page, date);
+		const words = ['', 'one', 'two', 'three'][length];
+		const goal = endsInMate(puzzle) ? 'Checkmate' : 'Win';
+		await expect(page.getByText(`${side === 'white' ? 'White' : 'Black'} to move. ${goal} in ${words}.`)).toBeVisible();
+		for (let i = 0; i < moves.length; i += 2) {
+			await move(page, moves[i], side);
+			if (i < moves.length - 1) await expect(status(page)).toContainText('Yes. Keep going.');
+			if (i < moves.length - 2) {
+				await expect(status(page)).toContainText('What now?');
+				await page.waitForTimeout(300);
 			}
-			await expect(status(page)).toContainText('Solved first try.');
-			await expect(button(page, 'Hint')).toHaveCount(0);
-		});
+		}
+		await expect(status(page)).toContainText('Solved first try.');
+		await expect(button(page, 'Hint')).toHaveCount(0);
+	});
+}
+
+/** Plays any move by keyboard: drops, rank 10 and promotion too. */
+async function press(page: Page, uci: string) {
+	const [, drop, from, to, promotion] = /^(?:([A-Z])@|([a-i]\d+))([a-i]\d+)([a-z+]?)$/.exec(uci)!;
+	for (const target of [drop ? page.locator(`.hand button[data-hand=${drop.toLowerCase()}]:enabled`) : square(page, from), square(page, to)]) {
+		await target.focus();
+		await page.keyboard.press('Enter');
+		await page.waitForTimeout(150);
 	}
+	const choice = page.getByRole('dialog');
+	if (!(await choice.isVisible())) return;
+	const { yes, no } = en.board.promoteOr;
+	await choice.getByRole('button', { name: promotion === '+' ? yes : promotion ? en.pieces.chess[promotion as 'q'] : no, exact: true }).click();
+}
+
+for (const variant of ['atomic', 'antichess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'] as const) {
+	test(`every ${variant} puzzle can be solved, and fits a phone`, async ({ page }) => {
+		test.setTimeout(150_000);
+		for (const puzzle of puzzles.filter((each) => each.variant === variant)) {
+			await open(page, new Date(`${puzzle.date}T12:00`));
+			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+			await expect(page.getByText('Not every move here is a check.')).toHaveCount(puzzle.quiet ? 1 : 0);
+			await expect(page.getByText('From a game the computer played against itself')).toHaveCount(puzzle.source === 'self-play' ? 1 : 0);
+			for (let i = 0; i < puzzle.solution.length; i += 2) {
+				await press(page, puzzle.solution[i]);
+				if (i < puzzle.solution.length - 2) await expect(status(page), puzzle.id).toContainText('What now?');
+			}
+			await expect(status(page), puzzle.id).toContainText('Solved first try.');
+		}
+	});
+}
+
+for (const [lang, variant, goal] of [
+	['ja', 'shogi', '3手詰め'],
+	['ko', 'janggi', '2수 외통'],
+	['zh-hans', 'xiangqi', '两步杀']
+]) {
+	test(`${lang} has its own words for checkmate in ${variant}`, async ({ page }) => {
+		const puzzle = puzzles.find((each) => each.variant === variant && mateIn(each) === 2)!;
+		await page.clock.setFixedTime(new Date(`${puzzle.date}T12:00`));
+		await page.goto(`/${lang}/puzzle`);
+		await expect(page.locator('.goal')).toContainText(goal);
+	});
 }
 
 test('a wrong move is taken back, and a hint names the piece', async ({ page }) => {
-	const { date, puzzle, moves } = dayWith((each) => mateIn(each) === 2);
+	const { date, puzzle, moves } = dayWith((each) => each.variant === 'chess' && mateIn(each) === 2);
 	await open(page, date);
 	const before = await position(page);
 

@@ -1,166 +1,726 @@
 [
 	{
-		"id": "atomic-GOnS0amx-24",
-		"variant": "atomic",
-		"position": "rnb1k1nr/pp3ppp/2p5/1N6/5PPq/7N/PPPbK2P/R2Q1B1R w kq - 1 13",
+		"id": "lichess-1IiLA",
+		"variant": "chess",
+		"position": "2r5/4k1pp/p2b4/1p6/3Pq3/4PR1P/Q2K4/5R2 b - - 0 36",
 		"solution": [
-			"b5d6",
-			"e8d7",
-			"d6c8"
+			"d6b4",
+			"d2e2",
+			"c8c2",
+			"a2c2",
+			"e4c2"
 		],
-		"difficulty": 1,
-		"source": "https://lichess.org/game/GOnS0amx#24",
+		"source": "https://lichess.org/game/k0C8BJKW#71",
 		"setup": {
-			"position": "rnb1k1nr/pp3ppp/2p5/1N5q/5PP1/7N/PPPbK2P/R2Q1B1R b kq - 0 12",
-			"move": "h5h4"
+			"position": "2r5/4k1pp/p2b4/1p6/3Pq3/4Pb1P/Q2K1R2/5R2 w - - 8 36",
+			"move": "f2f3"
 		}
 	},
 	{
-		"id": "atomic-dIwINjnd-23",
-		"variant": "atomic",
-		"position": "rnb1k1nr/2p5/4p1pp/pp1qQp1B/3P1P1b/N5P1/PPPB3P/R3K1NR b KQkq - 3 12",
+		"id": "lichess-1XaWy",
+		"variant": "chess",
+		"position": "Q4R2/6p1/6kp/2r2q2/3p1P2/8/4PPK1/8 b - - 0 41",
 		"solution": [
-			"d5g2",
-			"e1c1",
-			"g2d2"
+			"f5g4",
+			"g2f1",
+			"c5c1"
 		],
-		"difficulty": 2,
-		"source": "https://lichess.org/game/dIwINjnd#23",
+		"source": "https://lichess.org/game/oewEapky#81",
 		"setup": {
-			"position": "rnb1k1nr/2p5/4p1pp/pp1q1p1B/3P1P1b/N5P1/PPPBQ2P/R3K1NR w KQkq - 2 12",
-			"move": "e2e5"
+			"position": "Q4R2/6p1/6kp/2r2q2/3p1n2/6P1/4PPK1/8 w - - 2 41",
+			"move": "g3f4"
 		}
 	},
 	{
-		"id": "atomic-9zqIElFn-18",
-		"variant": "atomic",
-		"position": "r1b1kb1r/pp1p1pp1/2n1p2p/qB1P2B1/2p1P2P/1QP2P2/PP3nP1/RN2K1NR w KQkq - 0 10",
+		"id": "lichess-0Y9P3",
+		"variant": "chess",
+		"position": "7k/4R3/3p4/5Kp1/4P3/6rp/8/8 w - - 0 43",
 		"solution": [
-			"g5e7",
-			"c4b3",
-			"e7f8"
+			"f5g6",
+			"g3f3",
+			"e7e8",
+			"f3f8",
+			"e8f8"
 		],
-		"difficulty": 3,
-		"source": "https://lichess.org/game/9zqIElFn#18",
+		"source": "https://lichess.org/game/sWFUK8Xs/black#84",
 		"setup": {
-			"position": "r1b1kb1r/pp1p1pp1/2n1p2p/qBpP2B1/4P2P/1QP2P2/PP3nP1/RN2K1NR b KQkq - 2 9",
+			"position": "7k/4R3/3p4/5Kp1/4P2p/6r1/8/8 b - - 1 42",
+			"move": "h4h3"
+		}
+	},
+	{
+		"id": "lichess-1Yxpq",
+		"variant": "chess",
+		"position": "3r2k1/5p1p/6p1/1p1q4/8/1P1pQ1P1/P4P1P/3R1K2 b - - 1 31",
+		"solution": [
+			"d5h1"
+		],
+		"source": "https://lichess.org/game/eFNWPaCe#61",
+		"setup": {
+			"position": "3r2k1/Q4p1p/6p1/1p1q4/8/1P1p2P1/P4P1P/3R1K2 w - - 0 31",
+			"move": "a7e3"
+		}
+	},
+	{
+		"id": "lichess-1Fb6V",
+		"variant": "chess",
+		"position": "2rq2r1/pp1b1pkn/3bp3/3pN1p1/3P4/P1N1P3/1P4PP/1BR2RK1 w - - 0 21",
+		"solution": [
+			"f1f7",
+			"g7h8",
+			"f7h7"
+		],
+		"source": "https://lichess.org/game/8dqc2hPh/black#40",
+		"setup": {
+			"position": "2rq2r1/pp1b1pkQ/3bpn2/3pN1p1/3P4/P1N1P3/1P4PP/1BR2RK1 b - - 1 20",
+			"move": "f6h7"
+		}
+	},
+	{
+		"id": "lichess-1YBU1",
+		"variant": "chess",
+		"position": "rn2nrk1/pp3qpp/2pbR3/3p4/3P4/2N4B/PPP2PPP/R1BQ2K1 b - - 6 13",
+		"solution": [
+			"f7f2",
+			"g1h1",
+			"f2f1",
+			"d1f1",
+			"f8f1"
+		],
+		"source": "https://lichess.org/game/Y2wmIwpv#25",
+		"setup": {
+			"position": "rn2nrk1/pp3qpp/2pbR3/3p1B2/3P4/2N5/PPP2PPP/R1BQ2K1 w - - 5 13",
+			"move": "f5h3"
+		}
+	},
+	{
+		"id": "lichess-11RJ0",
+		"variant": "chess",
+		"position": "r1bqkbnr/pp3ppp/3p4/2p5/3pP3/1B3Q2/PPP2PPP/RNB2RK1 w kq - 0 8",
+		"solution": [
+			"f3f7"
+		],
+		"source": "https://lichess.org/game/KSII3VRt/black#14",
+		"setup": {
+			"position": "r1bqkbnr/ppp2ppp/3p4/8/3pP3/1B3Q2/PPP2PPP/RNB2RK1 b kq - 0 7",
+			"move": "c7c5"
+		}
+	},
+	{
+		"id": "lichess-11Yoi",
+		"variant": "chess",
+		"position": "r1b2rk1/p5pp/2p1q3/3pn3/N2Q1B1P/1P4P1/P4PK1/2R1R3 b - - 4 21",
+		"solution": [
+			"e6h3",
+			"g2g1",
+			"e5f3"
+		],
+		"source": "https://lichess.org/game/flWQJmdn#41",
+		"setup": {
+			"position": "r1b2rk1/p5pp/2p1q3/3pn3/N2Q3P/1P2B1P1/P4PK1/2R1R3 w - - 3 21",
+			"move": "e3f4"
+		}
+	},
+	{
+		"id": "lichess-0u8qV",
+		"variant": "chess",
+		"position": "5r1k/5Pp1/p6p/1p1B3Q/P7/4P3/1qr2PR1/n2K4 w - - 0 27",
+		"solution": [
+			"h5h6",
+			"g7h6",
+			"g2g8",
+			"f8g8",
+			"f7g8q"
+		],
+		"source": "https://lichess.org/game/fkEhOvrc/black#52",
+		"setup": {
+			"position": "5r1k/5Pp1/p4q1p/1p1B3Q/P7/4P3/1Pr2PR1/n2K4 b - - 1 26",
+			"move": "f6b2"
+		}
+	},
+	{
+		"id": "lichess-0iYsm",
+		"variant": "chess",
+		"position": "3r2k1/pp2ppbp/6p1/q2B1b2/3P4/2P1BQ1P/P4PP1/2KR3R b - - 0 17",
+		"solution": [
+			"a5c3"
+		],
+		"source": "https://lichess.org/game/Mmd6JkGL#33",
+		"setup": {
+			"position": "3r2k1/pp2ppbp/6p1/q2B1b2/3P4/2r1BQ1P/PP3PP1/2KR3R w - - 0 17",
+			"move": "b2c3"
+		}
+	},
+	{
+		"id": "lichess-1HcuU",
+		"variant": "chess",
+		"position": "r5rk/p1R3pp/4p3/8/3P1N2/6QP/Pn3PPK/4q3 w - - 0 29",
+		"solution": [
+			"f4g6",
+			"h7g6",
+			"g3h4"
+		],
+		"source": "https://lichess.org/game/gsSTJf5x/black#56",
+		"setup": {
+			"position": "r5rk/p1R3pp/4p3/8/3P1N2/6QP/Pn3PPK/1q2B3 b - - 1 28",
+			"move": "b1e1"
+		}
+	},
+	{
+		"id": "lichess-0HKDn",
+		"variant": "chess",
+		"position": "5k1r/1pQnp1b1/p1p5/5b2/3P4/2N2P2/PPP3Pr/R1B2RK1 b - - 0 18",
+		"solution": [
+			"g7d4",
+			"c1e3",
+			"d4e3",
+			"f1f2",
+			"h2h1"
+		],
+		"source": "https://lichess.org/game/e2zInLJx#35",
+		"setup": {
+			"position": "5k1r/1pQnp1b1/p1p5/5b2/3P4/2N5/PPP2PPr/R1B2RK1 w - - 0 18",
+			"move": "f2f3"
+		}
+	},
+	{
+		"id": "lichess-0DE8N",
+		"variant": "chess",
+		"position": "2r3r1/pp3p1k/1qn1pB2/3pPbQp/P2P3P/2P5/5PP1/R4RK1 w - - 0 24",
+		"solution": [
+			"g5h5"
+		],
+		"source": "https://lichess.org/game/JICKJdE6/black#46",
+		"setup": {
+			"position": "2r3r1/pp3p1k/1qn1pBp1/3pPbQB/P2P3P/2P5/5PP1/R4RK1 b - - 0 23",
+			"move": "g6h5"
+		}
+	},
+	{
+		"id": "lichess-07KFG",
+		"variant": "chess",
+		"position": "1k5r/ppp3p1/3bQ3/3pB2r/3P4/2P2RP1/P1P1q1B1/5RK1 b - - 1 22",
+		"solution": [
+			"h5h1",
+			"g2h1",
+			"e2h2"
+		],
+		"source": "https://lichess.org/game/qrEPuKVR#43",
+		"setup": {
+			"position": "1k5r/ppp3p1/3bQ3/3pB2r/3P4/2P2RP1/P1P1q1B1/R5K1 w - - 0 22",
+			"move": "a1f1"
+		}
+	},
+	{
+		"id": "lichess-1NI8S",
+		"variant": "chess",
+		"position": "6k1/p4p2/1b2pBp1/5q2/5Q2/8/5PK1/8 w - - 4 54",
+		"solution": [
+			"f4b8",
+			"b6d8",
+			"b8d8",
+			"g8h7",
+			"d8h8"
+		],
+		"source": "https://lichess.org/game/blT1nbU4/black#106",
+		"setup": {
+			"position": "6k1/p4p2/1b2pBp1/7q/5Q2/8/5PK1/8 b - - 3 53",
+			"move": "h5f5"
+		}
+	},
+	{
+		"id": "lichess-0s80I",
+		"variant": "chess",
+		"position": "8/KP1n2pk/7p/4n2P/3r4/8/P7/1RR5 b - - 2 48",
+		"solution": [
+			"d4a4"
+		],
+		"source": "https://lichess.org/game/cx1c77PS#95",
+		"setup": {
+			"position": "1K6/1P1n2pk/7p/4n2P/3r4/8/P7/1RR5 w - - 1 48",
+			"move": "b8a7"
+		}
+	},
+	{
+		"id": "lichess-0T05x",
+		"variant": "chess",
+		"position": "Q1R5/6pk/p3p2p/1p3p1r/7B/7K/4q2P/8 w - - 0 48",
+		"solution": [
+			"c8h8",
+			"h7g6",
+			"a8e8"
+		],
+		"source": "https://lichess.org/game/NH8Uow0L/black#94",
+		"setup": {
+			"position": "Q1R5/5ppk/p3p2p/1p5r/7B/7K/4q2P/8 b - - 13 47",
+			"move": "f7f5"
+		}
+	},
+	{
+		"id": "lichess-0MrSh",
+		"variant": "chess",
+		"position": "5rk1/4b3/p2p3Q/1p2n3/4R3/P7/1Pq2PPP/4R1K1 b - - 1 22",
+		"solution": [
+			"c2f2",
+			"g1h1",
+			"f2f1",
+			"e1f1",
+			"f8f1"
+		],
+		"source": "https://lichess.org/game/BRAHaR44#43",
+		"setup": {
+			"position": "5rk1/4b3/p2p3Q/1p2n3/4R3/P7/1Pq2PPP/3R2K1 w - - 0 22",
+			"move": "d1e1"
+		}
+	},
+	{
+		"id": "lichess-1QHe3",
+		"variant": "chess",
+		"position": "5r1k/p2Q3p/3p1p2/3P4/2p1P2q/6R1/P6P/7K w - - 4 35",
+		"solution": [
+			"d7g7"
+		],
+		"source": "https://lichess.org/game/yjMWNcNj/black#68",
+		"setup": {
+			"position": "5r1k/p2Q3p/3p1p1q/3P4/2p1P3/6R1/P6P/7K b - - 3 34",
+			"move": "h6h4"
+		}
+	},
+	{
+		"id": "lichess-0GrCZ",
+		"variant": "chess",
+		"position": "r5k1/6Bp/p1p3p1/2Nb2q1/2pQ4/5r2/PP4PP/R3R1K1 b - - 0 23",
+		"solution": [
+			"f3f1",
+			"e1f1",
+			"g5g2"
+		],
+		"source": "https://lichess.org/game/MEoSwc1p#45",
+		"setup": {
+			"position": "r5k1/6bp/p1p3p1/2NbB1q1/2pQ4/5r2/PP4PP/R3R1K1 w - - 0 23",
+			"move": "e5g7"
+		}
+	},
+	{
+		"id": "lichess-1RGJw",
+		"variant": "chess",
+		"position": "r3qr1k/ppp1N1pp/3n4/5p2/1P6/3Q3R/P1P3PP/5R1K w - - 0 27",
+		"solution": [
+			"h3h7",
+			"h8h7",
+			"d3h3",
+			"e8h5",
+			"h3h5"
+		],
+		"source": "https://lichess.org/game/H0onKhYi/black#52",
+		"setup": {
+			"position": "r3qr1k/ppp1N1pp/3n1p2/8/1P6/3Q3R/P1P3PP/5R1K b - - 6 26",
+			"move": "f6f5"
+		}
+	},
+	{
+		"id": "lichess-1Bb1D",
+		"variant": "chess",
+		"position": "4brk1/4b1p1/1RN5/q1Pp3p/3Bp3/4P3/2Q2PPP/6K1 b - - 0 31",
+		"solution": [
+			"a5e1"
+		],
+		"source": "https://lichess.org/game/9115HHtK#61",
+		"setup": {
+			"position": "4brk1/4b1p1/1Rp5/q1PpN2p/3Bp3/4P3/2Q2PPP/6K1 w - - 4 31",
+			"move": "e5c6"
+		}
+	},
+	{
+		"id": "lichess-17qYE",
+		"variant": "chess",
+		"position": "r3r1k1/pp2qppp/8/n2p4/P1pP4/2PQ2P1/1P2BPP1/2R1K2R w K - 0 19",
+		"solution": [
+			"d3h7",
+			"g8f8",
+			"h7h8"
+		],
+		"source": "https://lichess.org/game/unZSWRlV/black#36",
+		"setup": {
+			"position": "r3r1k1/pp2qppp/8/n1pp4/P2P4/2PQ2P1/1P2BPP1/2R1K2R b K - 1 18",
 			"move": "c5c4"
 		}
 	},
 	{
-		"id": "atomic-L5ybx1dW-32",
-		"variant": "atomic",
-		"position": "1k1r4/p1p1N1b1/1p1p1pP1/2n1p3/1P6/4P3/P1PP1P2/RNB1K3 w Q - 7 17",
+		"id": "lichess-10bpi",
+		"variant": "chess",
+		"position": "1k5q/p7/p1Q4p/5Bp1/1PP2p2/7P/4nPP1/7K b - - 0 40",
 		"solution": [
-			"e7c6",
-			"b8a8",
-			"c6a7"
+			"h8a1",
+			"f5b1",
+			"a1b1",
+			"h1h2",
+			"b1g1"
 		],
-		"difficulty": 1,
-		"source": "https://lichess.org/game/L5ybx1dW#32",
+		"source": "https://lichess.org/game/hIOeyfUf#79",
 		"setup": {
-			"position": "2kr4/p1p1N1b1/1p1p1pP1/2n1p3/1P6/4P3/P1PP1P2/RNB1K3 b Q - 6 16",
-			"move": "c8b8"
+			"position": "1k5q/p2Q4/p1p4p/5Bp1/1PP2p2/7P/4nPP1/7K w - - 0 40",
+			"move": "d7c6"
 		}
 	},
 	{
-		"id": "atomic-NlebpMEb-23",
-		"variant": "atomic",
-		"position": "rnb2knr/p4pN1/1pp1p1pp/8/1b5q/BPPP2PN/P4P1P/R2QKB1R b KQ - 0 12",
+		"id": "lichess-0JCCh",
+		"variant": "chess",
+		"position": "2b2k2/p3qp2/4pN1r/2NpP3/2nP3p/6R1/pr3PPK/R7 w - - 0 35",
 		"solution": [
-			"h4d4",
-			"d1f3",
-			"d4f2"
+			"g3g8"
 		],
-		"difficulty": 2,
-		"source": "https://lichess.org/game/NlebpMEb#23",
+		"source": "https://lichess.org/game/c8KnoHES/black#68",
 		"setup": {
-			"position": "rnb2knr/p4pN1/1pp1p1pp/8/1b5q/BPPP3N/P4PPP/R2QKB1R w KQ - 2 12",
-			"move": "g2g3"
+			"position": "2b2k1r/p3qp2/4pN1Q/2NpP3/2nP3p/6R1/pr3PPK/R7 b - - 1 34",
+			"move": "h8h6"
 		}
 	},
 	{
-		"id": "atomic-4LnjCObt-14",
-		"variant": "atomic",
-		"position": "r1bqkbnr/1p1p3p/4ppp1/8/8/4P2N/PPPP1PPP/R1B1KB1R w KQkq - 0 8",
+		"id": "lichess-0Qc7L",
+		"variant": "chess",
+		"position": "2r4k/6p1/5p1p/8/3B2n1/4PP2/2p1q1PP/Q1R1N1K1 b - - 0 39",
 		"solution": [
-			"f1b5",
-			"e8f7",
-			"h3f4",
-			"e6e5",
-			"f4g6"
-		],
-		"difficulty": 3,
-		"source": "https://lichess.org/game/4LnjCObt#14",
-		"setup": {
-			"position": "r1bqkbnr/pp1p3p/1Qn1ppp1/8/8/4P2N/PPPP1PPP/R1B1KB1R b KQkq - 3 7",
-			"move": "a7b6"
-		}
-	},
-	{
-		"id": "atomic-Vg9GBypT-33",
-		"variant": "atomic",
-		"position": "rn2r1Bk/pp4p1/2p4p/6B1/4Npn1/2P2P2/PP3bPP/3R1K1R b - - 5 17",
-		"solution": [
-			"g4e3",
-			"f1e2",
-			"e3d1"
-		],
-		"difficulty": 1,
-		"source": "https://lichess.org/game/Vg9GBypT#33",
-		"setup": {
-			"position": "rn2r1Bk/pp4p1/2p4p/6B1/4Npn1/2P2P2/PP3bPP/R4K1R w - - 4 17",
-			"move": "a1d1"
-		}
-	},
-	{
-		"id": "atomic-208ZQz6y-20",
-		"variant": "atomic",
-		"position": "rnbq1b1r/pp1pk2p/2p2p2/6p1/7Q/N3P3/PPPP1nPP/R1B1KB1R w KQ - 0 11",
-		"solution": [
-			"h4d4",
-			"f2d3",
-			"d4d7"
-		],
-		"difficulty": 2,
-		"source": "https://lichess.org/game/208ZQz6y#20",
-		"setup": {
-			"position": "rnbq1b1r/pp1pk2p/2p2p2/4pNp1/5P1Q/N3P3/PPPP1nPP/R1B1KB1R b KQ - 1 10",
-			"move": "e5f4"
-		}
-	},
-	{
-		"id": "atomic-cHMIIoTd-18",
-		"variant": "atomic",
-		"position": "r2k1b1r/pp2p1pp/5p2/1B1p4/6b1/4PP2/PP1P2PP/R3K2R w KQ - 2 10",
-		"solution": [
-			"a1c1",
-			"e7e5",
-			"c1c8",
-			"d8e7",
-			"c8f8"
-		],
-		"difficulty": 3,
-		"source": "https://lichess.org/game/cHMIIoTd#18",
-		"setup": {
-			"position": "r3kb1r/pp2p1pp/5p2/1B1p4/6b1/4PP2/PP1P2PP/R3K2R b KQkq - 1 9",
-			"move": "e8d8"
-		}
-	},
-	{
-		"id": "atomic-TGu4Nnkc-39",
-		"variant": "atomic",
-		"position": "r1b2r1k/p3qB2/6pp/1pP2p2/5P1P/6P1/PP6/RN1Q1RK1 b - - 0 20",
-		"solution": [
-			"e7e3",
+			"e2f2",
 			"g1h1",
-			"e3g1"
+			"f2f1"
+		],
+		"source": "https://lichess.org/game/MiWCcZqY#77",
+		"setup": {
+			"position": "2r4k/6p1/5p1p/8/3B2n1/4P3/2p1qPPP/Q1R1N1K1 w - - 2 39",
+			"move": "f2f3"
+		}
+	},
+	{
+		"id": "lichess-0lBW3",
+		"variant": "chess",
+		"position": "1R3b1r/p2pkp1p/7P/3bPp2/3N4/2r5/P1P5/4KR2 w - - 0 25",
+		"solution": [
+			"d4f5",
+			"e7e6",
+			"b8e8",
+			"f8e7",
+			"e8e7"
+		],
+		"source": "https://lichess.org/game/CNo9mzrm/black#48",
+		"setup": {
+			"position": "1R3b1r/p2pkp1p/6pP/3bPP2/3N4/2r5/P1P5/4KR2 b - - 0 24",
+			"move": "g6f5"
+		}
+	},
+	{
+		"id": "lichess-0L6uG",
+		"variant": "chess",
+		"position": "3r2k1/1b3ppp/p1q1P3/8/P1pr4/4Q3/BPP3PP/1R3RK1 b - - 0 23",
+		"solution": [
+			"c6g2"
+		],
+		"source": "https://lichess.org/game/gJpG4ufq#45",
+		"setup": {
+			"position": "3r2k1/1b3ppp/p1q1p3/5P2/P1pr4/4Q3/BPP3PP/1R3RK1 w - - 1 23",
+			"move": "f5e6"
+		}
+	},
+	{
+		"id": "lichess-0Qvwh",
+		"variant": "chess",
+		"position": "3r2k1/p1R1Qp2/1p4p1/3r1p1p/1p5P/3P4/Pq2B1P1/6K1 w - - 2 38",
+		"solution": [
+			"e7f7",
+			"g8h8",
+			"f7h7"
+		],
+		"source": "https://lichess.org/game/8HjwIMez/black#74",
+		"setup": {
+			"position": "3r1k2/p1R1Qp2/1p4p1/3r1p1p/1p5P/3P4/Pq2B1P1/6K1 b - - 1 37",
+			"move": "f8g8"
+		}
+	},
+	{
+		"id": "lichess-0Sskx",
+		"variant": "chess",
+		"position": "4rr1k/p1pp3p/1p4p1/3Q4/2P4q/8/PP2RPPP/4R1K1 b - - 6 19",
+		"solution": [
+			"h4f2",
+			"e2f2",
+			"e8e1",
+			"f2f1",
+			"e1f1"
+		],
+		"source": "https://lichess.org/game/JwmAomdx#37",
+		"setup": {
+			"position": "4rr1k/p1pp3p/1p4p1/3Q4/2P4q/8/PP2RPPP/R5K1 w - - 5 19",
+			"move": "a1e1"
+		}
+	},
+	{
+		"id": "lichess-1ZdgN",
+		"variant": "chess",
+		"position": "7Q/p1p5/6p1/4R3/5k2/6pP/Pr1q2P1/6K1 w - - 1 39",
+		"solution": [
+			"h8f6"
+		],
+		"source": "https://lichess.org/game/esejJO9S/black#76",
+		"setup": {
+			"position": "7Q/p1p5/6p1/4R3/6k1/6pP/Pr1q2P1/6K1 b - - 0 38",
+			"move": "g4f4"
+		}
+	},
+	{
+		"id": "lichess-0P5mz",
+		"variant": "chess",
+		"position": "R7/8/7P/3r4/2k5/6B1/4nPPK/8 b - - 0 51",
+		"solution": [
+			"d5h5",
+			"g3h4",
+			"h5h4"
+		],
+		"source": "https://lichess.org/game/qtfBHvJW#101",
+		"setup": {
+			"position": "R7/8/8/3r3P/2k5/6B1/4nPPK/8 w - - 1 51",
+			"move": "h5h6"
+		}
+	},
+	{
+		"id": "lichess-0zuO6",
+		"variant": "chess",
+		"position": "3QRbk1/5p1p/6p1/8/P6P/1r6/5PPK/2rq4 w - - 0 32",
+		"solution": [
+			"e8f8",
+			"g8g7",
+			"f8g8",
+			"g7h6",
+			"d8g5"
+		],
+		"source": "https://lichess.org/game/KWgquqN9/black#62",
+		"setup": {
+			"position": "3QRbk1/5p1p/6p1/8/P6P/1r6/3p1PPK/2r5 b - - 3 31",
+			"move": "d2d1q"
+		}
+	},
+	{
+		"id": "lichess-1U0ym",
+		"variant": "chess",
+		"position": "3r3k/6p1/8/8/2q1P1Pp/P1R1QP1b/2PR3P/6K1 b - - 8 37",
+		"solution": [
+			"c4f1"
+		],
+		"source": "https://lichess.org/game/an6IyyyU#73",
+		"setup": {
+			"position": "3r3k/6p1/8/8/2q1P1Pp/P1R1QP1b/2P2R1P/6K1 w - - 7 37",
+			"move": "f2d2"
+		}
+	},
+	{
+		"id": "lichess-1Noye",
+		"variant": "chess",
+		"position": "2R5/p4ppk/7p/8/1P3Q2/P6P/6PK/3rq3 w - - 3 29",
+		"solution": [
+			"f4f5",
+			"g7g6",
+			"f5f7"
+		],
+		"source": "https://lichess.org/game/k4X4Hfzl/black#56",
+		"setup": {
+			"position": "2R3k1/p4pp1/7p/8/1P3Q2/P6P/6PK/3rq3 b - - 2 28",
+			"move": "g8h7"
+		}
+	},
+	{
+		"id": "lichess-0k2Ip",
+		"variant": "chess",
+		"position": "4rr1k/pp1R2pp/6p1/4q3/6Q1/2P3bP/PP1B2P1/3R3K b - - 5 26",
+		"solution": [
+			"e5e1",
+			"d1e1",
+			"e8e1",
+			"d2e1",
+			"f8f1"
+		],
+		"source": "https://lichess.org/game/PgGq2Ebr#51",
+		"setup": {
+			"position": "4rr1k/pp1R2pp/6p1/4q1B1/6Q1/2P3bP/PP4P1/3R3K w - - 4 26",
+			"move": "g5d2"
+		}
+	},
+	{
+		"id": "lichess-0Jtd7",
+		"variant": "chess",
+		"position": "r1k4r/pp3Q1p/2b1p3/5p2/2p5/P3P1B1/4q2P/b4RK1 w - - 4 27",
+		"solution": [
+			"f7c7"
+		],
+		"source": "https://lichess.org/game/JJCTVQaM/black#52",
+		"setup": {
+			"position": "r6r/pp1k1Q1p/2b1p3/5p2/2p5/P3P1B1/4q2P/b4RK1 b - - 3 26",
+			"move": "d7c8"
+		}
+	},
+	{
+		"id": "lichess-0BX0z",
+		"variant": "chess",
+		"position": "8/p1Q2ppk/5b1p/4P3/5q2/8/PP2B1P1/3RK3 b - - 3 29",
+		"solution": [
+			"f6h4",
+			"g2g3",
+			"h4g3"
+		],
+		"source": "https://lichess.org/game/vAyhKzoB#57",
+		"setup": {
+			"position": "8/p1Q2ppk/5b1p/4P3/5q2/8/PP2B1P1/3R1K2 w - - 2 29",
+			"move": "f1e1"
+		}
+	},
+	{
+		"id": "lichess-05mYC",
+		"variant": "chess",
+		"position": "r2q1r2/2pb3k/p2p2n1/1p1P4/2P1pB1P/1P6/P4P2/b2Q1KR1 w - - 0 22",
+		"solution": [
+			"d1h5",
+			"h7g8",
+			"h5g6",
+			"a1g7",
+			"g6g7"
+		],
+		"source": "https://lichess.org/game/7TYNM4Ax/black#42",
+		"setup": {
+			"position": "r2q1r2/2pbn2k/p2p2B1/1p1P4/2P1pB1P/1P6/P4P2/b2Q1KR1 b - - 0 21",
+			"move": "e7g6"
+		}
+	},
+	{
+		"id": "lichess-0Wk7N",
+		"variant": "chess",
+		"position": "6k1/1p2pp1p/1Nnp1qp1/p2N3P/Prn1P1P1/1P2QP2/2PR4/1K3R2 b - - 4 28",
+		"solution": [
+			"f6b2"
+		],
+		"source": "https://lichess.org/game/TPJwoUvl#55",
+		"setup": {
+			"position": "6k1/1p2pp1p/1Nnp1qp1/p2N3P/Prn1P1P1/1P2QP2/1KPR4/5R2 w - - 3 28",
+			"move": "b2b1"
+		}
+	},
+	{
+		"id": "lichess-0R615",
+		"variant": "chess",
+		"position": "r3nr1k/3q1B2/p1np1b1p/1pp1p3/4P3/2PP1PR1/PP1N3P/R5QK w - - 1 21",
+		"solution": [
+			"g3g8",
+			"f8g8",
+			"g1g8"
+		],
+		"source": "https://lichess.org/game/qjKQ3TPu/black#40",
+		"setup": {
+			"position": "r3nr1k/3qbB2/p1np3p/1pp1p3/4P3/2PP1PR1/PP1N3P/R5QK b - - 0 20",
+			"move": "e7f6"
+		}
+	},
+	{
+		"id": "lichess-13J5Y",
+		"variant": "chess",
+		"position": "6k1/2p1Rp2/1q3rpp/p2P4/8/2Q5/P4PPP/4R1K1 b - - 3 29",
+		"solution": [
+			"b6f2",
+			"g1h1",
+			"f2f1",
+			"e1f1",
+			"f6f1"
+		],
+		"source": "https://lichess.org/game/6c53EGvW#57",
+		"setup": {
+			"position": "6k1/2p2p2/1q3rpp/p2P4/8/2Q5/P3RPPP/4R1K1 w - - 2 29",
+			"move": "e2e7"
+		}
+	},
+	{
+		"id": "lichess-0J3Vn",
+		"variant": "chess",
+		"position": "r3r1k1/1p3ppp/2pp4/p7/3QPn1q/PPN2P1b/2PRBP1P/6RK w - - 3 22",
+		"solution": [
+			"d4g7"
+		],
+		"source": "https://lichess.org/game/oyZxuiFY/black#42",
+		"setup": {
+			"position": "r3r1k1/1p3ppp/2pp1q2/p7/3QPn2/PPN2P1b/2PRBP1P/6RK b - - 2 21",
+			"move": "f6h4"
+		}
+	},
+	{
+		"id": "lichess-0Zo08",
+		"variant": "chess",
+		"position": "r2qk2r/p4pp1/1p6/2bpPR2/8/8/PP4PP/RN1Q3K b kq - 0 18",
+		"solution": [
+			"h8h2",
+			"h1h2",
+			"d8h4"
+		],
+		"source": "https://lichess.org/game/a43L8nIA#35",
+		"setup": {
+			"position": "r2qk2r/p4pp1/1p6/2bpPn2/8/8/PP4PP/RN1Q1R1K w kq - 0 18",
+			"move": "f1f5"
+		}
+	},
+	{
+		"id": "lichess-1N5cJ",
+		"variant": "chess",
+		"position": "1r6/6p1/2R4p/4N3/1b2P3/1p4P1/pk2K2P/8 w - - 0 45",
+		"solution": [
+			"e5d3",
+			"b2a3",
+			"c6a6",
+			"b4a5",
+			"a6a5"
+		],
+		"source": "https://lichess.org/game/a7R49Vrb/black#88",
+		"setup": {
+			"position": "1r6/6p1/2R4p/4N3/1b2P3/pp4P1/1k2K2P/8 b - - 1 44",
+			"move": "a3a2"
+		}
+	},
+	{
+		"id": "lichess-0y2Hy",
+		"variant": "chess",
+		"position": "1k6/1pr5/4N3/pP1P4/Pb1KPPR1/7r/8/6R1 b - - 6 36",
+		"solution": [
+			"b4c3"
+		],
+		"source": "https://lichess.org/game/yJHILckX#71",
+		"setup": {
+			"position": "1k6/1pr5/4N3/pP1P4/Pb2PPR1/3K3r/8/6R1 w - - 5 36",
+			"move": "d3d4"
+		}
+	},
+	{
+		"id": "chaturanga-76068a5e",
+		"variant": "chaturanga",
+		"position": "5k2/R7/1p4p1/1B1r2Pp/P6P/5pK1/2R5/8 w - - 2 53",
+		"solution": [
+			"c2c8",
+			"d5d8",
+			"c8d8"
 		],
 		"difficulty": 1,
-		"source": "https://lichess.org/game/TGu4Nnkc#39",
+		"source": "self-play",
 		"setup": {
-			"position": "r1b2r1k/p3qB2/6pp/1p3p2/2P2P1P/6P1/PP6/RN1Q1RK1 w - - 0 20",
-			"move": "c4c5"
+			"position": "5k2/R7/1p4p1/1B2r1Pp/P6P/5pK1/2R5/8 b - - 1 52",
+			"move": "e5d5"
+		}
+	},
+	{
+		"id": "janggi-b03e274a",
+		"variant": "janggi",
+		"position": "5a3/2RC5/3k2n1c/4b4/3N1p3/4PP2P/P2N3r1/3C5/4A4/3KA4 w - - 3 54",
+		"solution": [
+			"d6f7",
+			"d8e8",
+			"c9c8"
+		],
+		"difficulty": 1,
+		"source": "self-play",
+		"setup": {
+			"position": "5a3/2RCk4/6n1c/4b4/3N1p3/4PP2P/P2N3r1/3C5/4A4/3KA4 b - - 2 53",
+			"move": "e9d8"
 		}
 	}
 ]

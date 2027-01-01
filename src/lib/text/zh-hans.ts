@@ -649,7 +649,7 @@ const text: Text = {
 		home: '在浏览器里学下七种棋。免费，不用注册。',
 		variantsTitle: '七大棋种',
 		variants: '原子棋、弃子棋、国际象棋、恰图兰卡、象棋、韩国将棋和日本将棋。',
-		puzzle: '每天一题，来自真实对局。找出将杀。'
+		puzzle: '每天一题，出自七个棋种之一。找出制胜的走法。'
 	},
 
 	licences: {
@@ -664,7 +664,7 @@ const text: Text = {
 			rules: '判断每个棋种的规则。',
 			board: '显示棋盘，移动棋子。',
 			engine: '和你下棋的电脑。',
-			puzzles: '每日谜题背后的真实对局。',
+			puzzles: '部分每日谜题所用的真实对局。',
 			font: '本站的西文字体。',
 			characters: '传统棋子上的文字。',
 			pages: '搭建网页。'
@@ -689,8 +689,8 @@ const text: Text = {
 
 	puzzle: {
 		title: '每日谜题',
-		description: '每天一道国际象棋谜题，来自真实对局。找出将杀。',
-		teaser: '来自真实对局，一到三步就能将杀。每天一道新题。',
+		description: '每天一道谜题，出自七个棋种之一。找出制胜的走法。',
+		teaser: '一到三步就能取胜。每天一道新题，七个棋种都会出现。',
 		solveToday: '挑战今天的谜题',
 		goal: (solver, moves, mate) => `${sideName[solver]}先走，${mate ? `${numbers[moves]}步杀。` : `${numbers[moves]}步取胜。`}`,
 		watch: (solver) => `看${sideName[other[solver]]}怎么走。`,
@@ -702,13 +702,15 @@ const text: Text = {
 		showing: '答案是这样的。',
 		solved: (wrong, hinted, mate) => {
 			const how = wrong ? `走错 ${wrong} 次后解开了` : hinted ? '看了提示，解开了' : '一次就解开了';
-			return `${mate ? '将杀。' : '你赢了。'}${how}。明天再来看新题。`;
+			return `${mate === 'xiangqi' ? '将死。' : mate ? '将杀。' : '你赢了。'}${how}。明天再来看新题。`;
 		},
-		shown: (mate) => `${mate ? '将杀。' : '你赢了。'}这就是答案。明天再来看新题。`,
+		shown: (mate) => `${mate === 'xiangqi' ? '将死。' : mate ? '将杀。' : '你赢了。'}这就是答案。明天再来看新题。`,
 		hint: '提示',
 		answer: '看答案',
 		again: '再试一次',
-		source: '来自 Lichess 上的真实对局'
+		source: '来自 Lichess 上的真实对局',
+		selfPlay: '来自电脑自我对弈的一局棋',
+		quiet: '这道题并非每步都是将军。'
 	},
 
 	variantsPage: {

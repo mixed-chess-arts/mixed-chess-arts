@@ -652,7 +652,7 @@ const text: Text = {
 		home: '7種類のゲームをブラウザで学んで遊べます。無料、登録不要。',
 		variantsTitle: '7つの種目',
 		variants: 'アトミックチェス、アンチチェス、チェス、チャトランガ、シャンチー、チャンギ、将棋。',
-		puzzle: '実際の対局から毎日1問。チェックメイトを見つけましょう。'
+		puzzle: '毎日1問、7つの種目のどれかから出題。勝つ手を見つけましょう。'
 	},
 
 	licences: {
@@ -667,7 +667,7 @@ const text: Text = {
 			rules: 'すべての種目のルールを判定します。',
 			board: '盤を表示し、駒を動かします。',
 			engine: '対戦相手のコンピューターです。',
-			puzzles: '今日の問題のもとになった実際の対局です。',
+			puzzles: '今日の問題の一部に使っている実際の対局。',
 			font: '英数字の書体です。',
 			characters: '伝統的な駒の文字です。',
 			pages: 'ページを組み立てます。'
@@ -694,26 +694,28 @@ const text: Text = {
 
 	puzzle: {
 		title: '今日の問題',
-		description: '実際の対局から、毎日1問のチェス問題。チェックメイトを見つけましょう。',
-		teaser: '実際の対局から、1手から3手でチェックメイト。毎日新しい問題が出ます。',
+		description: '毎日1問、7つの種目のどれかから出題。勝つ手を見つけましょう。',
+		teaser: '1手から3手で勝てます。毎日、7つの種目のどれかから新しい問題が出ます。',
 		solveToday: '今日の問題を解く',
-		goal: (solver, moves, mate) => `${sideName[solver]}の番。${mate ? `${moves}手でチェックメイト。` : `${moves}手で勝ち。`}`,
+		goal: (solver, moves, mate) => `${sideName[solver]}の番。${mate === 'shogi' ? `${moves * 2 - 1}手詰め。` : mate ? `${moves}手でチェックメイト。` : `${moves}手で勝ち。`}`,
 		watch: (solver) => `${sideName[other[solver]]}の手を見てください。`,
 		start: (solver) => `${sideName[solver]}の駒をタップし、次に行き先をタップします。`,
-		wrong: (moves, mate) => `その手ではありません。${mate ? `${moves}手でのチェックメイトを探しましょう。` : `${moves}手で勝つ手順を探しましょう。`}`,
+		wrong: (moves, mate) => `その手ではありません。${mate === 'shogi' ? `${moves * 2 - 1}手詰めの手順を探しましょう。` : mate ? `${moves}手でのチェックメイトを探しましょう。` : `${moves}手で勝つ手順を探しましょう。`}`,
 		right: '正解。続けましょう。',
 		next: (solver) => `${sideName[other[solver]]}が応じました。次の手は？`,
 		hinted: (piece, square) => (square ? `${square} の${piece}を動かしましょう。` : `持ち駒の${piece}を打ちましょう。`),
 		showing: '答えはこうです。',
 		solved: (wrong, hinted, mate) => {
 			const how = wrong ? `${wrong}回まちがえて解けました` : hinted ? 'ヒントを使って解けました' : '一発で解けました';
-			return `${mate ? 'チェックメイト。' : 'あなたの勝ちです。'}${how}。明日も新しい問題が出ます。`;
+			return `${mate ? `${checkmate(mate)}。` : 'あなたの勝ちです。'}${how}。明日も新しい問題が出ます。`;
 		},
-		shown: (mate) => `${mate ? 'チェックメイト。' : 'あなたの勝ちです。'}これが答えです。明日も新しい問題が出ます。`,
+		shown: (mate) => `${mate ? `${checkmate(mate)}。` : 'あなたの勝ちです。'}これが答えです。明日も新しい問題が出ます。`,
 		hint: 'ヒント',
 		answer: '答えを見る',
 		again: 'もう一度',
-		source: 'Lichess での実際の対局から'
+		source: 'Lichess での実際の対局から',
+		selfPlay: 'コンピューター同士の対局から',
+		quiet: 'この問題には、王手ではない手も含まれます。'
 	},
 
 	variantsPage: {

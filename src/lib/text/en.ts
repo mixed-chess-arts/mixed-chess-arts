@@ -1,4 +1,4 @@
-import type { EndReason, Side, VariantId } from '#lib/rules/index.ts';
+import type { Ending, Side, VariantId } from '#lib/rules/index.ts';
 import type { PlayableVariant } from '#lib/variants/playable.ts';
 
 const western = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
@@ -908,7 +908,7 @@ export const en = {
 	 * `onPoints` is for janggi, when the score decided it. `times` is how often a position may come up.
 	 */
 	endReason: (
-		reason: EndReason,
+		reason: Ending,
 		winner: Side | null,
 		turn: Side,
 		pawn: string | null,
@@ -936,6 +936,10 @@ export const en = {
 				return 'The kings faced each other.';
 			case 'both-passed':
 				return 'Both sides passed.';
+			case 'time':
+				return `${sideName[winner ? other[winner] : turn]} ran out of time.`;
+			case 'resigned':
+				return `${sideName[winner ? other[winner] : turn]} resigned.`;
 		}
 	}
 };

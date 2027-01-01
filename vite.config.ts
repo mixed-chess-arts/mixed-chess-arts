@@ -29,16 +29,34 @@ const headers: Connect.NextHandleFunction = (request, response, next) => {
 	next();
 };
 
+/** Reads static/_redirects: an address, the page to send for it, and 200. */
+const pages = readFileSync('static/_redirects', 'utf8')
+	.split('\n')
+	.filter((line) => line.startsWith('/'))
+	.map((line) => {
+		const [from, to] = line.split(' ');
+		return { from: new RegExp(`^${from.replace(/:(\w+)/g, '(?<$1>[^/?]+)')}(?=\\?|$)`), to: to.replace(/:(\w+)/g, '$<$1>') };
+	});
+
+/** Does what Cloudflare does with static/_redirects. The dev server makes each page as it is asked for, so it has no need. */
+const redirects: Connect.NextHandleFunction = (request, _response, next) => {
+	const page = pages.find(({ from }) => from.test(request.url ?? ''));
+	if (page) request.url = request.url!.replace(page.from, page.to);
+	next();
+};
+
 export default defineConfig({
 	// Builds the made-up language in src/lib/text/fake.ts too. playwright.config.ts turns it on.
 	define: { __TEST_LANGUAGE__: JSON.stringify(!!process.env.TEST_LANGUAGE) },
 	// puzzles/ sits outside src because other tools read it too.
 	server: { fs: { allow: ['puzzles'] } },
+	// Otherwise the dev server may keep an old copy, from before scripts/patch-ffish.mjs changed it.
+	optimizeDeps: { exclude: ['ffish-es6'] },
 	plugins: [
 		{
 			name: 'engine-headers',
 			configureServer: (server) => void server.middlewares.use(headers),
-			configurePreviewServer: (server) => void server.middlewares.use(headers)
+			configurePreviewServer: (server) => void server.middlewares.use(headers).use(redirects)
 		},
 		sveltekit({
 			compilerOptions: {
@@ -51,8 +69,8 @@ export default defineConfig({
 				mode: 'hash',
 				directives: {
 					'default-src': ['self'],
-					// ffish 0.7.10 builds functions from text, which counts as eval. This also allows WebAssembly.
-					'script-src': ['self', 'unsafe-eval'],
+					// For ffish and the engine, which are WebAssembly. scripts/patch-ffish.mjs removes ffish's need for 'unsafe-eval'.
+					'script-src': ['self', 'wasm-unsafe-eval'],
 					// Boards set their size and pictures in style attributes, which can't have a hash.
 					'style-src': ['self', 'unsafe-inline'],
 					'img-src': ['self', 'data:'],

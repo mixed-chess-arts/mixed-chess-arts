@@ -1,13 +1,25 @@
 import { expect, test } from '@playwright/test';
 
-test('pages send the security headers, and only play pages get the engine’s', async ({ request }) => {
-	for (const path of ['/', '/atomic', '/play/atomic']) {
+test('pages send the security headers, and only pages with the engine get its two', async ({ request }) => {
+	for (const path of ['/', '/atomic', '/g/some-id', '/ja/g/some-id', '/play/atomic', '/survival', '/analysis', '/ja/survival', '/ja/analysis']) {
 		const headers = (await request.get(path)).headers();
 		expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
 		expect(headers['x-content-type-options']).toBe('nosniff');
 		expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
 		expect(headers['permissions-policy']).toContain('camera=()');
-		expect(headers['cross-origin-embedder-policy']).toBe(path.startsWith('/play/') ? 'require-corp' : undefined);
+		const engine = /play|survival|analysis/.test(path);
+		expect(headers['cross-origin-embedder-policy'], path).toBe(engine ? 'require-corp' : undefined);
+		expect(headers['cross-origin-opener-policy'], path).toBe(engine ? 'same-origin' : undefined);
+	}
+});
+
+test('every variant loads without letting the page build code from text', async ({ page }) => {
+	for (const variant of ['atomic', 'antichess', 'chess', 'chaturanga', 'xiangqi', 'janggi', 'shogi']) {
+		await page.goto(`/play/${variant}`);
+		const policy = await page.locator('meta[http-equiv="content-security-policy"]').getAttribute('content');
+		expect(policy).toContain("'wasm-unsafe-eval'");
+		expect(policy).not.toContain("'unsafe-eval'");
+		await expect(page.getByRole('status')).toContainText('Your move.');
 	}
 });
 

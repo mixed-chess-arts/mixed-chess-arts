@@ -1,0 +1,4 @@
+# A friend's game has an id that is not known when the site is built, so every id gets the same page.
+# 200 means the address stays as it is. vite.config.ts reads this file too, for the preview server.
+/g/:id /g/game 200
+/:lang/g/:id /:lang/g/game 200

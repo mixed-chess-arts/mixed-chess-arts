@@ -25,7 +25,8 @@ export function fakeWords(text: string): string {
 	return `[${out} ${extra}]`;
 }
 
-function fake(value: unknown, key = ''): unknown {
+/** Makes any group of words fake, including the functions in it. */
+export function fake(value: unknown, key = ''): unknown {
 	if (key === 'siteName') return value;
 	if (typeof value === 'string') return fakeWords(value);
 	if (typeof value === 'function') return (...given: unknown[]) => fakeWords(value(...given));

@@ -871,6 +871,10 @@ const text: Text = {
 				return '兩將相對。';
 			case 'both-passed':
 				return '雙方都虛手了。';
+			case 'time':
+				return `${sideName[winner ? other[winner] : turn]}超時了。`;
+			case 'resigned':
+				return `${sideName[winner ? other[winner] : turn]}認輸了。`;
 		}
 	}
 };

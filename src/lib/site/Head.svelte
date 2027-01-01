@@ -12,9 +12,11 @@
 		description: string;
 		/** A picture in static/share, made by scripts/share-images.mjs. */
 		image: string;
+		/** Keeps the page out of search engines. */
+		hidden?: boolean;
 	}
 
-	let { title, description, image }: Props = $props();
+	let { title, description, image, hidden = false }: Props = $props();
 
 	const full = $derived(title ? `${title} | ${t.siteName}` : t.siteName);
 	const address = $derived(siteUrl + page.url.pathname);
@@ -24,11 +26,15 @@
 <svelte:head>
 	<title>{full}</title>
 	<meta name="description" content={description} />
-	<link rel="canonical" href={address} />
-	{#each published as each (each)}
-		<link rel="alternate" hreflang={languages[each].tag} href={siteUrl + inLang(each, path)} />
-	{/each}
-	<link rel="alternate" hreflang="x-default" href={siteUrl + path} />
+	{#if hidden}
+		<meta name="robots" content="noindex" />
+	{:else}
+		<link rel="canonical" href={address} />
+		{#each published as each (each)}
+			<link rel="alternate" hreflang={languages[each].tag} href={siteUrl + inLang(each, path)} />
+		{/each}
+		<link rel="alternate" hreflang="x-default" href={siteUrl + path} />
+	{/if}
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content={t.siteName} />
 	<meta property="og:title" content={title ?? t.siteName} />

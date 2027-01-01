@@ -1,3 +1,4 @@
+import { keep } from '#lib/saving/index.ts';
 import type { Lang } from './languages.ts';
 
 /** Where the visitor's own choice is kept on their device. */
@@ -22,11 +23,5 @@ export function chooseLang(published: readonly string[], wanted: readonly string
 	return 'en';
 }
 
-/** Remembers a language the visitor picked. Some browsers refuse to keep anything, and then it lasts only for this visit. */
-export function saveLang(lang: Lang): void {
-	try {
-		localStorage.setItem(savedKey, lang);
-	} catch {
-		// Nothing to do: the page they asked for still opens.
-	}
-}
+/** Remembers a language the visitor picked. */
+export const saveLang = (lang: Lang): void => void keep(savedKey, lang);

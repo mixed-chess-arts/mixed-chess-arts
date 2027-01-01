@@ -37,7 +37,11 @@ Keep dependencies to these unless there is a clear reason.
 - `src/lib/engine/`: the only code that touches the engine
 - `src/lib/board/`: chessgroundx wrapper, piece shapes and board patterns
 - `src/lib/variants/`: one data file per variant (id, name, rules text, board size, piece names)
+- `src/lib/games/`: a game as plain data (`record.ts`) and the clock (`clock.ts`). Neither touches a page or reads the time, so a server can use them too. Saved games have a version number: old ones must always open.
+- `src/lib/play/`: `GameScreen.svelte` shows a position and reports moves, and does not know who is on the other side. `Match` feeds it a game against a person or the computer, and `Timeline` a game you step through.
+- `src/lib/saving/`: the only code that keeps things in the browser. It copes when storage is full or blocked.
 - `src/lib/text/en.ts`: every word shown or read out to a visitor, so no text typed straight into pages. Other languages are files of the same shape. In a component, `const t = $derived(words())` gives the page's words and `to('/puzzle')` makes a link in the same language.
+- `src/lib/text/features.ts`: words for one feature, in `analysis/`, `challenge/` and `survival/`, with a file for each language. A page gets them from the `load` in its `+page.ts`.
 - `src/lib/text/languages.ts`: every language and its address. A language goes live when it gets a `load`. Pages sit in `src/routes/[[lang=lang]]/`, where no language in the address means English.
 - `src/lib/text/legal.ts`: the privacy policy and terms, in English only. They must stay true of the site, so update them when it stores, loads or sends anything new.
 - `docs/glossary.md`: the approved game terms in each language, with their sources. Translations use these.
@@ -51,6 +55,18 @@ Keep dependencies to these unless there is a clear reason.
 - Test every variant: legal move count at the start, one full game, and its special rule (explosion, forced capture, drops, flying general and so on).
 - Starting legal move counts from ffish 0.7.10: chess 20, antichess 20, atomic 20, chaturanga 16, xiangqi 44, janggi 32, shogi 30.
 - Before relying on any repetition, stalemate or bare king ruling, test it and tell Edward what ffish does.
+
+## Working in parallel
+
+Sessions 16, 17 and 18 in `docs/SESSIONS-3.md` run at the same time, each on its own branch.
+
+- Stay inside your own folders, listed in your session. If you need to change a shared file, make the smallest change you can, in its own commit, and say so in the pull request.
+- Put new text in your feature's own language files, never in another feature's.
+- Use the port given in your session: `npm run dev -- --port 5181`, and `PORT=5181 npm run test:e2e` for the browser tests.
+- Do not add a dependency without asking. Two sessions changing the lock file is the most common clash.
+- Do not reformat or rename files you are not working on.
+- Finish with a pull request. Do not merge it, and do not deploy.
+- Your page is out of the menu, the sitemap and search engines. Leave the menu to the last session, which adds all three.
 
 ## Known traps
 
@@ -67,11 +83,14 @@ Keep dependencies to these unless there is a clear reason.
 - **Puzzles.** Found by `scripts/puzzles/`, proved by `src/lib/rules/prove.ts`, and described in `puzzles/README.md`. `puzzles.yml` adds more every Monday and `puzzle-live.yml` solves today's on the live site every day, so never change a day that is already in `puzzles.json`. In antichess the last move can be the opponent's. In janggi, passing while the generals face each other can win on points, so the prover can be told to count only checkmate.
 - **Shogi endings.** In ffish a side with no legal move loses, four repeats draw, and there is no move limit.
 - **Sample positions.** The antichess and atomic positions in `Board.dc.html` are mid-game pictures. Take starting positions from ffish.
-- **The engine needs two headers:** `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Set them in the Cloudflare `_headers` file and in the dev server.
-- **Content policy.** It is in `vite.config.ts`, and the other security headers are in `static/_headers`. It has to allow `unsafe-eval`, because ffish builds functions from text. Anything new from another site needs adding there, or browsers block it.
+- **The engine needs two headers:** `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Set them in the Cloudflare `_headers` file and in the dev server. The pages that get them are listed in `static/_headers` and in `usesEngine` in `src/lib/site/links.ts`: keep the two the same.
+- **Content policy.** It is in `vite.config.ts`, and the other security headers are in `static/_headers`. It allows `wasm-unsafe-eval`, which ffish and the engine need, but not `unsafe-eval`. Anything new from another site needs adding there, or browsers block it.
+- **ffish is patched.** `scripts/patch-ffish.mjs` runs after every install and before the tests, so ffish builds no code from text. Cloudflare Workers and our content policy both refuse that. The patch is for ffish-es6 0.7.10 only, so keep that exact version.
 - **Changing language needs a full load.** A game in progress keeps the words it started with, so the language links use `data-sveltekit-reload`.
 - **Names that stay the same in every language**, such as ffish, need `translate="no"`, or the made-up language test reports them.
-- **Those headers can block YouTube embeds.** Send them only on the play pages. A page only gets them on a full load, so links into and out of play pages need `data-sveltekit-reload`. The home page board therefore uses ffish and a position from `src/lib/puzzles/openings.ts`, not the engine.
+- **Those headers can block YouTube embeds.** Send them only on the pages that use the engine. A page only gets them on a full load, so links into and out of those pages need `data-sveltekit-reload`. The home page board therefore uses ffish and a position from `src/lib/puzzles/openings.ts`, not the engine.
+- **Engine questions.** A new one stops the old one, and both kinds take an `AbortSignal`. A stopped analysis fails, so check `isCancelled(error)` before showing an error. Scores are for the side to move.
+- **Addresses with an id.** `/g/[id]` is built once, as `/g/game`, and `static/_redirects` sends it for every id. Read the real id in the browser, from `params.id`. Svelte does not correct a `<link>` in the head when it takes over a built page.
 - **Load the engine only when a game starts.** Never on the home or rules pages.
 - **The easiest level must be beatable by a child.** Low engine skill is still too strong, so mix in random legal moves.
 - **Lichess puzzle database:** the position given is one move before the puzzle starts. Play the first move, then show the board. Use the free database download, not their API.

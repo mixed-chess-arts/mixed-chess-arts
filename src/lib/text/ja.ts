@@ -874,6 +874,10 @@ const text: Text = {
 				return '将が向かいあいました。';
 			case 'both-passed':
 				return '2人ともパスしました。';
+			case 'time':
+				return `${sideName[winner ? other[winner] : turn]}の時間切れです。`;
+			case 'resigned':
+				return `${sideName[winner ? other[winner] : turn]}が投了しました。`;
 		}
 	}
 };

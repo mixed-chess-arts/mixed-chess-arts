@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { en } from './en.ts';
+import { loadFeature } from './features.ts';
 import fakeText, { fakeWords } from './fake.ts';
 import { pieceName } from './pieces.ts';
 import { inLang, languages, langOf, loadText, published, withFallback, withoutLang } from './languages.ts';
@@ -17,6 +18,13 @@ describe.each(published)('%s', (lang) => {
 	it('has every word', async () => {
 		expect(missing((await languages[lang].load!()).default)).toEqual([]);
 		expect(missing(await loadText(lang))).toEqual([]);
+	});
+
+	it.each(['challenge', 'survival', 'analysis'] as const)('has every word of %s', async (feature) => {
+		const english = await loadFeature(feature, 'en');
+		const text = await loadFeature(feature, lang);
+		expect(missing(text, english)).toEqual([]);
+		if (lang !== 'en') expect(text.title).not.toBe(english.title);
 	});
 
 	it('has its own addresses', () => {

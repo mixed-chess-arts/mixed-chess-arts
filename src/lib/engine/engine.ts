@@ -15,16 +15,54 @@ export interface Strength {
 	milliseconds?: number;
 }
 
-/** If the engine is silent for this long, something has gone wrong. */
+/** A position, as the moves that led to it. */
+export interface Played {
+	variant: VariantId;
+	/** The position the game began from, if not the usual one. */
+	start?: string;
+	/** Moves played so far. */
+	history: string[];
+}
+
+/** One way the game could go on, as the engine sees it. */
+export interface Line {
+	/**
+	 * Above 0 is good for the side to move. `mate` counts that side's moves until the game is won, or is
+	 * below 0 if it is being lost, however this variant is won. `centipawns` do not mean the same in
+	 * every variant.
+	 */
+	score: { kind: 'centipawns' | 'mate'; value: number };
+	/** As ffish writes them, best first move first. Check them with the rules module before playing them. */
+	moves: string[];
+	/** How many moves ahead it looked. */
+	depth: number;
+}
+
+export interface AnalyseOptions {
+	/** How long to think. */
+	milliseconds: number;
+	/** How many lines to find. Fewer come back if there are fewer legal moves, and none once the game is over. */
+	lines?: number;
+	signal?: AbortSignal;
+	/** Called with better lines as it finds them. */
+	onprogress?: (lines: Line[]) => void;
+}
+
+/** Whether a question to the engine failed only because someone cancelled it or asked a newer one. */
+export const isCancelled = (error: unknown): boolean => error instanceof DOMException && error.name === 'AbortError';
+
+/** If the engine is silent for this long after its time is up, something has gone wrong. */
 const patience = 15_000;
 
-/** Fairy-Stockfish, once it is running. It answers one question at a time. */
+/** Fairy-Stockfish, once it is running. It answers one question at a time, and a new one stops the old one. */
 export class Engine {
 	readonly #stockfish: Stockfish;
 	#hear: ((line: string) => void) | undefined;
 	#last: Promise<unknown> = Promise.resolve();
 	/** The number of the newest question. Older ones should finish at once. */
 	#newest = 0;
+	/** The number of the question being answered now. */
+	#current = 0;
 
 	private constructor(stockfish: Stockfish) {
 		this.#stockfish = stockfish;
@@ -40,38 +78,101 @@ export class Engine {
 		return engine;
 	}
 
-	/** The engine's move after `moves`, played from `start` or else the usual start. Check that it is legal. */
-	bestMove(variant: VariantId, moves: string[], strength: Strength, start?: string): Promise<string> {
-		const question = ++this.#newest;
-		this.#stockfish.postMessage('stop'); // ends an older search, if one is running
-		const answer = this.#last.then(() => this.#search(question, variant, moves, strength, start));
-		this.#last = answer.catch(() => {});
-		return answer;
+	/**
+	 * The engine's move after `moves`, played from `start` or else the usual start. Check that it is legal.
+	 * A newer question makes it answer at once. Cancelling makes it fail: see `isCancelled`.
+	 */
+	bestMove(variant: VariantId, moves: string[], strength: Strength, start?: string, signal?: AbortSignal): Promise<string> {
+		const { skill, depth, milliseconds } = strength;
+		const limits = [depth && `depth ${depth}`, milliseconds && `movetime ${milliseconds}`].filter(Boolean);
+		return this.#queue(signal, async (outdated) => {
+			await this.#setUp({ variant, start, history: moves }, skill, 1);
+			// `stop` does nothing to a search that has not begun, so keep an outdated one short.
+			const line = await this.#ask(outdated() ? 'go depth 1' : `go ${limits.join(' ')}`, 'bestmove', milliseconds);
+			return line.split(' ')[1];
+		});
 	}
 
-	async #search(question: number, variant: VariantId, moves: string[], strength: Strength, start?: string): Promise<string> {
-		const { skill, depth, milliseconds } = strength;
+	/** The best few lines at full strength, best first. Fails if cancelled or if a newer question comes: see `isCancelled`. */
+	analyse(position: Played, { milliseconds, lines = 3, signal, onprogress }: AnalyseOptions): Promise<Line[]> {
+		return this.#queue(signal, async (outdated) => {
+			await this.#setUp(position, 20, lines);
+			// It sends the lines in order, and then again each time it has looked further ahead. The last
+			// set can have a gap, if time ran out while it was still unsure of a score.
+			let found: Line[] = [];
+			let arriving: Line[] = [];
+			let reported = '';
+			const hear = (text: string) => {
+				const read = readLine(text);
+				if (!read) return;
+				if (read.place === 1) arriving = [];
+				if (read.place !== arriving.length + 1) return;
+				arriving = [...arriving, read.line];
+				if (arriving.length < found.length) return;
+				found = arriving;
+				if (found.length < lines || outdated()) return;
+				const news = JSON.stringify(found.map(({ score, moves }) => [score, moves]));
+				if (news !== reported) onprogress?.(found);
+				reported = news;
+			};
+			if (!outdated()) await this.#ask(`go movetime ${milliseconds}`, 'bestmove', milliseconds, hear);
+			if (outdated()) throw new DOMException('A newer question replaced this one', 'AbortError');
+			return found;
+		});
+	}
+
+	/** Stops the question before this one, and waits for it to finish. */
+	#queue<T>(signal: AbortSignal | undefined, answer: (outdated: () => boolean) => Promise<T>): Promise<T> {
+		const question = ++this.#newest;
+		this.#stockfish.postMessage('stop');
+		const stop = () => {
+			if (this.#current === question) this.#stockfish.postMessage('stop');
+		};
+		signal?.addEventListener('abort', stop);
+		const result = this.#last
+			.then(async () => {
+				signal?.throwIfAborted();
+				this.#current = question;
+				const value = await answer(() => question !== this.#newest || !!signal?.aborted);
+				signal?.throwIfAborted();
+				return value;
+			})
+			.finally(() => signal?.removeEventListener('abort', stop));
+		this.#last = result.catch(() => {});
+		return result;
+	}
+
+	async #setUp({ variant, start, history }: Played, skill: number, lines: number): Promise<void> {
 		const send = (command: string) => this.#stockfish.postMessage(command);
 		send(`setoption name UCI_Variant value ${variant}`);
 		send(`setoption name Skill Level value ${skill}`);
+		send(`setoption name MultiPV value ${lines}`);
 		await this.#ask('isready', 'readyok');
-		send(`position ${start ? `fen ${start}` : 'startpos'}${moves.length ? ` moves ${moves.join(' ')}` : ''}`);
-		const limits = [depth && `depth ${depth}`, milliseconds && `movetime ${milliseconds}`].filter(Boolean);
-		// `stop` does nothing to a search that has not begun, so keep an outdated one short.
-		const line = await this.#ask(question === this.#newest ? `go ${limits.join(' ')}` : 'go depth 1', 'bestmove');
-		return line.split(' ')[1];
+		send(`position ${start ? `fen ${start}` : 'startpos'}${history.length ? ` moves ${history.join(' ')}` : ''}`);
 	}
 
-	/** Sends a command and waits for the line that starts with `reply`. */
-	#ask(command: string, reply: string): Promise<string> {
+	/** Sends a command and waits for the line that starts with `reply`. `others` hears the lines before it. */
+	#ask(command: string, reply: string, milliseconds = 0, others?: (line: string) => void): Promise<string> {
 		return new Promise((resolve, reject) => {
-			const timer = setTimeout(() => reject(new Error(`The engine did not answer "${command}"`)), patience);
+			const timer = setTimeout(() => reject(new Error(`The engine did not answer "${command}"`)), milliseconds + patience);
 			this.#hear = (line) => {
-				if (!line.startsWith(reply)) return;
+				if (!line.startsWith(reply)) return others?.(line);
 				clearTimeout(timer);
 				resolve(line);
 			};
 			this.#stockfish.postMessage(command);
 		});
 	}
+}
+
+/** Reads `info depth 9 seldepth 10 multipv 2 score cp 193 ... pv d2d4 d7d5`. Undefined for anything else. */
+function readLine(text: string): { place: number; line: Line } | undefined {
+	// A bound is a guess it makes on the way to the real score.
+	const match = /^info depth (\d+) .*?multipv (\d+) score (cp|mate) (-?\d+) (?!lowerbound|upperbound).*? pv (.+)$/.exec(text);
+	if (!match) return undefined;
+	const [, depth, place, kind, value, moves] = match;
+	return {
+		place: Number(place),
+		line: { score: { kind: kind === 'cp' ? 'centipawns' : 'mate', value: Number(value) }, moves: moves.trim().split(' '), depth: Number(depth) }
+	};
 }

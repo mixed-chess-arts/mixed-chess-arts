@@ -1,4 +1,5 @@
 import { page } from '$app/state';
+import { keep, recall } from '#lib/saving/index.ts';
 import { lang } from '#lib/text/index.ts';
 import { firstGames } from '#lib/variants/first.ts';
 import type { Characters } from './characters.ts';
@@ -32,21 +33,13 @@ async function use(variant: BoardVariant, style: PieceStyle) {
 
 export function pickStyle(variant: BoardVariant, style: PieceStyle): void {
 	use(variant, style).catch(console.error);
-	try {
-		localStorage.setItem(key(variant), style);
-	} catch {
-		// Some browsers refuse to keep anything. The choice still holds until they leave.
-	}
+	keep(key(variant), style);
 }
 
 /** Call once the page is running, because the built page can't know what someone picked before. */
 export function recallStyles(): void {
 	for (const variant of ['xiangqi', 'janggi', 'shogi'] as const) {
-		try {
-			const style = localStorage.getItem(key(variant));
-			if (style === 'symbols' || style === 'traditional') use(variant, style).catch(console.error);
-		} catch {
-			return;
-		}
+		const style = recall(key(variant));
+		if (style === 'symbols' || style === 'traditional') use(variant, style).catch(console.error);
 	}
 }

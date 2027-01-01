@@ -6,6 +6,9 @@ process.env.TEST_LANGUAGE = '1';
 // Set once here, so that every worker agrees on it even if midnight passes during the tests.
 process.env.TODAY ??= new Date().toISOString().slice(0, 10);
 
+/** Sessions working at the same time each set their own PORT, or their tests would share a site. */
+const port = process.env.PORT ?? '4173';
+
 export default defineConfig({
 	testDir: 'e2e',
 	fullyParallel: true,
@@ -13,15 +16,15 @@ export default defineConfig({
 	reporter: 'list',
 	use: {
 		channel: 'chrome',
-		baseURL: 'http://localhost:4173',
+		baseURL: `http://localhost:${port}`,
 		viewport: { width: 360, height: 640 },
 		deviceScaleFactor: 2,
 		isMobile: true,
 		hasTouch: true
 	},
 	webServer: {
-		command: 'npm run build && npm run preview -- --port 4173 --strictPort',
-		url: 'http://localhost:4173/play/atomic',
+		command: `npm run build && npm run preview -- --port ${port} --strictPort`,
+		url: `http://localhost:${port}/play/atomic`,
 		reuseExistingServer: false
 	}
 });

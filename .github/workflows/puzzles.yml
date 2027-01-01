@@ -1,0 +1,23 @@
+# Looks every Monday at how many days of puzzles are left. Under 30, it fails, and GitHub sends an email.
+# GitHub turns this off if nothing is pushed for 60 days.
+name: Puzzle stock
+
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stock:
+    name: At least 30 days left
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/puzzles/stock.ts

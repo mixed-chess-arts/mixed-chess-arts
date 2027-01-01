@@ -67,7 +67,7 @@ export default defineConfig({
 		})
 	],
 	test: {
-		include: ['src/**/*.test.ts', 'videos/*.test.ts'],
+		include: ['src/**/*.test.ts', 'scripts/**/*.test.ts', 'videos/*.test.ts'],
 		environment: 'node'
 	}
 });

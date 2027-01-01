@@ -4,7 +4,7 @@ The code behind the rules videos and the puzzle Shorts. It is separate from the 
 
 ## Make a puzzle Short
 
-Needs Node 24, Python 3 and ffmpeg. Run `npm ci` in the folder above first, because the videos use the same rules engine as the site. Then here:
+Needs Node 24, Python 3, ffmpeg and the font Noto Sans CJK (`fonts-noto-cjk` on Ubuntu). Run `npm ci` in the folder above first, because the videos use the same rules engine as the site. Then here:
 
     npm ci
     pip install numpy scipy
@@ -14,8 +14,14 @@ That makes `out/atomic-dIwINjnd-23.mp4`. Set `CHROME=/usr/bin/google-chrome` to 
 
 To make another:
 1. Pick an `id` from `../puzzles/puzzles.json`. There is no second copy of the puzzles here.
-2. Add a line for it in `ideas.json`: one or two short sentences on why the first move works. Without one, it will not render.
+2. Add a line for it in `ideas.json`: one or two short sentences on why the first move works. Without one, it will not render. Xiangqi, shogi and janggi also need it in their own language, in `ideas-native.json`.
 3. Run `./render.sh <id>`.
+
+## Languages
+
+Xiangqi is in Simplified Chinese, shogi in Japanese and janggi in Korean, with traditional pieces. The other four are in English. That covers the words on screen, the idea line, the title and the description. `words.ts` holds all of them except the idea lines. `months/` and the review page also give the English meaning, which is not published.
+
+No fluent player has checked the Chinese, Japanese or Korean yet.
 
 ## How it works
 
@@ -31,7 +37,7 @@ To make another:
 Three a week, on Monday, Wednesday and Friday at 14:00 UTC. Each shows that day's puzzle on the website.
 
 1. **On the 20th**, `videos-plan.yml` picks next month's puzzles and opens a pull request, or an issue asking for one if GitHub does not let it. By hand: `node month.ts plan 2027-03`.
-2. Fill in the blank lines in `ideas.json` on that branch. Titles and descriptions are in `months/`, and can be changed.
+2. Fill in the blank lines in `ideas.json` and `ideas-native.json` on that branch. Titles and descriptions are in `months/`, and can be changed.
 3. Each push renders the videos, and `videos-review.yml` puts a link in the pull request to a page that plays them. The page is on GitHub Pages and public, but asks search engines not to list it. To make it here: `node review.ts 2027-02 out`. The videos are kept for 30 days and never committed.
 4. **Merging is the approval.** `videos-upload.yml` renders them again and uploads them as private, each with a time to go public.
 

@@ -80,7 +80,8 @@ jobs:
       - run: npm ci
         working-directory: videos
       - run: pip install numpy scipy
-      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      # The font is for the Chinese, Japanese and Korean videos.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
       - run: CHROME=$(command -v google-chrome) ./videos/render.sh "$ID"
       - uses: actions/upload-artifact@v7
         with:

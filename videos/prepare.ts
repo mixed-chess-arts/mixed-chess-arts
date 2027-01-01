@@ -11,15 +11,23 @@ import { parseMove } from '../src/lib/rules/moves.ts';
 import { handsIn, piecesIn } from '../src/lib/rules/position.ts';
 import { forces } from '../src/lib/rules/prove.ts';
 import { en } from '../src/lib/text/en.ts';
+import ja from '../src/lib/text/ja.ts';
+import ko from '../src/lib/text/ko.ts';
+import zhHans from '../src/lib/text/zh-hans.ts';
 import { pieceName } from '../src/lib/text/pieces.ts';
+import { langFor, screen } from './words.ts';
 
 const id = process.argv[2];
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const number = read('../puzzles/puzzles.json').findIndex((each: { id: string }) => each.id === id) + 1;
 if (!number) throw new Error(`No puzzle ${id} in puzzles.json`);
 const { variant, position, solution, date } = read('../puzzles/puzzles.json')[number - 1];
-const idea: string | undefined = read('ideas.json')[id];
-if (!idea?.trim()) throw new Error(`${id} has no idea line in ideas.json. Write one sentence on why the move works.`);
+const lang = langFor(variant);
+const say = screen[lang];
+const called = (letter: string) => pieceName({ en, ja, ko, 'zh-hans': zhHans }[lang], variant, letter);
+const ideas = lang === 'en' ? 'ideas.json' : 'ideas-native.json';
+const idea: string | undefined = read(ideas)[id];
+if (!idea?.trim()) throw new Error(`${id} has no idea line in ${ideas}. Write one sentence on why the move works.`);
 
 const ffish = await Module({ wasmBinary: readFileSync(createRequire(import.meta.url).resolve('ffish-es6/ffish.wasm')) } as object);
 new ffish.Board().delete();
@@ -30,7 +38,7 @@ const game = games[variant as keyof typeof games];
 const rows = position.split(' ')[0].split('/').length;
 const cols = rows > 8 ? 9 : 8;
 const white = board.turn();
-const names = { me: white ? 'White' : 'Black', them: white ? 'Black' : 'White' };
+const names = { me: say.side(white ? 'white' : 'black'), them: say.side(white ? 'black' : 'white') };
 
 /** The solver is always at the bottom. */
 const flip = !white;
@@ -90,7 +98,6 @@ const settled = (beat: number, fen: string) =>
 settled(10, position);
 
 const line = (from: string, to: string) => `M${spot(from).map((n) => n + 0.5).join(' ')}L${spot(to).map((n) => n + 0.5).join(' ')}`;
-const capital = (text: string) => text[0].toUpperCase() + text.slice(1);
 const titles: string[] = [];
 const replies: number[] = [];
 
@@ -102,7 +109,8 @@ solution.forEach((uci: string, n: number) => {
 	const san = board.sanMove(uci).replace(/[+#]+$/, '').replace(/^H/, variant === 'shogi' ? '+B' : 'H').replace(/^D/, variant === 'shogi' ? '+R' : 'D');
 	const takes = board.isCapture(uci);
 	const mover = move.kind === 'drop' ? move.piece : before.get(move.from)!;
-	const name = pieceName(en, variant, mover);
+	const name = called(mover);
+	const promotes = move.kind === 'move' && uci.endsWith('+');
 	board.push(uci);
 	const fen = board.fen();
 	const now = piecesIn(fen);
@@ -112,9 +120,9 @@ solution.forEach((uci: string, n: number) => {
 
 	const turnNumber = Math.floor(n / 2) + 1;
 	const prefix = white ? (n % 2 ? `${turnNumber}...` : `${turnNumber}.`) : n % 2 ? `${turnNumber + 1}.` : `${turnNumber}...`;
-	tags.push([beat - 1, `${prefix} ${san}${over ? '#' : board.isCheck() ? '+' : ''}`]);
+	tags.push([beat - 1, `${prefix} ${say.tag?.(name, move.to, move.kind === 'drop' ? 'drop' : promotes ? 'promote' : 'move') ?? san}${over ? '#' : board.isCheck() ? '+' : ''}`]);
 	const castled = /^O-O/.test(san);
-	titles.push(castled ? 'Castles' : move.kind === 'drop' ? `Drop the ${name} on ${move.to}` : takes ? `${capital(name)} takes ${move.to}` : `${capital(name)} to ${move.to}`);
+	titles.push(castled ? 'Castles' : move.kind === 'drop' ? say.drop(name, move.to) : say[takes ? 'takes' : 'moves'](name, move.to, promotes));
 
 	const [x, y] = spot(move.to);
 	const gone: [string, Piece][] = [];
@@ -166,7 +174,7 @@ if (variant === 'antichess') {
 } else if (!king) {
 	ending = ['The king explodes', `The blast reaches ${names.them}'s king, so ${names.me} wins.`];
 } else {
-	ending = ['Checkmate', `${names.them}'s king has no way out.`];
+	ending = [say.checkmate, say.noWayOut(names.them, called(white ? 'k' : 'K'))];
 	ring.push([last + 0.7, end, ...spot(king)]);
 	// Point from each piece giving check: without it, there would be no check.
 	for (const [square, letter] of left) {
@@ -187,41 +195,37 @@ const check = new ffish.Board(variant, position);
 if (!forces(check, solution[0], own)) throw new Error('The first move does not force a win');
 check.delete();
 
-const words = ['', 'one', 'two', 'three'][own];
-const goal = variant === 'atomic' || variant === 'antichess' ? 'Win' : 'Checkmate';
-/** One rule that someone new to the variant needs for this puzzle. */
+const goal = say.goal(variant, own);
+/** One rule that someone new to the variant needs for this puzzle. People know their own country's game. */
 const rule: Record<string, string> = {
 	atomic: 'Captures explode. Blow up the king to win.',
 	antichess: 'Lose all your pieces to win. If you can take, you must.',
-	chaturanga: 'Soldiers move like pawns, but never two squares.',
-	xiangqi: 'The horse moves one point straight, then one diagonally.',
-	janggi: 'Kings and guards can never leave the palace.',
-	shogi: 'You can drop pieces you have captured back on the board.'
+	chaturanga: 'Soldiers move like pawns, but never two squares.'
 };
 const firstMove = parseMove(solution[0]);
 const firstPiece = firstMove.kind === 'drop' ? firstMove.piece : piecesIn(position).get(firstMove.kind === 'move' ? firstMove.from : '')!;
-const firstName = pieceName(en, variant, firstPiece);
+const firstName = called(firstPiece);
 const inHand = firstMove.kind === 'drop';
 if (firstMove.kind === 'move') ring.push([20.8, 27.4, ...spot(firstMove.from)]);
 const handRing = firstMove.kind === 'drop' ? [20.8, 27.4, firstMove.piece] : null;
 
 type Small = [number, number, string];
 const question: Small[] = rule[variant]
-	? [[-3, 8, `${names.me} to move. What do you play first?`], [8, 15, rule[variant]], [15, 20.2, 'Pause if you want longer.']]
-	: [[-3, 12, `${names.me} to move. What do you play first?`], [12, 20.2, 'Pause if you want longer.']];
+	? [[-3, 8, say.toMove(names.me)], [8, 15, rule[variant]], [15, 20.2, say.pause]]
+	: [[-3, 12, say.toMove(names.me)], [12, 20.2, say.pause]];
 const text: [number, number, string, Small[]][] = [
-	[-3, 20.2, `${goal} in ${words}`, question],
-	[20.2, 27.8, inHand ? `The captured ${firstName}` : `Look at the ${firstName}`, [[0.6, 7.6, 'Only one first move wins in time.']]]
+	[-3, 20.2, goal, question],
+	[20.2, 27.8, inHand ? say.captured(firstName) : say.lookAt(firstName), [[0.6, 7.6, say.onlyOne(goal)]]]
 ];
-const replied = replies[0] === 1 ? `${names.them} has only one reply.` : `${names.them}'s other replies all lose too.`;
+const replied = replies[0] === 1 ? say.oneReply(names.them) : say.allLose(names.them);
 const finish = last - 0.6;
 if (own === 1) text.push([27.8, last + 6.5, ending[0], [[0.6, last + 6.5 - 27.8, idea]]]);
 else {
 	const second = own === 3 ? beats[2] - 1.6 : finish;
 	text.push([27.8, second, titles[0], [[0.6, second - 27.8 - 3.6, idea], [second - 27.8 - 3.6, second - 27.8, replied]]]);
-	if (own === 3) text.push([second, finish, titles[2], [[0.6, finish - second, replies[2] === 1 ? `${names.them} has only one reply.` : `Nothing ${names.them} plays can stop the next move.`]]]);
+	if (own === 3) text.push([second, finish, titles[2], [[0.6, finish - second, replies[2] === 1 ? say.oneReply(names.them) : say.nothingStops(names.them)]]]);
 	text.push([finish, last + 6.5, ending[0], [[0.8, last + 6.5 - finish, ending[1]]]]);
 }
-text.push([last + 6.5, 99, 'Did you find it?', [[0.4, 50, 'Tell me how long it took you.']]]);
+text.push([last + 6.5, 99, say.found, [[0.4, 50, say.howLong]]]);
 
-process.stdout.write(JSON.stringify({ id, game, number, date, flip, cols, rows, think: [4, 20], end, pieces, hands: variant === 'shogi' ? hands : null, handRing, ring, dash, blast, tags, hits, text, expect }) + '\n', () => process.exit(0));
+process.stdout.write(JSON.stringify({ id, game, lang, name: say.name, label: say.number(number), variant, date, flip, cols, rows, think: [4, 20], end, pieces, hands: variant === 'shogi' ? hands : null, handRing, ring, dash, blast, tags, hits, text, expect }) + '\n', () => process.exit(0));

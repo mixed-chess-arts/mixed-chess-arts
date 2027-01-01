@@ -34,10 +34,10 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c "videos-$month"
-          git add videos/months videos/ideas.json
+          git add videos/months videos/ideas.json videos/ideas-native.json
           git commit -m "Plan the videos for $month"
           git push origin "videos-$month"
-          body="Fill in the blank lines in \`videos/ideas.json\` on this branch. Each says in one or two short sentences why the first move works, and must be true of the position. Titles can be changed in \`videos/months/$month.json\`.
+          body="Fill in the blank lines in \`videos/ideas.json\` on this branch. Each says in one or two short sentences why the first move works, and must be true of the position. Xiangqi, shogi and janggi also need theirs in Chinese, Japanese and Korean, in \`videos/ideas-native.json\`. Titles can be changed in \`videos/months/$month.json\`.
 
           Each push then renders the videos, and a comment here links to a page that plays them.
 

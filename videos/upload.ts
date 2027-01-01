@@ -13,6 +13,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readMonth, type Video } from './month.ts';
+import { langFor, tagOf } from './words.ts';
 
 export interface Entry {
 	state: 'started' | 'uploaded';
@@ -67,8 +68,8 @@ export async function uploadAll(videos: Video[], folder: string, records: Record
 }
 
 /** What YouTube is told about a video. */
-export const details = ({ title, description, publishAt }: Video) => ({
-	snippet: { title, description, categoryId: '20', defaultLanguage: 'en' }, // 20 is Gaming
+export const details = ({ variant, title, description, publishAt }: Video) => ({
+	snippet: { title, description, categoryId: '20', defaultLanguage: tagOf[langFor(variant)] }, // 20 is Gaming
 	// Always say private. Left out, YouTube could make it public at once.
 	status: { privacyStatus: 'private', publishAt, selfDeclaredMadeForKids: false }
 });

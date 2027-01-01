@@ -177,7 +177,7 @@ describe('talking to YouTube and GitHub', () => {
 });
 
 describe('planning a month', () => {
-	const ideas: Ideas = json('ideas.json');
+	const ideas: Ideas = { english: json('ideas.json'), native: json('ideas-native.json') };
 	const february = plan('2027-02', puzzles);
 
 	it('takes Monday, Wednesday and Friday, and the puzzle the website shows', () => {
@@ -192,9 +192,23 @@ describe('planning a month', () => {
 		expect(problems('2027-02', json('months/2027-02.json'), puzzles, ideas)).toEqual([]);
 	});
 
+	it('uses the language of the country for xiangqi, shogi and janggi, and English for the rest', () => {
+		const letters: Record<string, RegExp> = { xiangqi: /象棋/, shogi: /将棋/, janggi: /장기/ };
+		const languages: Record<string, string> = { xiangqi: 'zh-CN', shogi: 'ja', janggi: 'ko' };
+		for (const video of february) {
+			const { variant, title, description, english } = video;
+			if (letters[variant]) expect(title + description).toMatch(letters[variant]);
+			else expect(title + description).toMatch(/^[\x20-\x7e\n]+$/);
+			expect(Boolean(english)).toBe(variant in letters);
+			expect(details(video).snippet.defaultLanguage).toBe(languages[variant] ?? 'en');
+		}
+		const shogi = february.find(({ variant }) => variant === 'shogi')!;
+		expect(problems('2027-02', february, puzzles, { ...ideas, native: { ...ideas.native, [shogi.id]: '' } }).join()).toContain('ideas-native.json');
+	});
+
 	it('notices a blank idea, a link, a long title, a wrong time and a repeated variant', () => {
 		const spoil = (change: Partial<Video>, n = 1) => problems('2027-02', february.map((each, k) => (k === n ? { ...each, ...change } : each)), puzzles, ideas).join();
-		expect(problems('2027-02', february, puzzles, { ...ideas, [february[0].id]: ' ' }).join()).toContain('needs a line');
+		expect(problems('2027-02', february, puzzles, { ...ideas, english: { ...ideas.english, [february[0].id]: ' ' } }).join()).toContain('needs a line');
 		expect(spoil({ description: 'See https://example.com' })).toContain('no links');
 		expect(spoil({ title: 'x'.repeat(101) })).toContain('1 to 100');
 		expect(spoil({ publishAt: '2027-02-03T14:00:00' })).toContain('publish time');

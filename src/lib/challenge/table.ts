@@ -165,6 +165,10 @@ function move(rules: Rules, table: Table, side: Side, uci: string, now: number):
 	}
 }
 
+/** Starts the running clock when the move is sent on, not when it came. */
+export const sentAt = (table: Table, now: number): Table =>
+	table.clock && table.clock.since !== null ? { ...table, clock: { ...table.clock, since: now } } : table;
+
 /** Both want to play again, so they swap sides. */
 const nextRound = (table: Table, variant: VariantId, now: number): Table => ({
 	...table,

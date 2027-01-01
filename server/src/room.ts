@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import {
 	isSecret, longestMessage, ping, pong, protocolName, readAsk, silentAfter, type Answer, type Look, type NewGame, type Refusal, type Seat
 } from '../../src/lib/challenge/protocol.ts';
-import { ask, deletedAt, dueAt, join, look, newTable, seatOf, settle, viewFor, type Table } from '../../src/lib/challenge/table.ts';
+import { ask, deletedAt, dueAt, join, look, newTable, seatOf, sentAt, settle, viewFor, type Table } from '../../src/lib/challenge/table.ts';
 import { loadRules } from './ffish.ts';
 
 /** Kept with each connection while Cloudflare puts this object to sleep. */
@@ -80,13 +80,15 @@ export class GameRoom extends DurableObject<Env> {
 		if (!wish) return socket.close(1008, 'Not understood');
 		const { seat } = connectionOf(socket);
 
+		// Nobody's clock pays for the server's own work: a move counts from when it came, and the reply from when it is sent.
+		const now = Date.now();
 		// Loading takes a moment, and another message may arrive meanwhile. So read the game after it, not before.
 		const rules = wish.type === 'move' ? await loadRules() : noRules;
 		const table = this.#load();
 		if (!table) return bye(socket, 'gone');
-		const now = Date.now();
-		const { table: after, refused } = wish.type === 'there' ? { table: settle(table, now) } : ask(rules, table, seat, wish, now);
-		if (after === table) return this.#tell(after, socket, refused);
+		const { table: answered, refused } = wish.type === 'there' ? { table: settle(table, now) } : ask(rules, table, seat, wish, now);
+		if (answered === table) return this.#tell(table, socket, refused);
+		const after = wish.type === 'move' ? sentAt(answered, Date.now()) : answered;
 		await this.#save(after);
 		this.#tellAll(after, socket, refused);
 	}

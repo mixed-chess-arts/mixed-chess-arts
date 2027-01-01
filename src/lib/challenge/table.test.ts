@@ -5,7 +5,7 @@ import { rules } from '#lib/rules/testing.ts';
 import type { VariantId } from '#lib/rules/index.ts';
 import { games } from './testing.ts';
 import { isGameId, isSecret, randomText, readAsk, readNewGame, readSecret, type Ask, type Seat, type Time } from './protocol.ts';
-import { ask, choosing, deletedAt, dueAt, join, keptFinished, keptUnfinished, look, newTable, seatOf, settle, startOf, viewFor, type Table } from './table.ts';
+import { ask, choosing, deletedAt, dueAt, join, keptFinished, keptUnfinished, look, newTable, seatOf, sentAt, settle, startOf, viewFor, type Table } from './table.ts';
 
 const host = 'h'.repeat(43);
 const guest = 'g'.repeat(43);
@@ -134,6 +134,11 @@ describe('time', () => {
 		expect(move(table, 'host', 'g1f3', 5 * minute)).toMatchObject({ refused: 'not-now', table: { result: lost, moves: ['e2e4', 'e7e5'] } });
 		expect(settle(table, 5 * minute - 1)).toBe(table);
 		expect(settle(table, 5 * minute).result).toEqual(lost);
+	});
+	it('the other clock starts when the move is sent on', () => {
+		const table = sentAt(playAll(begun('chess', '5+3'), 'e2e4 e7e5', 1000), 1400);
+		expect(timeLeft(table.clock!, 'white', 1400)).toBe(5 * minute);
+		expect(sentAt(begun(), 5)).toEqual(begun());
 	});
 	it('stops when the game ends', () => {
 		const table = say(playAll(begun('chess', '5+3'), 'e2e4 e7e5'), 'guest', { type: 'resign', round: 0 }, minute).table;

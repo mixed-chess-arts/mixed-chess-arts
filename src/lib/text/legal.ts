@@ -21,7 +21,7 @@ const contact = {
 };
 
 export const privacy: Legal = {
-	updated: '1 January 2027',
+	updated: '2 January 2027',
 	intro: `This policy covers the Mixed Chess Arts website at ${siteUrl.replace('https://', '')}, and the tool we use to upload our own videos to YouTube. “We” means Mixed Chess Arts.`,
 	sections: [
 		{
@@ -31,7 +31,7 @@ export const privacy: Legal = {
 		{
 			title: 'What is kept on your device',
 			text: [
-				'The site remembers up to three choices in your browser’s local storage: your language, how the pieces look, and the computer’s level in each variant. They are never sent to us. Clearing the site’s data in your browser removes them.',
+				'The site remembers up to three choices in your browser’s local storage: your language, how the pieces look, and the computer’s level in each variant. If you play Survival, it also keeps your best scores and your latest run, with the moves of the game you are playing or the one that ended it. None of this is ever sent to us. Clearing the site’s data in your browser removes it.',
 				'We don’t set cookies. The computer opponent runs inside your browser, so your moves are not sent anywhere.'
 			]
 		},

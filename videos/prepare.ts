@@ -19,15 +19,16 @@ import { langFor, screen } from './words.ts';
 
 const id = process.argv[2];
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
-const number = read('../puzzles/puzzles.json').findIndex((each: { id: string }) => each.id === id) + 1;
+// Approved puzzles without a day yet can be tried out too. Their number is not the final one.
+const list = [...read('../puzzles/puzzles.json'), ...read('../puzzles/approved.json')];
+const number = list.findIndex((each: { id: string }) => each.id === id) + 1;
 if (!number) throw new Error(`No puzzle ${id} in puzzles.json`);
-const { variant, position, solution, date } = read('../puzzles/puzzles.json')[number - 1];
+const { variant, position, solution, date } = list[number - 1];
 const lang = langFor(variant);
 const say = screen[lang];
 const called = (letter: string) => pieceName({ en, ja, ko, 'zh-hans': zhHans }[lang], variant, letter);
 const ideas = lang === 'en' ? 'ideas.json' : 'ideas-native.json';
-const idea: string | undefined = read(ideas)[id];
-if (!idea?.trim()) throw new Error(`${id} has no idea line in ${ideas}. Write one sentence on why the move works.`);
+const written: string | undefined = read(ideas)[id];
 
 const ffish = await Module({ wasmBinary: readFileSync(createRequire(import.meta.url).resolve('ffish-es6/ffish.wasm')) } as object);
 new ffish.Board().delete();
@@ -39,6 +40,24 @@ const rows = position.split(' ')[0].split('/').length;
 const cols = rows > 8 ? 9 : 8;
 const white = board.turn();
 const names = { me: say.side(white ? 'white' : 'black'), them: say.side(white ? 'black' : 'white') };
+
+/** The line written by hand if there is one, or else one made from what ffish counts. */
+function reasonFor(): string {
+	if (written?.trim()) return written;
+	const legal: string[] = board.legalMoves().split(' ');
+	const winners = legal.filter((uci) => {
+		board.push(uci);
+		const won = board.result(true) === (white ? '1-0' : '0-1');
+		board.pop();
+		return won;
+	});
+	board.push(solution[0]);
+	const answers: string[] = board.legalMoves().split(' ').filter(Boolean);
+	const facts = { check: board.isCheck(), replies: answers.length, mustTake: variant === 'antichess' && answers.every((uci) => board.isCapture(uci)) };
+	board.pop();
+	return say.why({ ...names, choices: legal.length, wins: solution.length === 1, onlyWin: winners.length === 1, ...facts });
+}
+const idea = reasonFor();
 
 /** The solver is always at the bottom. */
 const flip = !white;

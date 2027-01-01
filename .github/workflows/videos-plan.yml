@@ -1,9 +1,7 @@
-# On the 20th, picks next month's puzzle videos and asks for their idea lines. videos/README.md explains it.
+# Not used any more: videos-upload.yml plans by itself every day. Only runs by hand, and merging a month uploads nothing.
 name: Plan videos
 
 on:
-  schedule:
-    - cron: '0 9 20 * *'
   workflow_dispatch:
     inputs:
       month:

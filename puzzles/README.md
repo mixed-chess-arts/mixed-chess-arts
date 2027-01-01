@@ -29,8 +29,12 @@ Every puzzle has exactly one first move that wins in time. In atomic and antiche
 
 On the dev server, `/puzzle?review=1` plays the ones in `waiting.json`. If there are none, it plays the scheduled ones, starting tomorrow.
 
-`node scripts/puzzles/schedule.ts` gives the approved ones a date, going round the variants. Add an id to take that puzzle out. It never changes today, the next two days, or a month whose videos are planned. `stock.ts` warns when fewer than 30 days are left, and GitHub runs it every Monday.
+`node scripts/puzzles/schedule.ts` gives the approved ones a day after the last one, going round the variants. Days that are already set never change, unless you name puzzles to take out and the first day that may change.
+
+## It tops itself up
+
+Every Monday, `.github/workflows/puzzles.yml` looks for variants with fewer than ten puzzles left, about ten weeks' worth. For each, `find.sh` finds and judges new ones, and `add.ts` gives them days. Nobody approves them. Instead ffish has to prove each one, a video has to be possible, and every rules test has to pass. If it fails, or fewer than 30 days are left, GitHub opens an issue. To get more at once, start "Puzzle stock" by hand.
 
 ## Finding more
 
-The scripts are in `scripts/puzzles/`, and each says how to run it at the top. `lichess.ts` finds forced wins in real games, `selfplay.ts` finds checkmates in games the engine plays against itself, `second.ts` asks the engine if another move wins too, and `pick.ts` chooses the best. `src/lib/rules/prove.ts` is the checker: it asks ffish about every reply.
+The scripts are in `scripts/puzzles/`, and each says how to run it at the top. `lichess.ts` finds forced wins in real games, `chess.ts` takes well-liked ones from the Lichess puzzle database, `selfplay.ts` finds checkmates in games the engine plays against itself, `second.ts` asks the engine if another move wins too, and `pick.ts` chooses the best. `src/lib/rules/prove.ts` is the checker: it asks ffish about every reply.

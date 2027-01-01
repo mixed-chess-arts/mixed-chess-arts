@@ -31,8 +31,24 @@ interface Screen {
 	nothingStops(them: string): string;
 	checkmate: string;
 	noWayOut(them: string, king: string): string;
+	/** Why the first move works, for a puzzle with no line of its own. Only says what ffish counted. */
+	why(facts: Facts): string;
 	found: string;
 	howLong: string;
+}
+
+export interface Facts {
+	me: string;
+	them: string;
+	/** How many moves the solver can choose from. */
+	choices: number;
+	/** Whether the first move ends the game, and whether no other move does. */
+	wins: boolean;
+	onlyWin: boolean;
+	check: boolean;
+	/** How many replies there are, and whether every one is a capture, which antichess forces. */
+	replies: number;
+	mustTake: boolean;
 }
 
 const count = ['', 'one', 'two', 'three'];
@@ -61,6 +77,12 @@ export const screen: Record<VideoLang, Screen> = {
 		nothingStops: (them) => `Nothing ${them} plays can stop the next move.`,
 		checkmate: 'Checkmate',
 		noWayOut: (them) => `${them}'s king has no way out.`,
+		why({ me, them, choices, wins, onlyWin, check, replies, mustTake }) {
+			if (wins) return `${me} has ${choices} legal moves. ${onlyWin ? 'Only this one' : 'This one'} wins at once.`;
+			if (mustTake) return replies === 1 ? `${them} has to take. There is no other legal move.` : `${them} has to take. Every legal move is a capture.`;
+			if (check) return replies === 1 ? `It's check, so ${them} has to answer it.` : `It's check, and ${them} has only ${replies} legal moves.`;
+			return replies === 1 ? `It leaves ${them} just one legal move.` : `${them} has ${replies} legal moves now, and none of them helps.`;
+		},
 		found: 'Did you find it?',
 		howLong: 'Tell me how long it took you.'
 	},
@@ -83,6 +105,11 @@ export const screen: Record<VideoLang, Screen> = {
 		nothingStops: (them) => `${them}怎么走都挡不住下一步。`,
 		checkmate: '将死',
 		noWayOut: (them, king) => `${them}的${king}无路可逃。`,
+		why({ me, them, choices, wins, onlyWin, check, replies }) {
+			if (wins) return `${me}有 ${choices} 种走法，${onlyWin ? '只有这一种' : '这一种'}能马上赢。`;
+			if (check) return replies === 1 ? `这步将军，${them}必须应将。` : `这步将军，${them}只有 ${replies} 种走法。`;
+			return replies === 1 ? `这步不将军，但${them}只剩一种走法。` : `这步不将军，但${them}的 ${replies} 种走法都没有用。`;
+		},
 		found: '你找到了吗？',
 		howLong: '用了多久？留言告诉我。'
 	},
@@ -105,6 +132,11 @@ export const screen: Record<VideoLang, Screen> = {
 		nothingStops: (them) => `${them}が何を指しても、次の手は防げません。`,
 		checkmate: '詰み',
 		noWayOut: (them, king) => `${them}の${king}に逃げ場はありません。`,
+		why({ me, them, choices, wins, onlyWin, check, replies }) {
+			if (wins) return `${me}の指せる手は${choices}通り。すぐに勝てるのは${onlyWin ? 'この手だけ' : 'この手'}です。`;
+			if (check) return replies === 1 ? `王手なので、${them}は受けるしかありません。` : `王手です。${them}の指せる手は${replies}通りしかありません。`;
+			return replies === 1 ? `王手ではありませんが、${them}の指せる手は一つだけです。` : `王手ではありませんが、${them}の${replies}通りの手はどれも負けです。`;
+		},
 		found: '解けましたか？',
 		howLong: '何秒かかったか、コメントで教えてください。'
 	},
@@ -127,6 +159,11 @@ export const screen: Record<VideoLang, Screen> = {
 		nothingStops: (them) => `${them}이 무엇을 두어도 다음 수를 막을 수 없습니다.`,
 		checkmate: '외통',
 		noWayOut: (them) => `${them}의 왕은 피할 곳이 없습니다.`,
+		why({ me, them, choices, wins, onlyWin, check, replies }) {
+			if (wins) return `${me}이 둘 수 있는 수는 ${choices}가지. 바로 이기는 수는 ${onlyWin ? '이것뿐입니다' : '이것입니다'}.`;
+			if (check) return replies === 1 ? `장군이므로 ${them}은 멍군을 해야 합니다.` : `장군입니다. ${them}이 둘 수 있는 수는 ${replies}가지뿐입니다.`;
+			return replies === 1 ? `장군은 아니지만, ${them}이 둘 수 있는 수는 하나뿐입니다.` : `장군은 아니지만, ${them}의 ${replies}가지 수가 모두 집니다.`;
+		},
 		found: '찾으셨나요?',
 		howLong: '얼마나 걸렸는지 댓글로 알려 주세요.'
 	}

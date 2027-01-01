@@ -1,10 +1,10 @@
 /**
- * Gives every approved puzzle a day, going round the variants. It never changes the past, today, the
- * next two days, or a month whose videos are planned, so it is safe to run again after approving more.
- * To take puzzles out first, name them. To leave more days alone, give the first one it may change:
- *   node scripts/puzzles/schedule.ts [--from=2027-02-01] [id ...]
+ * Gives every approved puzzle a day after the last one, going round the variants. Days that are already set
+ * stay as they are, because their videos may be on YouTube, so it is safe to run again after approving more.
+ * To take puzzles out, name them, and give the first day that may change. It must be over ten days away:
+ *   node scripts/puzzles/schedule.ts [--from=2027-04-01] [id ...]
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 interface Stored {
 	id: string;
@@ -25,14 +25,11 @@ const write = (name: string, list: Stored[]) => writeFileSync(new URL(name, fold
 const given = process.argv.slice(2);
 const from = given.find((each) => each.startsWith('--from='))?.slice(7);
 const unwanted = new Set(given.filter((each) => !each.startsWith('--')));
-// It is already tomorrow somewhere, so leave a day to spare.
-const soon = new Date(Date.now() + 2 * day).toISOString().slice(0, 10);
-const dayBefore = from ? new Date(Date.parse(from) - day).toISOString().slice(0, 10) : '';
-// A video shows its puzzle's place in the list, so planned months must stay as they are.
-const months = new URL('../../videos/months/', import.meta.url);
-const planned = existsSync(months) ? readdirSync(months).filter((name) => name.endsWith('.json')).map((name) => `${name.slice(0, 7)}-31`) : [];
-const fixedUntil = [soon, dayBefore, ...planned].sort().at(-1)!;
 const scheduled = read('puzzles.json');
+const soon = new Date(Date.now() + 10 * day).toISOString().slice(0, 10);
+if (from && from <= soon) throw new Error(`Videos are made up to eight days early, so nothing up to ${soon} can change.`);
+if (unwanted.size && !from) throw new Error('To take puzzles out, also give --from.');
+const fixedUntil = from ? new Date(Date.parse(from) - day).toISOString().slice(0, 10) : (scheduled.at(-1)?.date ?? '');
 const fixed = scheduled.filter(({ date }) => date! <= fixedUntil);
 const pool = [...scheduled.filter(({ date }) => date! > fixedUntil), ...read('approved.json')].filter(({ id }) => !unwanted.has(id));
 

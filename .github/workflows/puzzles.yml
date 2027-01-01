@@ -1,23 +1,139 @@
-# Looks every Monday at how many days of puzzles are left. Under 30, it fails, and GitHub sends an email.
-# GitHub turns this off if nothing is pushed for 60 days.
+# Every Monday, finds more puzzles for any variant with fewer than ten left, and gives them days on the website. Nobody has
+# to approve them: ffish proves each one, and every rules test has to pass before they go in. puzzles/README.md explains it.
 name: Puzzle stock
 
 on:
   schedule:
-    - cron: '0 8 * * 1'
+    - cron: '23 2 * * 1'
   workflow_dispatch:
+    inputs:
+      variants:
+        description: A JSON list such as ["shogi","chess"], to find more of these now. Empty means the ones running low.
 
 permissions:
   contents: read
 
+concurrency:
+  group: puzzles
+  cancel-in-progress: false
+
 jobs:
-  stock:
-    name: At least 30 days left
+  low:
+    name: What is running low
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      variants: ${{ steps.low.outputs.variants }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - id: low
+        env:
+          ASKED: ${{ inputs.variants }}
+        run: |
+          low=${ASKED:-$(node scripts/puzzles/stock.ts --low)}
+          jq -e 'type == "array" and all(IN("atomic", "antichess", "chess", "chaturanga", "xiangqi", "janggi", "shogi"))' <<< "$low"
+          echo "variants=$(jq -c . <<< "$low")" | tee -a "$GITHUB_OUTPUT"
+
+  find:
+    name: Find ${{ matrix.variant }}
+    needs: low
+    if: needs.low.outputs.variants != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(needs.low.outputs.variants) }}
+    env:
+      VARIANT: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: scripts/puzzles/find.sh "$VARIANT" 10 900 > "$VARIANT.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: puzzles-${{ matrix.variant }}
+          path: ${{ matrix.variant }}.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  add:
+    name: Prove them and add them
+    needs: [low, find]
+    if: ${{ !cancelled() && needs.low.result == 'success' && needs.low.outputs.variants != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: puzzles-*
+          path: new
+          merge-multiple: true
+      - run: node scripts/puzzles/add.ts new/*.json
+      # A push from here does not start the other checks, so they have to pass first.
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add puzzles/puzzles.json puzzles/approved.json
+          git diff --cached --quiet && { echo 'Nothing new.'; exit; }
+          git commit -m "Add puzzles, found and proved automatically"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+  enough:
+    name: At least 30 days left
+    needs: [low, find, add]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - run: node scripts/puzzles/stock.ts
+
+  failed:
+    name: Say so if it failed
+    needs: [low, find, add, enough]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Finding new puzzles had a problem
+        run: |
+          body="It tries again every Monday by itself, and starts about ten weeks early. If this keeps coming, look here: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number -q '.[0].number')
+          if [ -n "$open" ]; then gh issue comment "$open" -R "$GITHUB_REPOSITORY" --body "$body"
+          else gh issue create -R "$GITHUB_REPOSITORY" --title "$TITLE" --body "$body"; fi

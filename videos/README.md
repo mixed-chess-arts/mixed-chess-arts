@@ -14,7 +14,7 @@ That makes `out/atomic-dIwINjnd-23.mp4`. Set `CHROME=/usr/bin/google-chrome` to 
 
 To make another:
 1. Pick an `id` from `../puzzles/puzzles.json`. There is no second copy of the puzzles here.
-2. Add a line for it in `ideas.json`: one or two short sentences on why the first move works. Without one, it will not render. Xiangqi, shogi and janggi also need it in their own language, in `ideas-native.json`.
+2. If you like, add a line for it in `ideas.json`: one or two short sentences on why the first move works. Every claim must be true of the position. Xiangqi, shogi and janggi use `ideas-native.json`, in their own language. Without one, the video says what ffish counted, such as how many legal replies there are. Those words are in `words.ts`.
 3. Run `./render.sh <id>`.
 
 ## Languages
@@ -32,16 +32,16 @@ No fluent player has checked the Chinese, Japanese or Korean yet.
 - Videos last 34 seconds for a win in two and 39 or 40 for a win in three. A win in one is 26. Times are in beats of 0.625 seconds.
 - The number on screen is the puzzle's place in `puzzles.json`, so a day's video and the website show the same puzzle.
 
-## A month of videos
+## Three videos a week, by itself
 
-Three a week, on Monday, Wednesday and Friday at 14:00 UTC. Each shows that day's puzzle on the website.
+Monday, Wednesday and Friday at 14:00 UTC. Each shows that day's puzzle on the website. Nobody has to do anything.
 
-1. **On the 20th**, `videos-plan.yml` picks next month's puzzles and opens a pull request, or an issue asking for one if GitHub does not let it. By hand: `node month.ts plan 2027-03`.
-2. Fill in the blank lines in `ideas.json` and `ideas-native.json` on that branch. Titles and descriptions are in `months/`, and can be changed.
-3. Each push renders the videos, and `videos-review.yml` puts a link in the pull request to a page that plays them. The page is on GitHub Pages and public, but asks search engines not to list it. To make it here: `node review.ts 2027-02 out`. The videos are kept for 30 days and never committed.
-4. **Merging is the approval.** `videos-upload.yml` renders them again and uploads them as private, each with a time to go public.
+- **Every day**, `videos-upload.yml` looks at the next eight days. It renders any video that is not on YouTube yet, and uploads it as private with a time to go public. So each one is on YouTube about a week early, where you can watch, change or delete it in YouTube Studio first.
+- **If one fails**, the others still go up, and it is tried again every day until it is due. GitHub opens an issue.
+- **To stop it**, set the repository variable `YOUTUBE_UPLOADS` to `off`. Then it only says what it would do. Videos already on YouTube keep their times.
+- **Puzzles** are topped up every Monday. `../puzzles/README.md` explains it.
 
-Uploading is off until the repository variable `YOUTUBE_UPLOADS` is `on`. Until then the last step only says what it would do. To see the same here: `node upload.ts 2027-02 out`.
+`node due.ts <uploads.json>` says what is due. `month.ts`, `review.ts`, `months/`, `videos-plan.yml` and `videos-review.yml` are from before, when a month was planned and approved at a time. Merging a month no longer uploads anything.
 
 **No video is uploaded twice.** `uploads.json`, on the `video-records` branch, notes each upload before it starts and YouTube's id after it. If a run dies in between, the next one stops and asks you to look in YouTube Studio. Any failure opens an issue.
 
@@ -58,9 +58,9 @@ Uploading is off until the repository variable `YOUTUBE_UPLOADS` is `on`. Until 
 5. Run `node login.ts <that file>` here. Open the address it gives, and choose the Mixed Chess Arts channel. Google warns that it has not checked the app. It is your own, so go on through "Advanced".
 6. It finds the "Chess Puzzles" playlist, which must already be on the channel, and says which channel that is. The keys and the playlist's id are now in GitHub's `youtube` environment.
 
-To test, set the repository variable `YOUTUBE_UPLOADS` to `on`, and run "Upload videos" by hand with a month and one puzzle's id. Run it again, and it should say that the video is already uploaded.
+To run it at once, start "Puzzle videos" by hand on GitHub.
 
-**Once a month is planned, its puzzles are fixed.** `scripts/puzzles/schedule.ts` leaves those days alone, because the number in a video is the puzzle's place in the list.
+**Days that have a puzzle keep it.** `scripts/puzzles/schedule.ts` only adds days at the end, because a video may already be on YouTube, and the number in it is the puzzle's place in the list.
 
 ## Older code
 

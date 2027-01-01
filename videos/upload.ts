@@ -1,22 +1,22 @@
 /**
- * Uploads a month of videos to YouTube as private, each with a time to go public.
- *   node upload.ts 2027-02 <folder of mp4s>            says what it would do, and uploads nothing
- *   node upload.ts 2027-02 <folder of mp4s> --upload   does it
- * With a puzzle's id in ONLY, it does just that one.
+ * Uploads the puzzle videos that are due to YouTube as private, each with a time to go public.
+ *   RECORDS=uploads.json node upload.ts <folder of mp4s>   says what it would do, and uploads nothing
+ *   node upload.ts <folder of mp4s> --upload               does it
  *
- * It writes down that an upload is starting before it sends anything, and YouTube's id straight after. So
- * a second run skips what is done. If a run died in between, nobody can know if the video arrived, so the
- * next run stops and asks for a person to look.
+ * It writes down that an upload is starting before it sends anything, and YouTube's id straight after. So a
+ * second run skips what is done. If a run died in between, nobody can know if the video arrived, so it leaves
+ * that one alone and asks a person to look. One video's trouble never stops the others.
  *
  * After the uploads, each video goes in the playlist. It looks there first, so none is added twice, and if
  * that fails, the next run adds the video without uploading it again.
  *
  * It uses nothing but Node, so that no package is ever near the YouTube keys.
  */
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readMonth, type Video } from './month.ts';
+import { due, readPuzzles } from './due.ts';
+import type { Puzzle, Video } from './month.ts';
 import { langFor, tagOf } from './words.ts';
 
 export interface Entry {
@@ -41,53 +41,56 @@ export interface YouTube {
 	addToPlaylist(videoId: string): Promise<string>;
 }
 
-const hour = 3_600_000;
+/** Nothing was sent, so it is safe to try again. */
+export class NotSent extends Error {}
+const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-/** One video of the month, or all of them if no id is given. */
-export function choose(videos: Video[], id = ''): Video[] {
-	const chosen = id ? videos.filter((each) => each.id === id) : videos;
-	if (!chosen.length) throw new Error(`${id} is not in this month.`);
-	return chosen;
-}
-
-/** What is left to upload. Throws, before anything is sent, if it is not safe to start. */
-export function remaining(videos: Video[], log: Log, now: number): Video[] {
-	const unsure = videos.filter(({ id }) => log[id]?.state === 'started');
-	if (unsure.length) {
-		throw new Error(
-			`An earlier run stopped while uploading ${unsure.map(({ id }) => id).join(', ')}. Look in YouTube Studio. ` +
-				'In uploads.json on the video-records branch, add its videoId and set the state to "uploaded" if it is there, or delete its entry if it is not.'
-		);
-	}
-	const left = videos.filter(({ id }) => !log[id]);
-	const late = left.filter(({ publishAt }) => Date.parse(publishAt) < now + hour);
-	if (late.length) throw new Error(`Too late to schedule ${late.map(({ date }) => date).join(', ')}. Take those days out of the month's file.`);
-	return left;
-}
-
-export async function uploadAll(videos: Video[], folder: string, records: Records, youtube: YouTube, say: (text: string) => void, now = Date.now): Promise<void> {
+/** Gives back what went wrong. Empty if all is well. */
+export async function uploadDue(puzzles: Puzzle[], folder: string, records: Records, youtube: YouTube, say: (text: string) => void, now = Date.now): Promise<string[]> {
 	const log = await records.read();
-	const left = remaining(videos, log, now());
-	say(`${videos.length - left.length} already uploaded, ${left.length} to go.`);
-	// Read every file first, so that a missing one stops the run before the first upload.
-	const files = new Map(left.map(({ id }) => [id, readFileSync(join(folder, `${id}.mp4`))]));
+	const troubles = Object.keys(log)
+		.filter((id) => log[id].state === 'started')
+		.map(
+			(id) =>
+				`An earlier run stopped while uploading ${id}. Look in YouTube Studio. In uploads.json on the video-records branch, ` +
+				'add its videoId and set the state to "uploaded" if it is there, or delete its entry if it is not.'
+		);
+	const left = due(now(), puzzles, log);
+	say(`${left.length} to upload.`);
 	for (const video of left) {
-		const { id, title, publishAt } = video;
+		const { id, date, title, publishAt } = video;
+		const file = join(folder, `${id}.mp4`);
+		if (!existsSync(file)) {
+			troubles.push(`${date} ${id} was not rendered. The next run tries again.`);
+			continue;
+		}
+		const film = readFileSync(file);
 		log[id] = { state: 'started', title, publishAt, at: new Date(now()).toISOString() };
 		await records.write(log, `Start ${id}`);
-		const videoId = await youtube.upload(video, files.get(id)!);
-		log[id] = { state: 'uploaded', videoId, title, publishAt, at: new Date(now()).toISOString() };
-		await records.write(log, `Uploaded ${id}`);
-		say(`${video.date} ${id} is uploaded as ${videoId}, and goes public at ${publishAt}.`);
+		try {
+			const videoId = await youtube.upload(video, film);
+			log[id] = { state: 'uploaded', videoId, title, publishAt, at: new Date(now()).toISOString() };
+		} catch (error) {
+			troubles.push(`${date} ${id}: ${reason(error)}`);
+			if (!(error instanceof NotSent)) continue;
+			delete log[id];
+		}
+		await records.write(log, log[id] ? `Uploaded ${id}` : `Nothing was sent for ${id}`);
+		if (log[id]) say(`${date} ${id} is uploaded as ${log[id].videoId}, and goes public at ${publishAt}.`);
 	}
 	// Last, so that trouble with the playlist never holds up an upload.
-	for (const { id } of videos) {
-		const entry = log[id];
-		if (entry.playlist) continue;
-		entry.playlist = await youtube.addToPlaylist(entry.videoId!);
+	for (const [id, entry] of Object.entries(log)) {
+		if (entry.state !== 'uploaded' || entry.playlist) continue;
+		try {
+			entry.playlist = await youtube.addToPlaylist(entry.videoId!);
+		} catch (error) {
+			troubles.push(`${id} is uploaded, but not in the playlist: ${reason(error)}`);
+			continue;
+		}
 		await records.write(log, `Playlist ${id}`);
 		say(`${id} is in the playlist.`);
 	}
+	return troubles;
 }
 
 /** What YouTube is told about a video. */
@@ -118,6 +121,21 @@ export function youtubeAt(
 		);
 		return ((await signedIn.json()) as { access_token: string }).access_token;
 	}
+	/** Gives back the address to send the film to. Until something is sent there, there is no video. */
+	async function start(video: Video, size: number): Promise<string> {
+		const access_token = await signIn();
+		const begun = await must(
+			await fetch(`${api}?uploadType=resumable&part=snippet,status`, {
+				method: 'POST',
+				headers: { authorization: `Bearer ${access_token}`, 'content-type': 'application/json', 'x-upload-content-type': 'video/mp4', 'x-upload-content-length': String(size) },
+				body: JSON.stringify(details(video))
+			}),
+			`Starting ${video.id}`
+		);
+		const session = begun.headers.get('location');
+		if (!session) throw new Error(`YouTube gave nowhere to send ${video.id}.`);
+		return session;
+	}
 	return {
 		async addToPlaylist(videoId) {
 			const headers = { authorization: `Bearer ${await signIn()}`, 'content-type': 'application/json' };
@@ -135,17 +153,9 @@ export function youtubeAt(
 			}
 		},
 		async upload(video, file) {
-			const access_token = await signIn();
-			const begun = await must(
-				await fetch(`${api}?uploadType=resumable&part=snippet,status`, {
-					method: 'POST',
-					headers: { authorization: `Bearer ${access_token}`, 'content-type': 'application/json', 'x-upload-content-type': 'video/mp4', 'x-upload-content-length': String(file.length) },
-					body: JSON.stringify(details(video))
-				}),
-				`Starting ${video.id}`
-			);
-			const session = begun.headers.get('location');
-			if (!session) throw new Error(`YouTube gave nowhere to send ${video.id}.`);
+			const session = await start(video, file.length).catch((error) => {
+				throw new NotSent(reason(error));
+			});
 
 			// If the connection drops, ask how much arrived and carry on from there. This can't make a second video.
 			const total = file.length;
@@ -202,18 +212,16 @@ export function githubRecords(repo: string, token: string, api = 'https://api.gi
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-	const [month, folder, flag] = process.argv.slice(2);
-	const videos = choose(readMonth(month), process.env.ONLY);
+	const [folder, flag] = process.argv.slice(2);
+	const need = (name: string) => process.env[name] || (() => { throw new Error(`${name} is not set.`); })();
 	if (flag !== '--upload') {
-		console.log('Dry run. Nothing is uploaded.\n');
-		for (const video of videos) {
-			const { size } = statSync(join(folder, `${video.id}.mp4`));
-			console.log(`${video.date} ${video.id}.mp4, ${(size / 1e6).toFixed(1)} MB\n${JSON.stringify(details(video), null, 2)}\n`);
-		}
-		console.log(`${videos.length} videos would be uploaded, and put in the playlist.`);
+		const videos = due(Date.now(), readPuzzles(), JSON.parse(readFileSync(need('RECORDS'), 'utf8')));
+		for (const video of videos) console.log(`${video.date} ${video.id}${existsSync(join(folder, `${video.id}.mp4`)) ? '' : ' (NOT RENDERED)'}\n${JSON.stringify(details(video), null, 2)}\n`);
+		console.log(`Dry run. ${videos.length} videos would be uploaded, and put in the playlist.`);
 	} else {
-		const need = (name: string) => process.env[name] || (() => { throw new Error(`${name} is not set.`); })();
 		const keys = { id: need('YOUTUBE_CLIENT_ID'), secret: need('YOUTUBE_CLIENT_SECRET'), refresh: need('YOUTUBE_REFRESH_TOKEN') };
-		await uploadAll(videos, folder, githubRecords(need('GITHUB_REPOSITORY'), need('GITHUB_TOKEN')), youtubeAt(keys, need('YOUTUBE_PLAYLIST')), console.log);
+		const troubles = await uploadDue(readPuzzles(), folder, githubRecords(need('GITHUB_REPOSITORY'), need('GITHUB_TOKEN')), youtubeAt(keys, need('YOUTUBE_PLAYLIST')), console.log);
+		for (const trouble of troubles) console.error(`PROBLEM: ${trouble}`);
+		if (troubles.length) process.exit(1);
 	}
 }

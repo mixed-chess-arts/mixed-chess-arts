@@ -4,21 +4,18 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { due, readPuzzles, videoFor } from './due.ts';
 import { plan, problems, touched, type Ideas, type Puzzle, type Video } from './month.ts';
 import { begin, codeFrom, findPlaylist, scope } from './login.ts';
-import { choose, details, githubRecords, remaining, uploadAll, youtubeAt, type Log, type Records } from './upload.ts';
+import { details, githubRecords, NotSent, uploadDue, youtubeAt, type Log, type Records, type YouTube } from './upload.ts';
+import { screen } from './words.ts';
 
 const json = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const puzzles: Puzzle[] = json('../puzzles/puzzles.json');
-const now = Date.parse('2027-01-20T09:00:00Z');
-const videos: Video[] = ['a', 'b', 'c'].map((id, n) => ({
-	id,
-	date: `2027-02-0${n + 1}`,
-	variant: 'atomic',
-	publishAt: `2027-02-0${n + 1}T14:00:00Z`,
-	title: `Video ${id}`,
-	description: 'Words'
-}));
+const now = Date.parse('2027-01-30T09:00:00Z');
+/** Monday, Wednesday and Friday, and a Tuesday that should never get a video. */
+const days: Puzzle[] = [['a', 1], ['x', 2], ['b', 3], ['c', 5]].map(([id, day]) => ({ id: String(id), variant: 'atomic', date: `2027-02-0${day}`, position: '8 w', solution: ['e2e4'], source: '' }));
+const videos = ['a', 'b', 'c'].map((id) => videoFor(days.find((each) => each.id === id)!));
 
 let folder: string;
 beforeEach(() => {
@@ -42,18 +39,20 @@ function memory(saved: Log = {}): Records & { saved: Log } {
 const quiet = () => {};
 const addToPlaylist = async () => 'list';
 
-describe('uploading a month', () => {
+const run = (records: Records, youtube: YouTube, at = now) => uploadDue(days, folder, records, youtube, quiet, () => at);
+
+describe('uploading what is due', () => {
 	it('uploads each video once, and a second run uploads nothing', async () => {
 		const sent: string[] = [];
 		const youtube = { addToPlaylist, upload: async ({ id }: Video) => (sent.push(id), `yt-${id}`) };
 		const records = memory();
-		await uploadAll(videos, folder, records, youtube, quiet, () => now);
-		await uploadAll(videos, folder, records, youtube, quiet, () => now);
+		expect(await run(records, youtube)).toEqual([]);
+		expect(await run(records, youtube)).toEqual([]);
 		expect(sent).toEqual(['a', 'b', 'c']);
-		expect(records.saved.b).toMatchObject({ state: 'uploaded', videoId: 'yt-b' });
+		expect(records.saved.b).toMatchObject({ state: 'uploaded', videoId: 'yt-b', publishAt: '2027-02-03T14:00:00Z' });
 	});
 
-	it('stops at a failure, and will not guess whether that video arrived', async () => {
+	it('goes on after a failure, and will not guess whether that video arrived', async () => {
 		const sent: string[] = [];
 		const youtube = {
 			addToPlaylist,
@@ -63,36 +62,37 @@ describe('uploading a month', () => {
 			}
 		};
 		const records = memory();
-		await expect(uploadAll(videos, folder, records, youtube, quiet, () => now)).rejects.toThrow('lost');
+		expect((await run(records, youtube)).join()).toContain('lost');
 		expect(records.saved.b.state).toBe('started');
-		await expect(uploadAll(videos, folder, records, youtube, quiet, () => now)).rejects.toThrow('Look in YouTube Studio');
-		expect(sent).toEqual(['a']);
+		expect((await run(records, youtube)).join()).toContain('Look in YouTube Studio');
+		expect(sent).toEqual(['a', 'c']);
 	});
 
-	it('sends nothing if the records cannot be written or a file is missing', async () => {
+	it('tries again by itself when nothing was sent, or when a video was not rendered', async () => {
+		const sent: string[] = [];
+		let broken = true;
+		const youtube = {
+			addToPlaylist,
+			upload: async ({ id }: Video) => {
+				if (broken && id === 'a') throw new NotSent('quota');
+				return (sent.push(id), `yt-${id}`);
+			}
+		};
+		const records = memory();
+		rmSync(join(folder, 'c.mp4'));
+		expect(await run(records, youtube)).toHaveLength(2);
+		expect(Object.keys(records.saved)).toEqual(['b']);
+		broken = false;
+		writeFileSync(join(folder, 'c.mp4'), 'film c');
+		expect(await run(records, youtube)).toEqual([]);
+		expect(sent).toEqual(['b', 'a', 'c']);
+	});
+
+	it('sends nothing if the records cannot be written', async () => {
 		let sent = 0;
 		const youtube = { addToPlaylist, upload: async () => `yt-${++sent}` };
-		const broken: Records = { read: async () => ({}), write: async () => Promise.reject(new Error('no records')) };
-		await expect(uploadAll(videos, folder, broken, youtube, quiet, () => now)).rejects.toThrow('no records');
-		rmSync(join(folder, 'c.mp4'));
-		await expect(uploadAll(videos, folder, memory(), youtube, quiet, () => now)).rejects.toThrow('c.mp4');
+		await expect(run({ read: async () => ({}), write: async () => Promise.reject(new Error('no records')) }, youtube)).rejects.toThrow('no records');
 		expect(sent).toBe(0);
-	});
-
-	it('refuses a publish time that has passed, because YouTube would publish at once', () => {
-		expect(() => remaining(videos, {}, Date.parse('2027-02-01T13:30:00Z'))).toThrow('Too late to schedule 2027-02-01');
-	});
-
-	it('can send just one video, and then the rest without it', async () => {
-		const sent: string[] = [];
-		const youtube = { addToPlaylist, upload: async ({ id }: Video) => (sent.push(id), `yt-${id}`) };
-		const records = memory();
-		await uploadAll(choose(videos, 'b'), folder, records, youtube, quiet, () => now);
-		await uploadAll(choose(videos, 'b'), folder, records, youtube, quiet, () => now);
-		expect(sent).toEqual(['b']);
-		await uploadAll(choose(videos), folder, records, youtube, quiet, () => now);
-		expect(sent).toEqual(['b', 'a', 'c']);
-		expect(() => choose(videos, 'x')).toThrow('not in this month');
 	});
 
 	it('puts each video in the playlist, and after a failure adds it without uploading again', async () => {
@@ -107,14 +107,13 @@ describe('uploading a month', () => {
 			}
 		};
 		// One from before there was a playlist.
-		const records = memory({ a: { state: 'uploaded', videoId: 'yt-a', title: 'Video a', publishAt: '', at: '' } });
-		await expect(uploadAll(videos, folder, records, youtube, quiet, () => now)).rejects.toThrow('no playlist');
-		expect(sent).toEqual(['b', 'c']);
+		const records = memory({ old: { state: 'uploaded', videoId: 'yt-old', title: 'Old', publishAt: '', at: '' } });
+		expect((await run(records, youtube)).join()).toContain('no playlist');
 		broken = false;
-		await uploadAll(videos, folder, records, youtube, quiet, () => now);
-		await uploadAll(videos, folder, records, youtube, quiet, () => now);
-		expect(sent).toEqual(['b', 'c']);
-		expect(added).toEqual(['yt-a', 'yt-b', 'yt-c']);
+		expect(await run(records, youtube)).toEqual([]);
+		expect(await run(records, youtube)).toEqual([]);
+		expect(sent).toEqual(['a', 'b', 'c']);
+		expect(added).toEqual(['yt-old', 'yt-a', 'yt-c', 'yt-b']);
 		expect(records.saved.c).toMatchObject({ state: 'uploaded', videoId: 'yt-c', playlist: 'list' });
 	});
 
@@ -188,6 +187,13 @@ describe('talking to YouTube and GitHub', () => {
 		const seen = pretend(() => (++turn === 1 ? { status: 503 } : { status: 200, body: { id: 'yt' } }));
 		expect(await youtube().upload(videos[0], film)).toBe('yt');
 		expect(seen.ranges).toEqual(['bytes 0-9/10', 'bytes */10']);
+	});
+
+	it('knows that nothing was sent if YouTube will not start', async () => {
+		answer = ({ url }) => (url === '/token' ? { status: 200, body: { access_token: 'pass' } } : { status: 403, body: { error: 'quota' } });
+		await expect(youtube().upload(videos[0], film)).rejects.toBeInstanceOf(NotSent);
+		answer = () => ({ status: 400, body: { error: 'invalid_grant' } });
+		await expect(youtube().upload(videos[0], film)).rejects.toBeInstanceOf(NotSent);
 	});
 
 	it('stops when YouTube says no', async () => {
@@ -265,6 +271,43 @@ describe('signing in', () => {
 		expect(codeFrom(new URLSearchParams({ state, code: 'c' }), state)).toBe('c');
 		expect(() => codeFrom(new URLSearchParams({ state: 'other', code: 'c' }), state)).toThrow('not for this');
 		expect(() => codeFrom(new URLSearchParams({ state, error: 'access_denied' }), state)).toThrow('access_denied');
+	});
+});
+
+describe('working out what is due', () => {
+	const dates = (now: string, log: Log = {}) => due(Date.parse(now), readPuzzles(), log).map(({ date }) => date);
+
+	it('has every Monday, Wednesday and Friday of the next eight days, and nothing else', () => {
+		expect(dates('2027-02-06T05:00:00Z')).toEqual(['2027-02-08', '2027-02-10', '2027-02-12']);
+		const all = new Set<string>();
+		for (let day = Date.parse('2027-01-02T05:00:00Z'); day < Date.parse('2027-03-01'); day += 86_400_000) dates(new Date(day).toISOString()).forEach((each) => all.add(each));
+		const expected = Array.from({ length: 65 }, (_, n) => new Date(Date.parse('2027-01-02') + n * 86_400_000)).filter((date) => [1, 3, 5].includes(date.getUTCDay()));
+		expect([...all].slice(0, 24)).toEqual(expected.map((date) => date.toISOString().slice(0, 10)).slice(0, 24));
+	});
+
+	it('leaves out what is uploaded, and a time too close to make', () => {
+		const first = readPuzzles().find(({ date }) => date === '2027-02-08')!.id;
+		expect(dates('2027-02-06T05:00:00Z', { [first]: { state: 'uploaded', title: '', publishAt: '', at: '' } })).toEqual(['2027-02-10', '2027-02-12']);
+		expect(dates('2027-02-08T11:59:00Z')[0]).toBe('2027-02-08');
+		expect(dates('2027-02-08T12:01:00Z')[0]).toBe('2027-02-10');
+	});
+
+	it('says so if a day has no puzzle', () => expect(() => dates('2035-01-01T00:00:00Z')).toThrow('There is no puzzle for'));
+
+	it('gives every scheduled puzzle a title and description that YouTube takes', () => {
+		for (const { title, description } of readPuzzles().map(videoFor)) {
+			expect(title.length).toBeLessThanOrEqual(100);
+			expect(title + description).not.toMatch(/[<>]|https?:|undefined/);
+		}
+	});
+
+	it('has a line for every kind of first move, in every language', () => {
+		const facts = { me: 'A', them: 'B', choices: 30, wins: false, onlyWin: true, check: false, replies: 5, mustTake: false };
+		for (const { why } of Object.values(screen)) {
+			const lines = [{}, { replies: 1 }, { check: true }, { check: true, replies: 1 }, { wins: true }, { wins: true, onlyWin: false }].map((each) => why({ ...facts, ...each }));
+			expect(new Set(lines).size).toBe(6);
+			for (const line of lines) expect(line).not.toMatch(/undefined|NaN/);
+		}
 	});
 });
 

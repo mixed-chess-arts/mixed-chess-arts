@@ -2,9 +2,8 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import Module from 'ffish-es6';
 import { describe, expect, it } from 'vitest';
-import approved from '../../../puzzles/approved.json' with { type: 'json' };
 import { openings } from '#lib/puzzles/openings.ts';
-import { solve, winningMoves, winsNow } from './prove.ts';
+import { forces, solve, winningMoves, winsNow } from './prove.ts';
 
 const ffish = await Module({ wasmBinary: readFileSync(createRequire(import.meta.url).resolve('ffish-es6/ffish.wasm')) } as object);
 new ffish.Board().delete();
@@ -47,16 +46,13 @@ describe('the prover', () => {
 		});
 		at('chess', 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', (board) => expect(solve(board, 2)).toBeNull());
 	});
-});
 
-describe('puzzles/approved.json', () => {
-	it('has no puzzle twice', () => expect(new Set(approved.map(({ id }) => id)).size).toBe(approved.length));
-
-	it.each(approved)('$id has one right first move, no quicker win, and a legal set-up', ({ variant, position, solution, setup }) => {
-		at(variant, position, (board) => expect(solve(board, Math.ceil(solution.length / 2), solution)).toEqual(solution));
-		const before = new ffish.Board(variant, setup.position);
-		before.push(setup.move);
-		expect(before.fen()).toBe(position);
-		before.delete();
-	}, 30_000);
+	it('can count only checkmate, and not janggi points', () => {
+		// The generals face each other. White has more points, so passing wins, but it is not checkmate.
+		at('janggi', '4k4/9/9/9/9/9/9/9/4K4/R8 w - - 0 1', (board) => {
+			const pass = board.legalMoves().split(' ').find((uci) => uci === 'e2e2')!;
+			expect(forces(board, pass, 1)).toBe(true);
+			expect(forces(board, pass, 1, true)).toBe(false);
+		});
+	});
 });

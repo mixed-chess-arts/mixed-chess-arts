@@ -4,7 +4,7 @@
  */
 import type { Board } from 'ffish-es6';
 
-type Position = Pick<Board, 'legalMoves' | 'numberLegalMoves' | 'push' | 'pop' | 'result' | 'turn'>;
+export type Position = Pick<Board, 'legalMoves' | 'numberLegalMoves' | 'push' | 'pop' | 'result' | 'turn' | 'isCheck'>;
 
 const movesIn = (board: Position) => board.legalMoves().split(' ').filter(Boolean);
 
@@ -28,44 +28,53 @@ function after<T>(board: Position, uci: string, look: () => T): T {
 /** Moves that win at once, or in antichess, that leave every reply handing over the win. */
 export const winsNow = (board: Position): string[] => winningMoves(board, 1);
 
+interface Search {
+	me: boolean;
+	/** Count only checkmate as a win, not stalemate, points or an exploded king. */
+	mateOnly: boolean;
+	/** A reply that saved the game against one move often saves it against the next, so try it first. */
+	killers: string[];
+}
+const newSearch = (board: Position, mateOnly = false): Search => ({ me: board.turn(), mateOnly, killers: [] });
+
 /** Whether `uci` wins within `moves` of the mover's own moves, whatever the other side replies. */
-export function forces(board: Position, uci: string, moves: number): boolean {
-	const me = board.turn();
-	return after(board, uci, () => holds(board, me, moves - 1, []));
+export function forces(board: Position, uci: string, moves: number, mateOnly = false): boolean {
+	const search = newSearch(board, mateOnly);
+	return after(board, uci, () => holds(board, moves - 1, search));
 }
 
+const isWon = (board: Position, { me, mateOnly }: Search) => winner(board) === me && (!mateOnly || board.isCheck());
+
 /**
- * The other side is to move. Does every reply still lose to `me` within `moves`? With none left, a
- * reply can still lose at once: in antichess, by taking the last piece.
+ * The other side is to move. Does every reply still lose within `moves`? With none left, a reply can
+ * still lose at once: in antichess, by taking the last piece.
  */
-function holds(board: Position, me: boolean, moves: number, killers: string[]): boolean {
+function holds(board: Position, moves: number, search: Search): boolean {
 	const replies = movesIn(board);
-	if (replies.length === 0) return winner(board) === me;
-	// A reply that saved the game against one move often saves it against the next, so try it first.
-	const killer = killers[moves];
+	if (replies.length === 0) return isWon(board, search);
+	const killer = search.killers[moves];
 	if (killer && replies.includes(killer)) replies.unshift(...replies.splice(replies.indexOf(killer), 1));
 	for (const reply of replies) {
-		const lost = after(board, reply, () => winner(board) === me || (moves > 0 && someWin(board, me, moves, killers)));
+		const lost = after(board, reply, () => isWon(board, search) || (moves > 0 && someWin(board, moves, search)));
 		if (lost) continue;
-		killers[moves] = reply;
+		search.killers[moves] = reply;
 		return false;
 	}
 	return true;
 }
 
-function someWin(board: Position, me: boolean, moves: number, killers: string[]): boolean {
+function someWin(board: Position, moves: number, search: Search): boolean {
 	const own = movesIn(board);
-	if (own.some((uci) => after(board, uci, () => holds(board, me, 0, killers)))) return true;
-	return moves > 1 && own.some((uci) => after(board, uci, () => holds(board, me, moves - 1, killers)));
+	if (own.some((uci) => after(board, uci, () => holds(board, 0, search)))) return true;
+	return moves > 1 && own.some((uci) => after(board, uci, () => holds(board, moves - 1, search)));
 }
 
 /** Every first move that wins within `moves`. Stops early once there are more than `limit`. */
 export function winningMoves(board: Position, moves: number, limit = Infinity): string[] {
-	const me = board.turn();
-	const killers: string[] = [];
+	const search = newSearch(board);
 	const found: string[] = [];
 	for (const uci of movesIn(board)) {
-		if (after(board, uci, () => holds(board, me, moves - 1, killers))) found.push(uci);
+		if (after(board, uci, () => holds(board, moves - 1, search))) found.push(uci);
 		if (found.length > limit) break;
 	}
 	return found;

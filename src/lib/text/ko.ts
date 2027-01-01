@@ -876,6 +876,10 @@ const text: Text = {
 				return '빅장으로 끝났습니다.';
 			case 'both-passed':
 				return '양쪽 모두 한 수 쉬었습니다.';
+			case 'time':
+				return `${sideName[winner ? other[winner] : turn]}의 시간이 다 되었습니다.`;
+			case 'resigned':
+				return `${sideName[winner ? other[winner] : turn]}이 기권했습니다.`;
 		}
 	}
 };

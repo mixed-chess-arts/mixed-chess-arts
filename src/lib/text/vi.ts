@@ -869,6 +869,10 @@ const text: Text = {
 				return 'Hai Tướng lộ mặt.';
 			case 'both-passed':
 				return 'Cả hai bên đều bỏ lượt.';
+			case 'time':
+				return `${sideName[winner ? other[winner] : turn]} hết giờ.`;
+			case 'resigned':
+				return `${sideName[winner ? other[winner] : turn]} xin thua.`;
 		}
 	}
 };

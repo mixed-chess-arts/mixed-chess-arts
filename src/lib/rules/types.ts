@@ -52,6 +52,15 @@ export type EndReason =
 	 */
 	| 'repetition';
 
+/** Every way a game can end. ffish knows nothing of time or resigning, so the page or server says so. */
+export type Ending = EndReason | 'time' | 'resigned';
+
+export interface Result {
+	/** Null for a draw. */
+	winner: Side | null;
+	reason: Ending;
+}
+
 export type Status =
 	| { over: false; turn: Side; check: boolean }
 	| { over: true; winner: Side | null; reason: EndReason; check: boolean };

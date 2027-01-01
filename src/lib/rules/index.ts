@@ -14,7 +14,7 @@ import type { VariantId } from './types.ts';
 export type { Game } from './game.ts';
 export { janggiStart, type Swaps } from './janggi.ts';
 export { variantIds } from './types.ts';
-export type { Blast, EndReason, Hands, Move, Side, Status, VariantId } from './types.ts';
+export type { Blast, Ending, EndReason, Hands, Move, Result, Side, Status, VariantId } from './types.ts';
 
 export interface Rules {
 	/** Starts a game, from the usual starting position or from a FEN. */

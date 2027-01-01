@@ -1,0 +1,55 @@
+# On the 20th, picks next month's puzzle videos and asks for their idea lines. videos/README.md explains it.
+name: Plan videos
+
+on:
+  schedule:
+    - cron: '0 9 20 * *'
+  workflow_dispatch:
+    inputs:
+      month:
+        description: A month such as 2027-03. Empty means next month.
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  plan:
+    name: Pick next month's puzzles
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MONTH: ${{ inputs.month }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Plan, and open a pull request
+        run: |
+          month=${MONTH:-$(date -u -d "$(date -u +%Y-%m-01) +1 month" +%Y-%m)}
+          table=$(node videos/month.ts plan "$month")
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "videos-$month"
+          git add videos/months videos/ideas.json
+          git commit -m "Plan the videos for $month"
+          git push origin "videos-$month"
+          body="Fill in the blank lines in \`videos/ideas.json\` on this branch. Each says in one or two short sentences why the first move works, and must be true of the position. Titles can be changed in \`videos/months/$month.json\`.
+
+          Each push then renders the videos. They are at the bottom of the \"Render videos\" run, to download and watch.
+
+          **Merging approves them for upload.**
+
+          $table"
+          body=$(sed 's/^          //' <<< "$body")
+          # GitHub only lets a workflow open a pull request if a setting allows it. If not, ask for one.
+          gh pr create --head "videos-$month" --title "Videos for $month" --body "$body" ||
+            gh issue create --title "Videos for $month: open a pull request" --body "Open one from here: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/videos-$month?expand=1
+
+          $body"
+      - name: Say so if it failed
+        if: failure()
+        run: gh issue create --title "Planning next month's videos failed" --body "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

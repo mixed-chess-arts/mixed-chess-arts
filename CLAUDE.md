@@ -38,7 +38,7 @@ Keep dependencies to these unless there is a clear reason.
 - `src/lib/text/en.ts`: every word shown or read out to a visitor, so no text typed straight into pages. Other languages are files of the same shape. In a component, `const t = $derived(words())` gives the page's words and `to('/puzzle')` makes a link in the same language.
 - `src/lib/text/languages.ts`: every language and its address. A language goes live when it gets a `load`. Pages sit in `src/routes/[[lang=lang]]/`, where no language in the address means English.
 - `docs/glossary.md`: the approved game terms in each language, with their sources. Translations use these.
-- `videos/`: makes the puzzle Shorts from `puzzles/puzzles.json`, with its own packages. `videos/README.md` explains it. Each needs a line in `videos/ideas.json`, and every claim in it must be true of the position. The site must never import from here.
+- `videos/`: makes the puzzle Shorts from `puzzles/puzzles.json`, with its own packages. `videos/README.md` explains it. Each needs a line in `videos/ideas.json`, and every claim in it must be true of the position. The site must never import from here. `.github/workflows/videos-*.yml` plan, render and upload a month of them. Merging a month is the approval to upload it.
 - **Adding a language:** write its text file, give it a `load` in `languages.ts`, make its share pictures (`scripts/share-images.mjs`), and add it to the lists in `e2e/translations.test.ts` and `e2e/sharing.test.ts`. Set `reviewedBy` once a fluent player has checked it, which removes the "new translation" line.
 - `src/lib/text/fake.ts`: a made-up language with longer words, built only for the browser tests. They fail if a page has English left in it or is wider than 360 px.
 

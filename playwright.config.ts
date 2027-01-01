@@ -9,6 +9,10 @@ process.env.TODAY ??= new Date().toISOString().slice(0, 10);
 /** Sessions working at the same time each set their own PORT, or their tests would share a site. */
 const port = process.env.PORT ?? '4173';
 
+/** The game server for challenge games runs on this computer too. Its packages are its own: `npm ci --prefix server`. */
+const gamePort = process.env.GAME_PORT ?? '8781';
+process.env.GAME_SERVER = `http://localhost:${gamePort}`;
+
 export default defineConfig({
 	testDir: 'e2e',
 	fullyParallel: true,
@@ -22,9 +26,17 @@ export default defineConfig({
 		isMobile: true,
 		hasTouch: true
 	},
-	webServer: {
-		command: `npm run build && npm run preview -- --port ${port} --strictPort`,
-		url: `http://localhost:${port}/play/atomic`,
-		reuseExistingServer: false
-	}
+	webServer: [
+		{
+			command: `npm run build && npm run preview -- --port ${port} --strictPort`,
+			url: `http://localhost:${port}/play/atomic`,
+			reuseExistingServer: false
+		},
+		{
+			command: `npx wrangler dev --env local --port ${gamePort} --inspector-port 0 --var SITES:http://localhost:${port}`,
+			cwd: 'server',
+			url: `http://localhost:${gamePort}`,
+			reuseExistingServer: false
+		}
+	]
 });

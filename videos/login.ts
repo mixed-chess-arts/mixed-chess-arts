@@ -1,8 +1,9 @@
 /**
  * Signs in to YouTube once, and puts the three keys in GitHub's "youtube" environment. It never shows or
- * saves them. It asks Google for permission to upload, and nothing else.
+ * saves them. It also finds the playlist the videos go in, and puts its id there.
+ * It asks to manage the channel, the smallest permission that can add to a playlist. Uploading alone is not enough.
  *   node login.ts ~/Downloads/client_secret_....json
- * The file is the one Google gives for a "Desktop app". Delete it afterwards.
+ * The file is the one Google gives for a "Desktop app". Git ignores it while its name starts with client_secret.
  */
 import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
@@ -11,7 +12,8 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 
-export const scope = 'https://www.googleapis.com/auth/youtube.upload';
+export const scope = 'https://www.googleapis.com/auth/youtube';
+export const playlistTitle = 'Chess Puzzles';
 
 /** The address to sign in at, and what to check and send when Google answers. */
 export function begin(clientId: string, redirect: string) {
@@ -38,6 +40,24 @@ export function codeFrom(answer: URLSearchParams, state: string): string {
 	const code = answer.get('code');
 	if (!code) throw new Error(`Google said no: ${answer.get('error') ?? 'no reason given'}`);
 	return code;
+}
+
+/** The channel's playlist with our title. Throws unless there is exactly one. */
+export async function findPlaylist(access: string, api = 'https://www.googleapis.com/youtube/v3/playlists'): Promise<{ id: string; channel: string }> {
+	const found: { id: string; channel: string }[] = [];
+	let pageToken = '';
+	do {
+		const query = new URLSearchParams({ part: 'snippet', mine: 'true', maxResults: '50', ...(pageToken && { pageToken }) });
+		const response = await fetch(`${api}?${query}`, { headers: { authorization: `Bearer ${access}` } });
+		if (!response.ok) throw new Error(`Looking for the playlist failed: ${response.status} ${(await response.text()).slice(0, 500)}`);
+		const page = (await response.json()) as { nextPageToken?: string; items?: { id: string; snippet: { title: string; channelTitle: string } }[] };
+		for (const { id, snippet } of page.items ?? []) {
+			if (snippet.title.trim().toLowerCase() === playlistTitle.toLowerCase()) found.push({ id, channel: snippet.channelTitle });
+		}
+		pageToken = page.nextPageToken ?? '';
+	} while (pageToken);
+	if (found.length !== 1) throw new Error(`That channel has ${found.length} playlists called "${playlistTitle}", and it needs exactly one. Did you choose the right channel?`);
+	return found[0];
 }
 
 /** The value goes in through standard input, so that it is never in the list of running programs. */
@@ -81,13 +101,18 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 		method: 'POST',
 		body: new URLSearchParams({ client_id: client.client_id, client_secret: client.client_secret, code, code_verifier: verifier, grant_type: 'authorization_code', redirect_uri: redirect })
 	});
-	const answer = (await response.json()) as { refresh_token?: string; scope?: string; error?: string };
-	if (!response.ok || !answer.refresh_token) throw new Error(`Google gave no key: ${answer.error ?? response.status}`);
-	if (answer.scope !== scope) throw new Error('Permission to upload was not ticked. Run it again and tick it.');
+	const answer = (await response.json()) as { access_token?: string; refresh_token?: string; scope?: string; error?: string };
+	if (!response.ok || !answer.refresh_token || !answer.access_token) throw new Error(`Google gave no key: ${answer.error ?? response.status}`);
+	if (answer.scope !== scope) throw new Error('Permission to manage the channel was not ticked. Run it again and tick it.');
 
+	// Before the keys, so that the wrong channel changes nothing.
+	const { id, channel } = await findPlaylist(answer.access_token);
+	console.log(`Signed in to the channel "${channel}".`);
 	setSecret('YOUTUBE_CLIENT_ID', client.client_id);
 	setSecret('YOUTUBE_CLIENT_SECRET', client.client_secret);
 	setSecret('YOUTUBE_REFRESH_TOKEN', answer.refresh_token);
-	console.log('\nAll three are set. Uploading is still off. Now delete the file you downloaded.');
+	const { status, stderr } = spawnSync('gh', ['variable', 'set', 'YOUTUBE_PLAYLIST', '--env', 'youtube', '--body', id], { encoding: 'utf8' });
+	if (status !== 0) throw new Error(`GitHub did not take the playlist: ${stderr}`);
+	console.log(`\nAll set. Videos will go in the playlist "${playlistTitle}". This did not turn uploading on or off.`);
 	process.exit(0);
 }

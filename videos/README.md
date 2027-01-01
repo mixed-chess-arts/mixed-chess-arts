@@ -45,6 +45,8 @@ Uploading is off until the repository variable `YOUTUBE_UPLOADS` is `on`. Until 
 
 **No video is uploaded twice.** `uploads.json`, on the `video-records` branch, notes each upload before it starts and YouTube's id after it. If a run dies in between, the next one stops and asks you to look in YouTube Studio. Any failure opens an issue.
 
+**Every video goes in the "Chess Puzzles" playlist** after the uploads. The uploader looks there first, so a video you added by hand is not added again. If you delete or replace the playlist, run `login.ts` again.
+
 **The keys** belong in a GitHub environment called `youtube` that only `main` can use. Rendering never sees them, and the job that does installs no packages.
 
 ### Connecting YouTube, once
@@ -52,9 +54,9 @@ Uploading is off until the repository variable `YOUTUBE_UPLOADS` is `on`. Until 
 1. In the [Google Cloud console](https://console.cloud.google.com), make a project and turn on "YouTube Data API v3".
 2. Under "Google Auth Platform", fill in the app's name and contact email, and choose "External" for the audience.
 3. Under "Audience", press "Publish app", so that it says "In production". In "Testing", the sign-in stops working after 7 days.
-4. Under "Clients", create one of type "Desktop app", and download its file. Keep it out of this folder.
+4. Under "Clients", create one of type "Desktop app", and download its file. You can keep it in this folder, because git ignores names that start with `client_secret`. Never put it in `static/`.
 5. Run `node login.ts <that file>` here. Open the address it gives, and choose the Mixed Chess Arts channel. Google warns that it has not checked the app. It is your own, so go on through "Advanced".
-6. Delete the file. The keys are now in GitHub's `youtube` environment, and nowhere else.
+6. It finds the "Chess Puzzles" playlist, which must already be on the channel, and says which channel that is. The keys and the playlist's id are now in GitHub's `youtube` environment.
 
 To test, set the repository variable `YOUTUBE_UPLOADS` to `on`, and run "Upload videos" by hand with a month and one puzzle's id. Run it again, and it should say that the video is already uploaded.
 

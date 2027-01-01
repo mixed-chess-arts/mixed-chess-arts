@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { plan, problems, touched, type Ideas, type Puzzle, type Video } from './month.ts';
-import { begin, codeFrom, scope } from './login.ts';
+import { begin, codeFrom, findPlaylist, scope } from './login.ts';
 import { choose, details, githubRecords, remaining, uploadAll, youtubeAt, type Log, type Records } from './upload.ts';
 
 const json = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
@@ -40,11 +40,12 @@ function memory(saved: Log = {}): Records & { saved: Log } {
 	};
 }
 const quiet = () => {};
+const addToPlaylist = async () => 'list';
 
 describe('uploading a month', () => {
 	it('uploads each video once, and a second run uploads nothing', async () => {
 		const sent: string[] = [];
-		const youtube = { upload: async ({ id }: Video) => (sent.push(id), `yt-${id}`) };
+		const youtube = { addToPlaylist, upload: async ({ id }: Video) => (sent.push(id), `yt-${id}`) };
 		const records = memory();
 		await uploadAll(videos, folder, records, youtube, quiet, () => now);
 		await uploadAll(videos, folder, records, youtube, quiet, () => now);
@@ -55,6 +56,7 @@ describe('uploading a month', () => {
 	it('stops at a failure, and will not guess whether that video arrived', async () => {
 		const sent: string[] = [];
 		const youtube = {
+			addToPlaylist,
 			upload: async ({ id }: Video) => {
 				if (id === 'b') throw new Error('lost');
 				return (sent.push(id), `yt-${id}`);
@@ -69,7 +71,7 @@ describe('uploading a month', () => {
 
 	it('sends nothing if the records cannot be written or a file is missing', async () => {
 		let sent = 0;
-		const youtube = { upload: async () => `yt-${++sent}` };
+		const youtube = { addToPlaylist, upload: async () => `yt-${++sent}` };
 		const broken: Records = { read: async () => ({}), write: async () => Promise.reject(new Error('no records')) };
 		await expect(uploadAll(videos, folder, broken, youtube, quiet, () => now)).rejects.toThrow('no records');
 		rmSync(join(folder, 'c.mp4'));
@@ -83,7 +85,7 @@ describe('uploading a month', () => {
 
 	it('can send just one video, and then the rest without it', async () => {
 		const sent: string[] = [];
-		const youtube = { upload: async ({ id }: Video) => (sent.push(id), `yt-${id}`) };
+		const youtube = { addToPlaylist, upload: async ({ id }: Video) => (sent.push(id), `yt-${id}`) };
 		const records = memory();
 		await uploadAll(choose(videos, 'b'), folder, records, youtube, quiet, () => now);
 		await uploadAll(choose(videos, 'b'), folder, records, youtube, quiet, () => now);
@@ -91,6 +93,29 @@ describe('uploading a month', () => {
 		await uploadAll(choose(videos), folder, records, youtube, quiet, () => now);
 		expect(sent).toEqual(['b', 'a', 'c']);
 		expect(() => choose(videos, 'x')).toThrow('not in this month');
+	});
+
+	it('puts each video in the playlist, and after a failure adds it without uploading again', async () => {
+		const sent: string[] = [];
+		const added: string[] = [];
+		let broken = true;
+		const youtube = {
+			upload: async ({ id }: Video) => (sent.push(id), `yt-${id}`),
+			addToPlaylist: async (videoId: string) => {
+				if (broken && videoId === 'yt-b') throw new Error('no playlist');
+				return (added.push(videoId), 'list');
+			}
+		};
+		// One from before there was a playlist.
+		const records = memory({ a: { state: 'uploaded', videoId: 'yt-a', title: 'Video a', publishAt: '', at: '' } });
+		await expect(uploadAll(videos, folder, records, youtube, quiet, () => now)).rejects.toThrow('no playlist');
+		expect(sent).toEqual(['b', 'c']);
+		broken = false;
+		await uploadAll(videos, folder, records, youtube, quiet, () => now);
+		await uploadAll(videos, folder, records, youtube, quiet, () => now);
+		expect(sent).toEqual(['b', 'c']);
+		expect(added).toEqual(['yt-a', 'yt-b', 'yt-c']);
+		expect(records.saved.c).toMatchObject({ state: 'uploaded', videoId: 'yt-c', playlist: 'list' });
 	});
 
 	it('always says private, and not made for kids', () => {
@@ -137,7 +162,7 @@ describe('talking to YouTube and GitHub', () => {
 		};
 		return seen;
 	}
-	const youtube = () => youtubeAt(keys, `${at}/token`, `${at}/videos`, 1);
+	const youtube = () => youtubeAt(keys, 'list', `${at}/token`, `${at}/videos`, `${at}/items`, 1);
 
 	it('sends the file and gives back the id', async () => {
 		const seen = pretend((_, body) => (body === '0123456789' ? { status: 200, body: { id: 'yt' } } : { status: 400 }));
@@ -171,6 +196,47 @@ describe('talking to YouTube and GitHub', () => {
 		expect(seen.ranges).toHaveLength(1);
 	});
 
+	it('adds a video to the playlist once, even if YouTube was busy or it is there already', async () => {
+		const inside = new Set(['old']);
+		let posts = 0;
+		let reply: (videoId: string) => number = () => 200;
+		answer = ({ method, url, body }) => {
+			if (url === '/token') return { status: 200, body: { access_token: 'pass' } };
+			const query = new URL(url, at).searchParams;
+			if (method === 'GET') return { status: 200, body: { items: query.get('playlistId') === 'list' && inside.has(query.get('videoId')!) ? [{}] : [] } };
+			posts++;
+			const { playlistId, resourceId } = JSON.parse(body).snippet;
+			expect(playlistId).toBe('list');
+			return { status: reply(resourceId.videoId), body: {} };
+		};
+		expect(await youtube().addToPlaylist('old')).toBe('list');
+		expect(posts).toBe(0);
+		reply = () => (posts === 1 ? 409 : 200);
+		await youtube().addToPlaylist('new');
+		expect(posts).toBe(2);
+		// It arrived, although YouTube said it did not.
+		posts = 0;
+		reply = (videoId) => (inside.add(videoId), 503);
+		await youtube().addToPlaylist('lost');
+		expect(posts).toBe(1);
+		reply = () => 403;
+		await expect(youtube().addToPlaylist('other')).rejects.toThrow('403');
+	});
+
+	it('finds the one playlist with our name, on any page', async () => {
+		const list = (title: string, id: string) => ({ id, snippet: { title, channelTitle: 'Us' } });
+		let second = [list('chess puzzles', 'yes')];
+		answer = ({ url }) => {
+			const more = new URL(url, at).searchParams.get('pageToken');
+			return { status: 200, body: more ? { items: second } : { items: [list('Rules', 'no')], nextPageToken: 'more' } };
+		};
+		expect(await findPlaylist('pass', `${at}/lists`)).toEqual({ id: 'yes', channel: 'Us' });
+		second = [];
+		await expect(findPlaylist('pass', `${at}/lists`)).rejects.toThrow('has 0 playlists');
+		second = [list('Chess Puzzles', 'one'), list('Chess Puzzles', 'two')];
+		await expect(findPlaylist('pass', `${at}/lists`)).rejects.toThrow('has 2 playlists');
+	});
+
 	it('keeps the records on their own branch, and never takes a missing file for an empty one', async () => {
 		const writes: { branch: string; sha: string; content: string }[] = [];
 		answer = ({ method, body }) => {
@@ -190,7 +256,7 @@ describe('talking to YouTube and GitHub', () => {
 });
 
 describe('signing in', () => {
-	it('asks only to upload, and only takes the answer to its own question', () => {
+	it('asks for one permission, and only takes the answer to its own question', () => {
 		const { url, state } = begin('me', 'http://127.0.0.1:1');
 		const asked = new URL(url).searchParams;
 		expect(asked.get('scope')).toBe(scope);

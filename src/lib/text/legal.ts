@@ -53,7 +53,7 @@ export const privacy: Legal = {
 			title: 'Our YouTube upload tool',
 			text: [
 				'We have a small tool that uses YouTube API Services to upload our own puzzle videos to our own YouTube channel. Visitors can’t use it and are never asked to sign in with Google.',
-				'It asks Google for one permission: to upload videos to the channel that signs in. It uses that only to upload our videos, with their titles, descriptions and publish times. It does not read viewers’ information.',
+				'It asks Google for one permission: to manage the YouTube account that signs in. YouTube has no smaller permission that lets a tool add videos to a playlist. It uses that only to upload our videos, with their titles, descriptions and publish times, and to find our puzzle playlist and add them to it. It does not read viewers’ information.',
 				'It stores the sign-in key for our own channel as an encrypted secret on GitHub, and a public list of the videos it has uploaded. We don’t sell or share information from Google, or use it for adverts or to train AI models. Our use of it follows the Google API Services User Data Policy, including its Limited Use requirements.',
 				'The channel’s owner can withdraw the permission at any time in their Google account. The key then stops working, and we delete it.'
 			],

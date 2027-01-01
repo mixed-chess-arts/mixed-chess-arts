@@ -8,6 +8,9 @@
  * a second run skips what is done. If a run died in between, nobody can know if the video arrived, so the
  * next run stops and asks for a person to look.
  *
+ * After the uploads, each video goes in the playlist. It looks there first, so none is added twice, and if
+ * that fails, the next run adds the video without uploading it again.
+ *
  * It uses nothing but Node, so that no package is ever near the YouTube keys.
  */
 import { readFileSync, statSync } from 'node:fs';
@@ -19,6 +22,8 @@ import { langFor, tagOf } from './words.ts';
 export interface Entry {
 	state: 'started' | 'uploaded';
 	videoId?: string;
+	/** The playlist it was added to. */
+	playlist?: string;
 	title: string;
 	publishAt: string;
 	at: string;
@@ -32,6 +37,8 @@ export interface Records {
 export interface YouTube {
 	/** Sends one video, and gives back its id. */
 	upload(video: Video, file: Buffer): Promise<string>;
+	/** Puts a video in the playlist, unless it is there already. Gives back the playlist's id. */
+	addToPlaylist(videoId: string): Promise<string>;
 }
 
 const hour = 3_600_000;
@@ -73,6 +80,14 @@ export async function uploadAll(videos: Video[], folder: string, records: Record
 		await records.write(log, `Uploaded ${id}`);
 		say(`${video.date} ${id} is uploaded as ${videoId}, and goes public at ${publishAt}.`);
 	}
+	// Last, so that trouble with the playlist never holds up an upload.
+	for (const { id } of videos) {
+		const entry = log[id];
+		if (entry.playlist) continue;
+		entry.playlist = await youtube.addToPlaylist(entry.videoId!);
+		await records.write(log, `Playlist ${id}`);
+		say(`${id} is in the playlist.`);
+	}
 }
 
 /** What YouTube is told about a video. */
@@ -88,14 +103,39 @@ async function must(response: Response, what: string): Promise<Response> {
 	return response;
 }
 
-export function youtubeAt(keys: { id: string; secret: string; refresh: string }, tokens = 'https://oauth2.googleapis.com/token', api = 'https://www.googleapis.com/upload/youtube/v3/videos', pause = 5000): YouTube {
+export function youtubeAt(
+	keys: { id: string; secret: string; refresh: string },
+	playlist: string,
+	tokens = 'https://oauth2.googleapis.com/token',
+	api = 'https://www.googleapis.com/upload/youtube/v3/videos',
+	items = 'https://www.googleapis.com/youtube/v3/playlistItems',
+	pause = 5000
+): YouTube {
+	async function signIn(): Promise<string> {
+		const signedIn = await must(
+			await fetch(tokens, { method: 'POST', body: new URLSearchParams({ client_id: keys.id, client_secret: keys.secret, refresh_token: keys.refresh, grant_type: 'refresh_token' }) }),
+			'Signing in to YouTube'
+		);
+		return ((await signedIn.json()) as { access_token: string }).access_token;
+	}
 	return {
+		async addToPlaylist(videoId) {
+			const headers = { authorization: `Bearer ${await signIn()}`, 'content-type': 'application/json' };
+			const body = JSON.stringify({ snippet: { playlistId: playlist, resourceId: { kind: 'youtube#video', videoId } } });
+			for (let attempt = 0; ; attempt++) {
+				if (attempt) await wait(pause * attempt);
+				// YouTube lets a playlist hold the same video twice, so look first, every time.
+				const there = await must(await fetch(`${items}?${new URLSearchParams({ part: 'id', playlistId: playlist, videoId })}`, { headers }), 'Looking in the playlist');
+				if (((await there.json()) as { items?: unknown[] }).items?.length) return playlist;
+				const added = await fetch(`${items}?part=snippet`, { method: 'POST', headers, body });
+				// 409 and 5xx mean YouTube was busy.
+				if ((added.status === 409 || added.status >= 500) && attempt < 4) continue;
+				await must(added, `Adding ${videoId} to the playlist`);
+				return playlist;
+			}
+		},
 		async upload(video, file) {
-			const signedIn = await must(
-				await fetch(tokens, { method: 'POST', body: new URLSearchParams({ client_id: keys.id, client_secret: keys.secret, refresh_token: keys.refresh, grant_type: 'refresh_token' }) }),
-				'Signing in to YouTube'
-			);
-			const { access_token } = (await signedIn.json()) as { access_token: string };
+			const access_token = await signIn();
 			const begun = await must(
 				await fetch(`${api}?uploadType=resumable&part=snippet,status`, {
 					method: 'POST',
@@ -170,10 +210,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 			const { size } = statSync(join(folder, `${video.id}.mp4`));
 			console.log(`${video.date} ${video.id}.mp4, ${(size / 1e6).toFixed(1)} MB\n${JSON.stringify(details(video), null, 2)}\n`);
 		}
-		console.log(`${videos.length} videos would be uploaded.`);
+		console.log(`${videos.length} videos would be uploaded, and put in the playlist.`);
 	} else {
 		const need = (name: string) => process.env[name] || (() => { throw new Error(`${name} is not set.`); })();
 		const keys = { id: need('YOUTUBE_CLIENT_ID'), secret: need('YOUTUBE_CLIENT_SECRET'), refresh: need('YOUTUBE_REFRESH_TOKEN') };
-		await uploadAll(videos, folder, githubRecords(need('GITHUB_REPOSITORY'), need('GITHUB_TOKEN')), youtubeAt(keys), console.log);
+		await uploadAll(videos, folder, githubRecords(need('GITHUB_REPOSITORY'), need('GITHUB_TOKEN')), youtubeAt(keys, need('YOUTUBE_PLAYLIST')), console.log);
 	}
 }

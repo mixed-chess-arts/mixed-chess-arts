@@ -653,6 +653,12 @@ const text: Text = {
 		puzzle: 'Mỗi ngày một câu, thuộc một trong bảy môn cờ. Hãy tìm nước thắng.'
 	},
 
+	legal: {
+		privacy: { title: 'Chính sách quyền riêng tư', description: 'Mixed Chess Arts lưu gì trên máy của bạn, không thu thập gì, và dùng dịch vụ nào của bên khác.' },
+		terms: { title: 'Điều khoản sử dụng', description: 'Điều khoản khi dùng trang Mixed Chess Arts.' },
+		englishOnly: 'Nội dung trang này chỉ có tiếng Anh.'
+	},
+
 	licences: {
 		title: 'Giấy phép',
 		description: 'Phần mềm tự do, câu đố và phông chữ mà Mixed Chess Arts sử dụng, cùng giấy phép của chúng.',

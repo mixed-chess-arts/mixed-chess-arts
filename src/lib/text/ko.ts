@@ -659,6 +659,12 @@ const text: Text = {
 		puzzle: '일곱 가지 종목 중 하나에서 날마다 하나씩. 이기는 수를 찾아보세요.'
 	},
 
+	legal: {
+		privacy: { title: '개인정보 처리방침', description: 'Mixed Chess Arts가 기기에 저장하는 것, 수집하지 않는 것, 이용하는 다른 서비스.' },
+		terms: { title: '이용 약관', description: 'Mixed Chess Arts 사이트 이용 약관.' },
+		englishOnly: '이 페이지의 본문은 영어로만 제공됩니다.'
+	},
+
 	licences: {
 		title: '라이선스',
 		description: 'Mixed Chess Arts에 쓰인 자유 소프트웨어, 퍼즐, 글꼴과 그 라이선스.',

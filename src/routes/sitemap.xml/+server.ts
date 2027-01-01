@@ -5,7 +5,7 @@ import { playable } from '#lib/variants/playable.ts';
 // Written once when the site is built, like every page.
 export const prerender = true;
 
-const paths = ['/', '/variants', '/puzzle', ...playable.flatMap((id) => [`/${id}`, `/play/${id}`, `/play/${id}/friend`]), '/licences'];
+const paths = ['/', '/variants', '/puzzle', ...playable.flatMap((id) => [`/${id}`, `/play/${id}`, `/play/${id}/friend`]), '/licences', '/privacy', '/terms'];
 const all = published.filter((lang) => lang !== 'en-xa').flatMap((lang) => paths.map((path) => inLang(lang, path)));
 
 export function GET(): Response {

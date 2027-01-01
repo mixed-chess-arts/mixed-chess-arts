@@ -655,6 +655,12 @@ const text: Text = {
 		puzzle: '毎日1問、7つの種目のどれかから出題。勝つ手を見つけましょう。'
 	},
 
+	legal: {
+		privacy: { title: 'プライバシーポリシー', description: 'Mixed Chess Arts が端末に保存するもの、収集しないもの、利用しているほかのサービスについて。' },
+		terms: { title: '利用規約', description: 'Mixed Chess Arts のサイトを利用するための規約。' },
+		englishOnly: 'このページの本文は英語のみです。'
+	},
+
 	licences: {
 		title: 'ライセンス',
 		description: 'Mixed Chess Arts を支えるフリーソフトウェア、問題、フォントと、そのライセンス。',

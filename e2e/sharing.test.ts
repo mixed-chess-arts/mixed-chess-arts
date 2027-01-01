@@ -14,14 +14,14 @@ async function sitemap(request: APIRequestContext): Promise<string[]> {
 
 test('the sitemap lists every page in every language', async ({ request }) => {
 	expect(await (await request.get('/robots.txt')).text()).toContain(`Sitemap: ${site}/sitemap.xml`);
-	expect(await sitemap(request)).toHaveLength(25 * languages.length);
+	expect(await sitemap(request)).toHaveLength(27 * languages.length);
 });
 
 // One test for each language, because fetching every page in one test takes too long on the live site.
 for (const prefix of languages) {
 	test(`every page in ${prefix || 'English'} has its own title, description and share picture`, async ({ request }) => {
 		const paths = (await sitemap(request)).filter((path) => prefixOf(path) === prefix);
-		expect(paths).toHaveLength(25);
+		expect(paths).toHaveLength(27);
 
 		const titles = new Set<string>();
 		const descriptions = new Set<string>();
@@ -49,5 +49,15 @@ test('the footer leads to the licences', async ({ page }) => {
 	await expect(page).toHaveURL('/licences');
 	for (const name of ['ffish', 'chessgroundx', 'Fairy-Stockfish', 'Lichess puzzle database']) {
 		await expect(page.getByRole('main').getByRole('link', { name, exact: true })).toBeVisible();
+	}
+});
+
+test('the footer leads to the privacy policy and the terms', async ({ page }) => {
+	for (const [name, path, link] of [['Privacy policy', '/privacy', 'Google Privacy Policy'], ['Terms of use', '/terms', 'YouTube Terms of Service']]) {
+		await page.goto('/');
+		await page.getByRole('contentinfo').getByRole('link', { name }).tap();
+		await expect(page).toHaveURL(path);
+		await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+		await expect(page.getByRole('main').getByRole('link', { name: link }).first()).toBeVisible();
 	}
 });

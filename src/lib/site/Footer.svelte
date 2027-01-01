@@ -19,6 +19,8 @@
 			<span class="links">
 				<a class="source" href={sourceUrl}>{t.footer.source}</a>
 				<a class="source" href={to('/licences')}>{t.licences.title}</a>
+				<a class="source" href={to('/privacy')}>{t.legal.privacy.title}</a>
+				<a class="source" href={to('/terms')}>{t.legal.terms.title}</a>
 			</span>
 		</section>
 		<!-- For someone at a computer who wants Discord on their phone. -->
@@ -116,7 +118,9 @@
 
 	.links {
 		display: flex;
-		gap: 24px;
+		flex-wrap: wrap;
+		gap: 0 24px;
+		margin-top: 16px;
 	}
 
 	.source {
@@ -124,7 +128,6 @@
 		align-items: center;
 		width: fit-content;
 		min-height: 44px;
-		margin-top: 16px;
 		font-size: 15px;
 	}
 

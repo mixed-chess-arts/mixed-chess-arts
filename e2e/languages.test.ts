@@ -6,7 +6,7 @@ import { overflowing } from './layout.ts';
 test.skip(!process.env.TEST_LANGUAGE, 'needs a build with TEST_LANGUAGE');
 
 const variants = ['atomic', 'antichess', 'chess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'];
-const paths = ['/', '/variants', '/puzzle', '/licences', ...variants.flatMap((id) => [`/${id}`, `/play/${id}`, `/play/${id}/friend`])];
+const paths = ['/', '/variants', '/puzzle', '/licences', '/privacy', '/terms', ...variants.flatMap((id) => [`/${id}`, `/play/${id}`, `/play/${id}/friend`])];
 const fake = (path: string) => `/en-xa${path === '/' ? '' : path}`;
 
 test.beforeEach(({ context }) =>

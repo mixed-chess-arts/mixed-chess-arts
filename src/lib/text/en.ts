@@ -683,6 +683,13 @@ export const en = {
 		puzzle: 'A new one every day, in one of seven variants. Find the win.'
 	},
 
+	/** The privacy policy and terms themselves are in legal.ts, in English only. */
+	legal: {
+		privacy: { title: 'Privacy policy', description: 'What Mixed Chess Arts keeps on your device, what it never collects, and the other services it uses.' },
+		terms: { title: 'Terms of use', description: 'The terms for using the Mixed Chess Arts website.' },
+		englishOnly: 'This page is in English only.'
+	},
+
 	licences: {
 		title: 'Licences',
 		description: 'The free software, puzzles and font behind Mixed Chess Arts, and the licences they come under.',

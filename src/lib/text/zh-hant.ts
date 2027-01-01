@@ -652,6 +652,12 @@ const text: Text = {
 		puzzle: '每天一題，出自七個棋種之一。找出致勝的走法。'
 	},
 
+	legal: {
+		privacy: { title: '隱私權政策', description: 'Mixed Chess Arts 在你的裝置上儲存什麼、從不收集什麼，以及用到了哪些其他服務。' },
+		terms: { title: '使用條款', description: '使用 Mixed Chess Arts 網站的條款。' },
+		englishOnly: '本頁內文只有英文版。'
+	},
+
 	licences: {
 		title: '授權條款',
 		description: 'Mixed Chess Arts 使用的自由軟體、謎題和字型，以及它們的授權條款。',

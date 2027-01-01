@@ -279,8 +279,8 @@ const rules: Text['rules'] = {
 		how: '象棋怎么玩',
 		play: '下象棋',
 		summary: '楚河汉界，两军对垒。炮要隔一个子才能吃，将帅不出九宫。',
-		description: '分步配图，讲清象棋的规则。棋子用图案表示，不认识棋子上的字也能下。',
-		intro: '两军隔着楚河汉界对阵，炮隔子吃子。这里的棋子用图案代替汉字，白方就是红方。',
+		description: '分步配图，讲清象棋的规则。棋子可以用文字，也可以用图案，不认识棋子上的字也能下。',
+		intro: '两军隔着楚河汉界对阵，炮隔子吃子。这里白方就是红方，棋子可以用文字，也可以换成图案。',
 		video: '视频：2 分钟看懂象棋（英语）',
 		playIntro: '和电脑下象棋。白方就是红方。困住对方的将就赢。',
 		friendTitle: '双人象棋',
@@ -666,6 +666,7 @@ const text: Text = {
 			engine: '和你下棋的电脑。',
 			puzzles: '每日谜题背后的真实对局。',
 			font: '本站的西文字体。',
+			characters: '传统棋子上的文字。',
 			pages: '搭建网页。'
 		}
 	},
@@ -756,6 +757,7 @@ const text: Text = {
 	},
 
 	board: {
+		style: { title: '棋子样式', symbols: '图案', traditional: '文字' },
 		label: (variant) => `${variant}棋盘`,
 		square: (square, side, piece, canMoveHere, note) =>
 			[

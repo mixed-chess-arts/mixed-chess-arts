@@ -35,3 +35,4 @@ Other people's work used here:
 - [Fairy-Stockfish for the browser](https://github.com/fairy-stockfish/fairy-stockfish.wasm) (computer opponent), GPL-3.0
 - [Lichess puzzle database](https://database.lichess.org/#puzzles) (puzzles), CC0
 - [Archivo](https://github.com/Omnibus-Type/Archivo) (font), SIL Open Font License 1.1
+- [Noto Serif CJK](https://github.com/notofonts/noto-cjk) (characters on traditional pieces), SIL Open Font License 1.1

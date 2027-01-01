@@ -5,6 +5,8 @@
 	import Diagram from '#lib/board/Diagram.svelte';
 	import Hand from '#lib/board/Hand.svelte';
 	import { boards, boardShape } from '#lib/board/boards.ts';
+	import StyleSwitch from '#lib/board/StyleSwitch.svelte';
+	import { charactersFor } from '#lib/board/style.svelte.ts';
 	import { boardPictures, type BoardVariant } from '#lib/board/shapes.ts';
 	import { forgetEngine, levelsFor, loadEngine, pickMove } from '#lib/engine/index.ts';
 	import { janggiStart, loadRules, type Game, type Side } from '#lib/rules/index.ts';
@@ -38,7 +40,7 @@
 	let statusBox: HTMLElement;
 	let closed = false;
 
-	const pictures = $derived(Object.entries(boardPictures(variant)).map(([name, value]) => `${name}:${value}`).join(';'));
+	const pictures = $derived(Object.entries(boardPictures(variant, 'white', charactersFor(variant))).map(([name, value]) => `${name}:${value}`).join(';'));
 
 	// The page is built ahead of time, but ffish only runs in the browser. onMount is browser-only.
 	onMount(() => {
@@ -236,6 +238,7 @@
 				<p aria-live="polite">{t.play.levels[levels[level].text]}</p>
 			</fieldset>
 		{/if}
+		<div class="style"><StyleSwitch {variant} /></div>
 		{#if extra}
 			<div class="extra">{@render extra()}</div>
 		{/if}
@@ -266,6 +269,10 @@
 	.panel {
 		grid-area: panel;
 		padding: 12px 16px 32px;
+	}
+
+	.style:not(:empty) {
+		margin-top: 20px;
 	}
 
 	.extra {

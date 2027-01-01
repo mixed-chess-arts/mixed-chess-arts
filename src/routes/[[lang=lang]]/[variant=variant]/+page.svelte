@@ -1,5 +1,7 @@
 <script lang="ts">
 	import Diagram from '#lib/board/Diagram.svelte';
+	import StyleSwitch from '#lib/board/StyleSwitch.svelte';
+	import { charactersFor } from '#lib/board/style.svelte.ts';
 	import { boardPictures } from '#lib/board/shapes.ts';
 	import Video from '#lib/site/Video.svelte';
 	import Head from '#lib/site/Head.svelte';
@@ -17,7 +19,7 @@
 	const variant = $derived(params.variant);
 	const text: VariantText = $derived(t.rules[variant]);
 	const { videoId, groups } = $derived(rulesPages[variant]);
-	const pictures = $derived(Object.entries(boardPictures(variant)).map(([name, value]) => `${name}:${value}`).join(';'));
+	const pictures = $derived(Object.entries(boardPictures(variant, 'white', charactersFor(variant))).map(([name, value]) => `${name}:${value}`).join(';'));
 </script>
 
 <Head title={text.how} description={text.description} image={variant} />
@@ -39,6 +41,8 @@
 	{#if videoId && text.video}
 		<div class="video"><Video id={videoId} title={text.video} /></div>
 	{/if}
+
+	<div class="style"><StyleSwitch {variant} /></div>
 
 	{#each groups as { title, examples }, index (index)}
 		{#if title}<h2>{t.rulesPage.groups[title]}</h2>{/if}
@@ -70,6 +74,10 @@
 		font-stretch: 118%;
 		line-height: 1;
 		letter-spacing: -0.02em;
+	}
+
+	.style:not(:empty) {
+		margin-top: 40px;
 	}
 
 	.intro {

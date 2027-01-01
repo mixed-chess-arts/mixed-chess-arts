@@ -43,6 +43,8 @@ interface TokenSet {
 	/** Pieces that are not the usual size. */
 	scales?: Record<string, number>;
 	glyphScale: number;
+	/** How big a character is, out of 45. */
+	characterSize: number;
 	/** How far down the picture is centred, if not in the middle. */
 	glyphY?: number;
 	/** The shape points forward, so the far side's pieces are upside down. */
@@ -67,6 +69,7 @@ const tokens: Partial<Record<BoardVariant, TokenSet>> = {
 		rim: 'M22.500 6.500a16 16 0 1 0 .01 0Z',
 		scale: 0.9,
 		glyphScale: 0.66,
+		characterSize: 25,
 		roles: xiangqiRoles
 	},
 	janggi: {
@@ -74,6 +77,7 @@ const tokens: Partial<Record<BoardVariant, TokenSet>> = {
 		scale: 0.92,
 		scales: { k: 1.04, a: 0.76, p: 0.76 },
 		glyphScale: 0.74,
+		characterSize: 28,
 		roles: xiangqiRoles
 	},
 	shogi: {
@@ -81,6 +85,7 @@ const tokens: Partial<Record<BoardVariant, TokenSet>> = {
 		scale: 0.9,
 		scales: { k: 0.96, p: 0.84 },
 		glyphScale: 0.68,
+		characterSize: 27,
 		glyphY: 25.5,
 		points: true,
 		promotes: 'rbsnlp',
@@ -97,10 +102,13 @@ const svg = (viewBox: string, body: string) =>
 /** The design draws pieces 1.12 times the size of a 45-unit square, so show 45 / 1.12 units of it. */
 const pieceBox = '2.41 2.41 40.18 40.18';
 
+/** Characters for traditional pieces, keyed by ffish's letter. See characters.ts. */
+type CharacterSet = Record<string, string>;
+
 /** `letter` is as in a FEN: a capital for White, with a plus if promoted. `near` is the side at the bottom. */
-function pieceSvg(variant: BoardVariant, letter: string, near: Side): string {
+function pieceSvg(variant: BoardVariant, letter: string, near: Side, characters?: CharacterSet): string {
 	const set = tokens[variant];
-	if (set) return tokenSvg(set, letter, near);
+	if (set) return tokenSvg(set, letter, near, characters);
 	const [outline, detail] = (variant === 'chaturanga' ? chaturanga : western)[letter.toLowerCase()];
 	const isWhite = letter === letter.toUpperCase();
 	const fill = isWhite ? '#fff' : '#000';
@@ -115,8 +123,8 @@ function pieceSvg(variant: BoardVariant, letter: string, near: Side): string {
 /** Not in the design: a promoted piece has a bar across its wide end, and a smaller picture to make room. */
 const promotedBar = 'M10.500 37.500H34.500';
 
-function tokenSvg(set: TokenSet, letter: string, near: Side): string {
-	const { outline, rim = '', scale, scales, glyphScale, glyphY = 22.5, points, roles } = set;
+function tokenSvg(set: TokenSet, letter: string, near: Side, characters?: CharacterSet): string {
+	const { outline, rim = '', scale, scales, glyphScale, characterSize, glyphY = 22.5, points, roles } = set;
 	const promoted = letter.startsWith('+');
 	const role = letter.replace('+', '').toLowerCase();
 	const { shape, middle } = roles[role];
@@ -125,14 +133,17 @@ function tokenSvg(set: TokenSet, letter: string, near: Side): string {
 	const side = 45 / (scales?.[role] ?? scale);
 	const edge = 22.5 - side / 2;
 	const turn = points && isWhite !== (near === 'white') ? ' transform="rotate(180 22.5 22.5)"' : '';
+	const character = characters?.[letter] ?? characters?.[letter.toLowerCase()];
 	const [y, size] = promoted ? [glyphY - 3.5, glyphScale * 0.85] : [glyphY, glyphScale];
 	return svg(
 		`${edge} ${edge} ${side} ${side}`,
 		`<g${turn}><path d="${outline}" fill="${fill}" stroke="${ink}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>` +
 			`<path d="${rim}" fill="none" stroke="${ink}" stroke-width="1.6"/>` +
 			(promoted ? `<path d="${promotedBar}" stroke="${ink}" stroke-width="4"/>` : '') +
-			`<g transform="translate(22.5 ${y}) scale(${size}) translate(-22.5 -${middle})"><path d="${shape[0]}" fill="${ink}"/>` +
-			`<path d="${shape[1]}" fill="none" stroke="${fill}" stroke-width="2.4" stroke-linecap="round"/></g></g>`
+			(character
+				? `<path transform="translate(22.5 ${y}) scale(${(characterSize * size) / glyphScale / 400})" d="${character}" fill="${ink}"/></g>`
+				: `<g transform="translate(22.5 ${y}) scale(${size}) translate(-22.5 -${middle})"><path d="${shape[0]}" fill="${ink}"/>` +
+					`<path d="${shape[1]}" fill="none" stroke="${fill}" stroke-width="2.4" stroke-linecap="round"/></g></g>`)
 	);
 }
 
@@ -210,13 +221,14 @@ export const blastBurst = Array.from({ length: 8 }, (_, i) => {
 
 const url = (picture: string) => `url("data:image/svg+xml,${encodeURIComponent(picture)}")`;
 
-export const pieceUrl = (variant: BoardVariant, letter: string, near: Side = 'white') => url(pieceSvg(variant, letter, near));
+export const pieceUrl = (variant: BoardVariant, letter: string, near: Side = 'white', characters?: CharacterSet) =>
+	url(pieceSvg(variant, letter, near, characters));
 
 /** The CSS variable with a piece's picture. A promoted piece is `+R` in a FEN, but a name can't have a plus, so it is `pR`. */
 export const pieceVar = (letter: string) => `--piece-${letter.replace('+', 'p')}`;
 
 /** CSS variables that hold every picture board.css needs. */
-export function boardPictures(variant: BoardVariant, near: Side = 'white'): Record<string, string> {
+export function boardPictures(variant: BoardVariant, near: Side = 'white', characters?: CharacterSet): Record<string, string> {
 	const pictures: Record<string, string> = {
 		'--board': url(patternSvg(variant)),
 		'--mark-selected': url(markSvg(ringBox, circle(0, 0, 0.56))),
@@ -230,6 +242,6 @@ export function boardPictures(variant: BoardVariant, near: Side = 'white'): Reco
 	};
 	const set = tokens[variant];
 	const letters = [...Object.keys(set?.roles ?? western), ...[...(set?.promotes ?? '')].map((letter) => `+${letter}`)];
-	for (const letter of letters.flatMap((each) => [each, each.toUpperCase()])) pictures[pieceVar(letter)] = pieceUrl(variant, letter, near);
+	for (const letter of letters.flatMap((each) => [each, each.toUpperCase()])) pictures[pieceVar(letter)] = pieceUrl(variant, letter, near, characters);
 	return pictures;
 }

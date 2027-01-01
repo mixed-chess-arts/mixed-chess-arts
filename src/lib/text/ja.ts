@@ -505,8 +505,8 @@ const rules: Text['rules'] = {
 		how: '将棋のルール',
 		play: '将棋で遊ぶ',
 		summary: '取った駒は自分の持ち駒になり、また盤に打てます。',
-		description: '将棋のルールを図つきで短く紹介します。駒は絵で表すので、漢字を読まなくても遊べます。',
-		intro: '取った駒が味方になり、また盤に打てるゲームです。ここでは白が先手で、駒は漢字の代わりに絵で表します。',
+		description: '将棋のルールを図つきで短く紹介します。駒は文字と絵から選べるので、漢字を読まなくても遊べます。',
+		intro: '取った駒が味方になり、また盤に打てるゲームです。ここでは白が先手で、駒は文字と絵から選べます。',
 		video: '動画：2分でわかる将棋のルール（英語）',
 		playIntro: 'コンピューターと将棋で対戦。相手の玉を詰ませれば勝ちです。',
 		friendTitle: '2人で将棋',
@@ -669,6 +669,7 @@ const text: Text = {
 			engine: '対戦相手のコンピューターです。',
 			puzzles: '今日の問題のもとになった実際の対局です。',
 			font: '英数字の書体です。',
+			characters: '伝統的な駒の文字です。',
 			pages: 'ページを組み立てます。'
 		}
 	},
@@ -759,6 +760,7 @@ const text: Text = {
 	},
 
 	board: {
+		style: { title: '駒の見た目', symbols: '絵', traditional: '文字' },
 		label: (variant) => `${variant}の盤`,
 		square: (square, side, piece, canMoveHere, note, variant) =>
 			[

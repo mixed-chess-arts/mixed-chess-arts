@@ -390,8 +390,8 @@ const rules: Text['rules'] = {
 		how: '장기 규칙',
 		play: '장기 두기',
 		summary: '강이 없고, 포는 언제나 넘어 다닙니다. 한 수 쉴 수도 있고, 점수로 승부가 나기도 합니다.',
-		description: '장기 규칙을 그림과 함께 짧게 알려 드립니다. 기물을 그림으로 나타내서 한자를 몰라도 둘 수 있습니다.',
-		intro: '초와 한이 맞서는 우리 장기입니다. 여기서는 기물을 한자 대신 그림으로 나타냅니다. 백이 초, 흑이 한입니다.',
+		description: '장기 규칙을 그림과 함께 짧게 알려 드립니다. 기물은 글자와 그림 가운데 고를 수 있어서 한자를 몰라도 둘 수 있습니다.',
+		intro: '초와 한이 맞서는 우리 장기입니다. 여기서는 백이 초, 흑이 한이고, 기물은 글자와 그림 가운데 고를 수 있습니다.',
 		video: '영상: 2분 만에 보는 장기 규칙 (영어)',
 		playIntro: '컴퓨터와 장기를 둡니다. 외통으로 이기거나 점수로 이기세요.',
 		friendTitle: '둘이서 장기',
@@ -673,6 +673,7 @@ const text: Text = {
 			engine: '함께 두는 컴퓨터입니다.',
 			puzzles: '오늘의 퍼즐에 쓰인 실제 대국입니다.',
 			font: '영문과 숫자의 글꼴입니다.',
+			characters: '전통 기물에 쓰인 글자입니다.',
 			pages: '페이지를 만듭니다.'
 		}
 	},
@@ -763,6 +764,7 @@ const text: Text = {
 	},
 
 	board: {
+		style: { title: '기물 모양', symbols: '그림', traditional: '글자' },
 		label: (variant) => `${variant} 판`,
 		square: (square, side, piece, canMoveHere, note, variant) =>
 			[

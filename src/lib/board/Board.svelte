@@ -16,6 +16,7 @@
 	import { pieceName } from '#lib/text/pieces.ts';
 	import { boards, boardShape, files as fileNames, handOrder } from './boards.ts';
 	import Hand from './Hand.svelte';
+	import { charactersFor } from './style.svelte.ts';
 	import { blastBurst, blastRing, boardPictures, circle, pieceUrl, type BoardVariant } from './shapes.ts';
 
 	const t = $derived(words());
@@ -64,7 +65,7 @@
 	let choices: Extract<Move, { kind: 'move' }>[] = $state.raw([]);
 
 	const pictures = $derived(
-		Object.entries(boardPictures(variant, orientation)).map(([name, value]) => `${name}:${value}`).join(';')
+		Object.entries(boardPictures(variant, orientation, charactersFor(variant))).map(([name, value]) => `${name}:${value}`).join(';')
 	);
 	const size = $derived(boards[variant]);
 	const pieces = $derived(piecesIn(fen));
@@ -354,7 +355,7 @@
 			<div class="choices">
 				{#each choices as move (move.uci)}
 					<button type="button" onclick={() => promote(move.uci)}>
-						<span class="piece" style:background-image={pieceUrl(variant, letterFor(move), turn)}></span>
+						<span class="piece" style:background-image={pieceUrl(variant, letterFor(move), turn, charactersFor(variant))}></span>
 						{wordsFor(move.promotion)}
 					</button>
 				{/each}

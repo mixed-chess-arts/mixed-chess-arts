@@ -697,6 +697,7 @@ export const en = {
 			engine: 'The computer you play against.',
 			puzzles: 'Real games behind the puzzle of the day.',
 			font: 'The typeface.',
+			characters: 'The characters on traditional pieces.',
 			pages: 'Puts the pages together.'
 		}
 	},
@@ -787,6 +788,7 @@ export const en = {
 	},
 
 	board: {
+		style: { title: 'Pieces', symbols: 'Symbols', traditional: 'Traditional' },
 		label: (variant: string) => `${variant} board`,
 		/**
 		 * `note` is what happened there last, if anything. `variant` is for languages whose word for check

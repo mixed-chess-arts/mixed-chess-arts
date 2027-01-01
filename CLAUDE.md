@@ -74,7 +74,9 @@ Keep dependencies to these unless there is a clear reason.
 
 - Black and white. Greys only for quiet states and thin lines.
 - Archivo variable font, hosted with the site. Headings at width 115 to 118, weight 700.
-- Eastern pieces use the universal symbols, never characters.
+- Eastern pieces use the universal symbols, with a "Symbols / Traditional" switch. Traditional pieces have characters on them, and are where a visitor starts only in the game from their own tradition: shogi in Japanese, janggi in Korean, xiangqi in Chinese and Vietnamese.
+- `src/lib/variants/first.ts` says which game each language starts with and which to suggest next.
+- `src/lib/board/characters.ts` is made by `scripts/characters.py`. Don't edit it by hand.
 - Say "variants" for the seven, not "games".
 - Write "xiangqi", "shogi" and "janggi", with a short line saying what each is.
 - Phone first, 360 px wide and up. Touch targets at least 44 px, except squares on nine-column boards, which are 40 px on a 360 px screen.

@@ -31,6 +31,13 @@ export const works: Work[] = [
 		licenceUrl: 'https://openfontlicense.org/open-font-license-official-text/'
 	},
 	{
+		id: 'characters',
+		name: 'Noto Serif CJK',
+		url: 'https://github.com/notofonts/noto-cjk',
+		licence: 'SIL Open Font License 1.1',
+		licenceUrl: 'https://openfontlicense.org/open-font-license-official-text/'
+	},
+	{
 		id: 'pages',
 		name: 'Svelte and SvelteKit',
 		url: 'https://github.com/sveltejs',

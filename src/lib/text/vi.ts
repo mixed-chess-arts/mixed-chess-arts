@@ -280,8 +280,8 @@ const rules: Text['rules'] = {
 		how: 'Luật cờ tướng',
 		play: 'Chơi cờ tướng',
 		summary: 'Hai quân đối đầu qua sông. Pháo cần một quân làm ngòi mới ăn được. Tướng không rời Cửu cung.',
-		description: 'Luật cờ tướng qua các bước ngắn có hình. Quân cờ được vẽ bằng hình, không cần biết chữ Hán.',
-		intro: 'Hai đội quân đối mặt qua sông, và Pháo ăn quân bằng cách nhảy qua ngòi. Ở đây quân cờ là hình vẽ thay cho chữ Hán, và Trắng chính là bên Đỏ.',
+		description: 'Luật cờ tướng qua các bước ngắn có hình. Quân cờ có thể là chữ hoặc hình vẽ, nên không cần biết chữ Hán.',
+		intro: 'Hai đội quân đối mặt qua sông, và Pháo ăn quân bằng cách nhảy qua ngòi. Ở đây Trắng chính là bên Đỏ, và quân cờ có thể là chữ hoặc hình vẽ.',
 		video: 'Video: luật cờ tướng trong 2 phút (tiếng Anh)',
 		playIntro: 'Chơi cờ tướng với máy. Trắng chính là bên Đỏ. Chiếu hết Tướng đối phương là thắng.',
 		friendTitle: 'Cờ tướng hai người',
@@ -667,6 +667,7 @@ const text: Text = {
 			engine: 'Máy đấu với bạn.',
 			puzzles: 'Các ván cờ thật dùng cho câu đố hằng ngày.',
 			font: 'Kiểu chữ của trang.',
+			characters: 'Chữ trên các quân cờ truyền thống.',
 			pages: 'Dựng nên các trang.'
 		}
 	},
@@ -756,6 +757,7 @@ const text: Text = {
 	},
 
 	board: {
+		style: { title: 'Kiểu quân cờ', symbols: 'Hình vẽ', traditional: 'Chữ truyền thống' },
 		label: (variant) => `Bàn cờ ${variant}`,
 		square: (square, side, piece, canMoveHere, note) =>
 			[

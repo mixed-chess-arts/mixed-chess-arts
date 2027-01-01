@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Diagram from '#lib/board/Diagram.svelte';
 	import { boards, boardShape } from '#lib/board/boards.ts';
+	import { charactersFor } from '#lib/board/style.svelte.ts';
 	import { boardPictures } from '#lib/board/shapes.ts';
 	import Head from '#lib/site/Head.svelte';
 	import { to, words } from '#lib/text/index.ts';
@@ -10,7 +11,7 @@
 	const t = $derived(words());
 	const text = $derived(t.variantsPage);
 	const pictures = (variant: PlayableVariant) =>
-		Object.entries(boardPictures(variant)).map(([name, value]) => `${name}:${value}`).join(';');
+		Object.entries(boardPictures(variant, 'white', charactersFor(variant))).map(([name, value]) => `${name}:${value}`).join(';');
 </script>
 
 <Head title={text.title} description={text.description} image="variants" />

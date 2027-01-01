@@ -22,7 +22,7 @@ const contact = {
 
 export const privacy: Legal = {
 	updated: '2 January 2027',
-	intro: `This policy covers the Mixed Chess Arts website at ${siteUrl.replace('https://', '')}, and the tool we use to upload our own videos to YouTube. “We” means Mixed Chess Arts.`,
+	intro: `This policy covers the Mixed Chess Arts website at ${siteUrl.replace('https://', '')}, and the tools we use to upload our own videos to YouTube and TikTok. “We” means Mixed Chess Arts.`,
 	sections: [
 		{
 			title: 'The short version',
@@ -72,6 +72,14 @@ export const privacy: Legal = {
 				{ name: 'Google API Services User Data Policy', url: 'https://developers.google.com/terms/api-services-user-data-policy' },
 				{ name: 'Manage access in your Google account', url: 'https://myaccount.google.com/connections' }
 			]
+		},
+		{
+			title: 'Our TikTok upload tool',
+			text: [
+				'We use a service called Buffer to post our own puzzle videos to our own TikTok account. Our tool sends Buffer each video, its text and its publish time. Visitors can’t use it, and it sends nothing about them.',
+				'It stores the key for our own Buffer account as an encrypted secret on GitHub, and a public list of the videos it has sent.'
+			],
+			links: [{ name: 'Buffer’s privacy policy', url: 'https://buffer.com/privacy' }]
 		},
 		{
 			title: 'Links to other sites',

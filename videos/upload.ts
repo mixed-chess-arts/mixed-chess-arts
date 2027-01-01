@@ -34,28 +34,34 @@ export interface Records {
 	/** Must not return until it is safely stored. */
 	write(log: Log, why: string): Promise<void>;
 }
-export interface YouTube {
+/** Somewhere that videos go: YouTube here, and TikTok in tiktok.ts. */
+export interface Platform {
+	/** Where a person can see if a video arrived. YouTube Studio if left out. */
+	look?: string;
+	/** Its records, on the video-records branch. uploads.json if left out. */
+	file?: string;
 	/** Sends one video, and gives back its id. */
 	upload(video: Video, file: Buffer): Promise<string>;
 	/** Puts a video in the playlist, unless it is there already. Gives back the playlist's id. */
-	addToPlaylist(videoId: string): Promise<string>;
+	addToPlaylist?(videoId: string): Promise<string>;
 }
+export type YouTube = Required<Pick<Platform, 'upload' | 'addToPlaylist'>>;
 
 /** Nothing was sent, so it is safe to try again. */
 export class NotSent extends Error {}
 const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-/** Gives back what went wrong. Empty if all is well. */
-export async function uploadDue(puzzles: Puzzle[], folder: string, records: Records, youtube: YouTube, say: (text: string) => void, now = Date.now): Promise<string[]> {
+/** Gives back what went wrong. Empty if all is well. `most` is how many to send in this run. */
+export async function uploadDue(puzzles: Puzzle[], folder: string, records: Records, platform: Platform, say: (text: string) => void, now = Date.now, most = Infinity): Promise<string[]> {
 	const log = await records.read();
 	const troubles = Object.keys(log)
 		.filter((id) => log[id].state === 'started')
 		.map(
 			(id) =>
-				`An earlier run stopped while uploading ${id}. Look in YouTube Studio. In uploads.json on the video-records branch, ` +
+				`An earlier run stopped while uploading ${id}. Look in ${platform.look ?? 'YouTube Studio'}. In ${platform.file ?? 'uploads.json'} on the video-records branch, ` +
 				'add its videoId and set the state to "uploaded" if it is there, or delete its entry if it is not.'
 		);
-	const left = due(now(), puzzles, log);
+	const left = due(now(), puzzles, log).slice(0, most);
 	say(`${left.length} to upload.`);
 	for (const video of left) {
 		const { id, date, title, publishAt } = video;
@@ -68,7 +74,7 @@ export async function uploadDue(puzzles: Puzzle[], folder: string, records: Reco
 		log[id] = { state: 'started', title, publishAt, at: new Date(now()).toISOString() };
 		await records.write(log, `Start ${id}`);
 		try {
-			const videoId = await youtube.upload(video, film);
+			const videoId = await platform.upload(video, film);
 			log[id] = { state: 'uploaded', videoId, title, publishAt, at: new Date(now()).toISOString() };
 		} catch (error) {
 			troubles.push(`${date} ${id}: ${reason(error)}`);
@@ -80,9 +86,10 @@ export async function uploadDue(puzzles: Puzzle[], folder: string, records: Reco
 	}
 	// Last, so that trouble with the playlist never holds up an upload.
 	for (const [id, entry] of Object.entries(log)) {
+		if (!platform.addToPlaylist) break;
 		if (entry.state !== 'uploaded' || entry.playlist) continue;
 		try {
-			entry.playlist = await youtube.addToPlaylist(entry.videoId!);
+			entry.playlist = await platform.addToPlaylist(entry.videoId!);
 		} catch (error) {
 			troubles.push(`${id} is uploaded, but not in the playlist: ${reason(error)}`);
 			continue;
@@ -188,10 +195,10 @@ export function youtubeAt(
 	};
 }
 
-/** Keeps uploads.json on a branch of its own, so that writing to it does not rebuild the website. */
-export function githubRecords(repo: string, token: string, api = 'https://api.github.com'): Records {
+/** Keeps the records on a branch of its own, so that writing to it does not rebuild the website. */
+export function githubRecords(repo: string, token: string, api = 'https://api.github.com', name = 'uploads.json'): Records {
 	const branch = 'video-records';
-	const file = `${api}/repos/${repo}/contents/uploads.json`;
+	const file = `${api}/repos/${repo}/contents/${name}`;
 	const headers = { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' };
 	let sha: string | undefined;
 	return {

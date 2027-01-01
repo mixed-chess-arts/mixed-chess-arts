@@ -4,7 +4,7 @@ An MMA-style chess competition across seven variants: xiangqi, shogi, janggi, We
 
 Read `design/README.md`, then look at `design/screenshots/`, before writing any code.
 
-Session plans live in `docs/`. The current one is `docs/SESSIONS-3.md`.
+Session plans live in `docs/`. The current one is `docs/SESSIONS-3.md`. Version 1 is finished. Where the current plan goes further, follow the plan.
 
 ## Goal of version 1
 

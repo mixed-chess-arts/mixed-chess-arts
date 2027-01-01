@@ -1,0 +1,10 @@
+{
+	// The same server with a few extra doors for the tests. See worker.ts beside this.
+	"name": "mca-games-test",
+	"main": "worker.ts",
+	"compatibility_date": "2026-12-01",
+	"durable_objects": { "bindings": [{ "name": "GAMES", "class_name": "TestRoom" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["TestRoom"] }],
+	"vars": { "SITES": "http://site.test" },
+	"ratelimits": [{ "name": "NEW_GAMES", "namespace_id": "1603", "simple": { "limit": 10000, "period": 60 } }]
+}

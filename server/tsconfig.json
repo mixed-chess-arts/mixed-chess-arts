@@ -1,0 +1,15 @@
+{
+	"compilerOptions": {
+		"strict": true,
+		"noEmit": true,
+		"target": "es2024",
+		"lib": ["es2024"],
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"allowImportingTsExtensions": true,
+		"noImplicitOverride": true,
+		"skipLibCheck": true,
+		"types": []
+	},
+	"include": ["src", "worker-configuration.d.ts"]
+}

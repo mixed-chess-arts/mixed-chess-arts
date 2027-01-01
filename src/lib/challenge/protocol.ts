@@ -53,7 +53,10 @@ export type Ask =
 	| { type: 'there' };
 
 export type Refusal = 'not-your-turn' | 'illegal' | 'not-now' | 'old';
-export type Answer = { type: 'view'; view: View; refused?: Refusal };
+export type Answer =
+	| { type: 'view'; view: View; refused?: Refusal }
+	/** The last message. The game was deleted, or this player has it open in too many places. Don't connect again. */
+	| { type: 'bye'; why: 'gone' | 'elsewhere' };
 
 /** Longer messages are never read. The longest real one is about 100 characters. */
 export const longestMessage = 512;

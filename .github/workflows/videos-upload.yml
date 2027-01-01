@@ -1,12 +1,18 @@
 # Every day, makes the puzzle videos for the next Monday, Wednesday and Friday that are not on YouTube yet, and uploads
 # them as private with a time to go public. Nobody has to approve them. videos/README.md explains it.
 # To stop it, set the repository variable YOUTUBE_UPLOADS to "off". Then it only says what it would do.
+# TikTok gets the same videos at the same times, through Buffer, only while TIKTOK_POSTS is "on".
 name: Puzzle videos
 
 on:
   schedule:
     - cron: '17 5 * * *'
   workflow_dispatch:
+    inputs:
+      tiktok_test:
+        description: Send only the soonest video to TikTok, to try it out. It goes public at its usual time.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,10 +38,20 @@ jobs:
         with:
           node-version: 24
       - id: due
+        env:
+          TIKTOK: ${{ vars.TIKTOK_POSTS == 'on' && 'all' || inputs.tiktok_test && 'one' || '' }}
         run: |
           git fetch -q --depth=1 origin video-records
           git show FETCH_HEAD:uploads.json > "$RUNNER_TEMP/uploads.json"
           ids=$(node videos/due.ts "$RUNNER_TEMP/uploads.json")
+          # TikTok has its own records, so it can need a video that is on YouTube already.
+          if [ -n "$TIKTOK" ]; then
+            git show FETCH_HEAD:tiktok.json > "$RUNNER_TEMP/tiktok.json"
+            more=$(node videos/due.ts "$RUNNER_TEMP/tiktok.json")
+            ids=$(IDS="$ids" MORE="$more" node -p '
+              const { IDS, MORE, TIKTOK } = process.env;
+              JSON.stringify([...new Set([...JSON.parse(IDS), ...JSON.parse(MORE).slice(0, TIKTOK === "one" ? 1 : undefined)])])')
+          fi
           echo "ids=$ids" | tee -a "$GITHUB_OUTPUT"
           node videos/due.ts "$RUNNER_TEMP/uploads.json" --list >> "$GITHUB_STEP_SUMMARY"
 
@@ -139,9 +155,58 @@ jobs:
           YOUTUBE_PLAYLIST: ${{ vars.YOUTUBE_PLAYLIST }}
         run: node videos/upload.ts films --upload
 
+  tiktok-dry-run:
+    name: Say what would go to TikTok
+    needs: due
+    if: ${{ vars.TIKTOK_POSTS != 'on' && !inputs.tiktok_test }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: |
+          git fetch -q --depth=1 origin video-records
+          # Only a dry run may take a missing file to mean that nothing was sent.
+          git show FETCH_HEAD:tiktok.json > "$RUNNER_TEMP/tiktok.json" || echo '{}' > "$RUNNER_TEMP/tiktok.json"
+          RECORDS="$RUNNER_TEMP/tiktok.json" node videos/tiktok.ts films
+
+  tiktok:
+    name: Send to TikTok
+    # After YouTube, whether or not that went well, because both write to the video-records branch.
+    needs: [due, render, upload]
+    if: ${{ !cancelled() && needs.due.result == 'success' && (vars.TIKTOK_POSTS == 'on' || inputs.tiktok_test) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The key is only in this environment, which only main may use.
+    environment: buffer
+    permissions:
+      contents: write # for the video-records branch
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: video-*
+          path: films
+          merge-multiple: true
+      # Nothing is installed here, so that no package is ever near the key.
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          ONE: ${{ vars.TIKTOK_POSTS != 'on' && '--one' || '' }}
+        run: node videos/tiktok.ts films --post $ONE
+
   failed:
     name: Say so if it failed
-    needs: [due, render, dry-run, upload]
+    needs: [due, render, dry-run, upload, tiktok-dry-run, tiktok]
     if: failure()
     runs-on: ubuntu-latest
     timeout-minutes: 5

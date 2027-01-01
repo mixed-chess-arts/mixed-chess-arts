@@ -4,8 +4,9 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { plan, problems, type Ideas, type Puzzle, type Video } from './month.ts';
-import { details, githubRecords, remaining, uploadAll, youtubeAt, type Log, type Records } from './upload.ts';
+import { plan, problems, touched, type Ideas, type Puzzle, type Video } from './month.ts';
+import { begin, codeFrom, scope } from './login.ts';
+import { choose, details, githubRecords, remaining, uploadAll, youtubeAt, type Log, type Records } from './upload.ts';
 
 const json = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const puzzles: Puzzle[] = json('../puzzles/puzzles.json');
@@ -78,6 +79,18 @@ describe('uploading a month', () => {
 
 	it('refuses a publish time that has passed, because YouTube would publish at once', () => {
 		expect(() => remaining(videos, {}, Date.parse('2027-02-01T13:30:00Z'))).toThrow('Too late to schedule 2027-02-01');
+	});
+
+	it('can send just one video, and then the rest without it', async () => {
+		const sent: string[] = [];
+		const youtube = { upload: async ({ id }: Video) => (sent.push(id), `yt-${id}`) };
+		const records = memory();
+		await uploadAll(choose(videos, 'b'), folder, records, youtube, quiet, () => now);
+		await uploadAll(choose(videos, 'b'), folder, records, youtube, quiet, () => now);
+		expect(sent).toEqual(['b']);
+		await uploadAll(choose(videos), folder, records, youtube, quiet, () => now);
+		expect(sent).toEqual(['b', 'a', 'c']);
+		expect(() => choose(videos, 'x')).toThrow('not in this month');
 	});
 
 	it('always says private, and not made for kids', () => {
@@ -176,6 +189,19 @@ describe('talking to YouTube and GitHub', () => {
 	});
 });
 
+describe('signing in', () => {
+	it('asks only to upload, and only takes the answer to its own question', () => {
+		const { url, state } = begin('me', 'http://127.0.0.1:1');
+		const asked = new URL(url).searchParams;
+		expect(asked.get('scope')).toBe(scope);
+		expect(asked.get('state')).toBe(state);
+		expect(url).not.toContain('verifier');
+		expect(codeFrom(new URLSearchParams({ state, code: 'c' }), state)).toBe('c');
+		expect(() => codeFrom(new URLSearchParams({ state: 'other', code: 'c' }), state)).toThrow('not for this');
+		expect(() => codeFrom(new URLSearchParams({ state, error: 'access_denied' }), state)).toThrow('access_denied');
+	});
+});
+
 describe('planning a month', () => {
 	const ideas: Ideas = { english: json('ideas.json'), native: json('ideas-native.json') };
 	const february = plan('2027-02', puzzles);
@@ -204,6 +230,13 @@ describe('planning a month', () => {
 		}
 		const shogi = february.find(({ variant }) => variant === 'shogi')!;
 		expect(problems('2027-02', february, puzzles, { ...ideas, native: { ...ideas.native, [shogi.id]: '' } }).join()).toContain('ideas-native.json');
+	});
+
+	it('finds the month whose idea lines changed', () => {
+		const id = february[2].id;
+		const months = { one: february.slice(0, 2), two: february.slice(2) };
+		expect(touched(ideas, ideas, months)).toEqual([]);
+		expect(touched(ideas, { ...ideas, native: { ...ideas.native, [id]: 'x' } }, months)).toEqual(['two']);
 	});
 
 	it('notices a blank idea, a link, a long title, a wrong time and a repeated variant', () => {

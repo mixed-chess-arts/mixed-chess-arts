@@ -3,8 +3,10 @@
  *   node month.ts plan 2027-02     writes months/2027-02.json, and blank lines for the ideas
  *   node month.ts check 2027-02    stops if anything is missing or wrong
  *   node month.ts list 2027-02     the month as a table, for the pull request
+ *   node month.ts touched <commit> the months whose idea lines have changed since then
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { langFor, post, type VideoLang } from './words.ts';
 
@@ -81,6 +83,10 @@ export function problems(month: string, videos: Video[], puzzles: Puzzle[], idea
 	return found;
 }
 
+/** The months with a video whose idea line is not what it was. */
+export const touched = (before: Ideas, after: Ideas, months: Record<string, Video[]>): string[] =>
+	Object.keys(months).filter((month) => months[month].some(({ id }) => before.english[id] !== after.english[id] || before.native[id] !== after.native[id]));
+
 export const table = (videos: Video[], ideas: Ideas) => {
 	const line = (from: Record<string, string>, id: string) => from[id]?.trim() || `**blank** (\`${id}\`)`;
 	return [
@@ -107,6 +113,13 @@ export function readMonth(month: string): Video[] {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const [command, month = ''] = process.argv.slice(2);
+	if (command === 'touched') {
+		const then = (file: string) => JSON.parse(execFileSync('git', ['show', `${month}:videos/${file}`], { encoding: 'utf8' }));
+		const names = readdirSync(here('months/')).filter((name) => name.endsWith('.json'));
+		const months = Object.fromEntries(names.map((name) => [`videos/months/${name}`, read(`months/${name}`)]));
+		console.log(touched({ english: then('ideas.json'), native: then('ideas-native.json') }, readIdeas(), months).join('\n'));
+		process.exit(0);
+	}
 	if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(month)) throw new Error(`"${month}" is not a month such as 2027-02.`);
 	const puzzles: Puzzle[] = read('../puzzles/puzzles.json');
 	const ideas = readIdeas();

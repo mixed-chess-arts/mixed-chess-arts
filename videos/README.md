@@ -47,6 +47,17 @@ Uploading is off until the repository variable `YOUTUBE_UPLOADS` is `on`. Until 
 
 **The keys** belong in a GitHub environment called `youtube` that only `main` can use. Rendering never sees them, and the job that does installs no packages.
 
+### Connecting YouTube, once
+
+1. In the [Google Cloud console](https://console.cloud.google.com), make a project and turn on "YouTube Data API v3".
+2. Under "Google Auth Platform", fill in the app's name and contact email, and choose "External" for the audience.
+3. Under "Audience", press "Publish app", so that it says "In production". In "Testing", the sign-in stops working after 7 days.
+4. Under "Clients", create one of type "Desktop app", and download its file. Keep it out of this folder.
+5. Run `node login.ts <that file>` here. Open the address it gives, and choose the Mixed Chess Arts channel. Google warns that it has not checked the app. It is your own, so go on through "Advanced".
+6. Delete the file. The keys are now in GitHub's `youtube` environment, and nowhere else.
+
+To test, set the repository variable `YOUTUBE_UPLOADS` to `on`, and run "Upload videos" by hand with a month and one puzzle's id. Run it again, and it should say that the video is already uploaded.
+
 **Once a month is planned, its puzzles are fixed.** `scripts/puzzles/schedule.ts` leaves those days alone, because the number in a video is the puzzle's place in the list.
 
 ## Older code

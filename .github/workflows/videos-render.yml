@@ -42,6 +42,8 @@ jobs:
           month=$MONTH
           if [ -z "$month" ]; then
             changed=$(git diff --name-only --diff-filter=AM "$BASE...HEAD" -- videos/months)
+            # A change to only the idea lines renders the month they are in.
+            [ -n "$changed" ] || changed=$(node videos/month.ts touched "$BASE")
             if [ -z "$changed" ]; then echo 'No month changed, so there is nothing to render.'; echo 'ids=[]' >> "$GITHUB_OUTPUT"; exit; fi
             if [ "$(wc -l <<< "$changed")" -gt 1 ]; then echo 'Change one month at a time.'; exit 1; fi
             month=$(basename "$changed" .json)

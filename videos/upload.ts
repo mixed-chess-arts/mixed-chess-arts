@@ -2,6 +2,7 @@
  * Uploads a month of videos to YouTube as private, each with a time to go public.
  *   node upload.ts 2027-02 <folder of mp4s>            says what it would do, and uploads nothing
  *   node upload.ts 2027-02 <folder of mp4s> --upload   does it
+ * With a puzzle's id in ONLY, it does just that one.
  *
  * It writes down that an upload is starting before it sends anything, and YouTube's id straight after. So
  * a second run skips what is done. If a run died in between, nobody can know if the video arrived, so the
@@ -34,6 +35,13 @@ export interface YouTube {
 }
 
 const hour = 3_600_000;
+
+/** One video of the month, or all of them if no id is given. */
+export function choose(videos: Video[], id = ''): Video[] {
+	const chosen = id ? videos.filter((each) => each.id === id) : videos;
+	if (!chosen.length) throw new Error(`${id} is not in this month.`);
+	return chosen;
+}
 
 /** What is left to upload. Throws, before anything is sent, if it is not safe to start. */
 export function remaining(videos: Video[], log: Log, now: number): Video[] {
@@ -155,7 +163,7 @@ export function githubRecords(repo: string, token: string, api = 'https://api.gi
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const [month, folder, flag] = process.argv.slice(2);
-	const videos = readMonth(month);
+	const videos = choose(readMonth(month), process.env.ONLY);
 	if (flag !== '--upload') {
 		console.log('Dry run. Nothing is uploaded.\n');
 		for (const video of videos) {

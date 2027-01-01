@@ -11,6 +11,8 @@ on:
       month:
         description: A month such as 2027-02
         required: true
+      only:
+        description: One puzzle's id, to send just that video. Empty means the whole month.
 
 permissions:
   contents: read
@@ -74,6 +76,7 @@ jobs:
           merge-multiple: true
       - env:
           MONTH: ${{ needs.month.outputs.month }}
+          ONLY: ${{ inputs.only }}
         run: node videos/upload.ts "$MONTH" films
 
   upload:
@@ -101,6 +104,7 @@ jobs:
       # Nothing is installed here, so that no package is ever near the keys.
       - env:
           MONTH: ${{ needs.month.outputs.month }}
+          ONLY: ${{ inputs.only }}
           GITHUB_TOKEN: ${{ github.token }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}

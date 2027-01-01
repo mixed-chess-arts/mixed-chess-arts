@@ -17,7 +17,7 @@
 	import { boards, boardShape, files as fileNames, handOrder } from './boards.ts';
 	import Hand from './Hand.svelte';
 	import { charactersFor } from './style.svelte.ts';
-	import { blastBurst, blastRing, boardPictures, circle, pieceUrl, type BoardVariant } from './shapes.ts';
+	import { arrow as arrowTo, blastBurst, blastRing, boardPictures, circle, pieceUrl, type BoardVariant } from './shapes.ts';
 
 	const t = $derived(words());
 	interface Props {
@@ -35,12 +35,14 @@
 		orientation?: Side;
 		/** A square to draw a ring around, as a hint. */
 		ring?: string;
+		/** A move to point at. A drop or a pass has no line to draw, so its square gets a ring. */
+		arrow?: Move | null;
 		onmove: (uci: string) => void;
 	}
 
 	// $props() reads what the parent passes in, like a React component's props.
 	let {
-		variant, fen, turn, moves, check = false, lastMove = null, blast = null, over = false, orientation = 'white', ring, onmove
+		variant, fen, turn, moves, check = false, lastMove = null, blast = null, over = false, orientation = 'white', ring, arrow, onmove
 	}: Props = $props();
 
 	/** Time for the capturing piece to arrive before it blows up. */
@@ -280,6 +282,12 @@
 		return middle(shownBlast.centre);
 	});
 	const ringAt = $derived(ring ? middle(ring) : null);
+	const arrowMark = $derived.by(() => {
+		if (!arrow) return '';
+		if (arrow.kind === 'move') return arrowTo(middle(arrow.from), middle(arrow.to));
+		const { x, y } = middle(arrow.kind === 'drop' ? arrow.to : arrow.square);
+		return circle(x, y, 0.56);
+	});
 
 	/** Where a square is on screen, counted in squares. */
 	function middle(square: string): { x: number; y: number } {
@@ -322,6 +330,13 @@
 			<svg class="ring" viewBox="0 0 {size.width} {size.height}" aria-hidden="true">
 				<path class="edge" d={circle(ringAt.x, ringAt.y, 0.56)} />
 				<path class="line" d={circle(ringAt.x, ringAt.y, 0.56)} />
+			</svg>
+		{/if}
+
+		{#if arrowMark}
+			<svg class="ring" viewBox="0 0 {size.width} {size.height}" aria-hidden="true" data-arrow={arrow?.uci}>
+				<path class="edge" d={arrowMark} />
+				<path class="line" d={arrowMark} />
 			</svg>
 		{/if}
 

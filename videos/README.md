@@ -23,8 +23,25 @@ To make another:
 - `src/index.jsx` draws it. `Puzzle` is the Short, and `GAMES` holds the boards and pieces of all seven variants.
 - `score.py` and `puzzlemusic.py` write the music from scratch, timed to the moves. There are no samples or licensed tracks.
 - **Every frame checks itself.** The render stops if text is too wide, too long, outside the safe area or over other text, or if the board differs from what ffish says after any move.
-- Videos last 34 seconds for a win in two and 39 or 40 for a win in three. A win in one is about 29. Times are in beats of 0.625 seconds.
+- Videos last 34 seconds for a win in two and 39 or 40 for a win in three. A win in one is 26. Times are in beats of 0.625 seconds.
 - The number on screen is the puzzle's place in `puzzles.json`, so a day's video and the website show the same puzzle.
+
+## A month of videos
+
+Three a week, on Monday, Wednesday and Friday at 14:00 UTC. Each shows that day's puzzle on the website.
+
+1. **On the 20th**, `videos-plan.yml` picks next month's puzzles and opens a pull request, or an issue asking for one if GitHub does not let it. By hand: `node month.ts plan 2027-03`.
+2. Fill in the blank lines in `ideas.json` on that branch. Titles and descriptions are in `months/`, and can be changed.
+3. Each push renders the videos in `videos-render.yml`. Download them from the bottom of that run's page. They are kept for 30 days and never committed.
+4. **Merging is the approval.** `videos-upload.yml` renders them again and uploads them as private, each with a time to go public.
+
+Uploading is off until the repository variable `YOUTUBE_UPLOADS` is `on`. Until then the last step only says what it would do. To see the same here: `node upload.ts 2027-02 out`.
+
+**No video is uploaded twice.** `uploads.json`, on the `video-records` branch, notes each upload before it starts and YouTube's id after it. If a run dies in between, the next one stops and asks you to look in YouTube Studio. Any failure opens an issue.
+
+**The keys** belong in a GitHub environment called `youtube` that only `main` can use. Rendering never sees them, and the job that does installs no packages.
+
+**Once a month is planned, its puzzles are fixed.** `scripts/puzzles/schedule.ts` leaves those days alone, because the number in a video is the puzzle's place in the list.
 
 ## Older code
 

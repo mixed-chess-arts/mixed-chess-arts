@@ -215,7 +215,7 @@ const text: [number, number, string, Small[]][] = [
 ];
 const replied = replies[0] === 1 ? `${names.them} has only one reply.` : `${names.them}'s other replies all lose too.`;
 const finish = last - 0.6;
-if (own === 1) text.push([27.8, finish + 9, ending[0], [[0.6, finish - 18.8, idea]]]);
+if (own === 1) text.push([27.8, last + 6.5, ending[0], [[0.6, last + 6.5 - 27.8, idea]]]);
 else {
 	const second = own === 3 ? beats[2] - 1.6 : finish;
 	text.push([27.8, second, titles[0], [[0.6, second - 27.8 - 3.6, idea], [second - 27.8 - 3.6, second - 27.8, replied]]]);

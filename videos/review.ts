@@ -14,7 +14,7 @@ const videos = readMonth(month).map(({ id, date, variant, title, description, pu
 	statSync(join(folder, `${id}.mp4`)); // stops if a video is missing
 	const day = new Date(date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 	return `<article>
-<video controls playsinline preload="metadata" src="${safe(id)}.mp4" aria-label="${safe(title)}"></video>
+<video controls playsinline preload="metadata" src="${safe(id)}.mp4#t=5" aria-label="${safe(title)}"></video>
 <h2>${safe(title)}</h2>
 <p>${day}, ${publishAt.slice(11, 16)} UTC. ${safe(variant)}</p>
 <p><b>Idea:</b> ${safe(ideas[id] ?? '')}</p>

@@ -1,6 +1,7 @@
 <!-- A game with its status and buttons, for two people or against the computer. -->
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
+	import AnalyseLink from '#lib/analysis/AnalyseLink.svelte';
 	import StyleSwitch from '#lib/board/StyleSwitch.svelte';
 	import type { BoardVariant } from '#lib/board/shapes.ts';
 	import { forgetEngine, isCancelled, levelsFor, loadEngine, pickMove } from '#lib/engine/index.ts';
@@ -160,6 +161,13 @@
 		return status.winner === match.computer ? t.play.youLose : t.play.youWin;
 	});
 	const over = $derived(match?.now.status.over ?? false);
+	/** The finished game, for the analysis board. */
+	const finished = $derived.by(() => {
+		if (!over || !match) return null;
+		const person = { kind: 'person' } as const;
+		const player = (side: Side) => (match?.computer === side ? ({ kind: 'computer', level } as const) : person);
+		return match.record({ players: { white: player('white'), black: player('black') }, from: computer ? 'computer' : 'friend' });
+	});
 </script>
 
 <GameScreen {variant} now={match?.now} {orientation} {headline} {intro} quiet={preparing} bind:statusBox onmove={(uci) => match?.play(uci)}>
@@ -198,6 +206,7 @@
 				{/if}
 			{/if}
 		</div>
+		{#if finished}<p><AnalyseLink record={finished} /></p>{/if}
 	{/snippet}
 
 	{#if choosing}

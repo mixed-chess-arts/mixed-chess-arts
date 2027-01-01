@@ -24,6 +24,21 @@ jobs:
       - run: npm run check
       - run: npm test
 
+  server:
+    name: Game server
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix server
+      - run: npm run check --prefix server
+      - run: npm test --prefix server
+
   browser:
     name: Build and play in a browser (${{ matrix.half }})
     runs-on: ubuntu-latest
@@ -39,5 +54,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # The game server has packages of its own. The browser tests play on it.
+      - run: npm ci --prefix server
       # Builds the site first. GitHub's computers already have Chrome.
       - run: npm run test:e2e -- --workers=3 --retries=1 --shard=${{ matrix.half }}

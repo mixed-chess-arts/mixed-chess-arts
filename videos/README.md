@@ -49,6 +49,16 @@ Monday, Wednesday and Friday at 14:00 UTC. Each shows that day's puzzle on the w
 
 **The keys** belong in a GitHub environment called `youtube` that only `main` can use. Rendering never sees them, and the job that does installs no packages.
 
+## The same videos on TikTok
+
+`tiktok.ts` sends each video to TikTok through [Buffer](https://buffer.com), which posts it at the same time as YouTube. TikTok lets only apps it has checked post in public, and Buffer's is one.
+
+- **To start it**, set the repository variable `TIKTOK_POSTS` to `on`. Anything else stops it, and then each run only says what it would send. Videos already in Buffer keep their times.
+- **To try it with one video**, start "Puzzle videos" by hand on GitHub and tick the TikTok box.
+- **To change or delete one** before it is public, open Buffer.
+- `tiktok.json`, on the `video-records` branch, works like `uploads.json`. If a run stops in between, look in Buffer and TikTok.
+- **The key** is `BUFFER_API_KEY` in the GitHub environment `buffer`, which only `main` can use. It needs these permissions, which are chosen when it is made: `account:read`, `posts:read`, `posts:write`, `assets:read` and `assets:write`.
+
 ### Connecting YouTube, once
 
 1. In the [Google Cloud console](https://console.cloud.google.com), make a project and turn on "YouTube Data API v3".

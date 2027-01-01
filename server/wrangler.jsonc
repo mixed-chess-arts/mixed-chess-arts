@@ -1,0 +1,23 @@
+{
+	// The game server for challenge games. The site itself is ../wrangler.jsonc. See README.md.
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "mca-games",
+	"main": "src/worker.ts",
+	"compatibility_date": "2026-12-01",
+	"durable_objects": { "bindings": [{ "name": "GAMES", "class_name": "GameRoom" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameRoom"] }],
+	// The only pages that may use it, with a space between each.
+	"vars": { "SITES": "https://mixed-chess-arts.mca-federation.workers.dev" },
+	// How many games one address can make a minute. Cloudflare counts in each of its locations, and we store no addresses.
+	"ratelimits": [{ "name": "NEW_GAMES", "namespace_id": "1601", "simple": { "limit": 5, "period": 60 } }],
+	// No logs of visits are kept. Errors show up in `npx wrangler tail`.
+	"observability": { "enabled": false },
+	"env": {
+		// For the computer you work on: `npm run dev`. The tests make many games from one address.
+		"local": {
+			"durable_objects": { "bindings": [{ "name": "GAMES", "class_name": "GameRoom" }] },
+			"vars": { "SITES": "http://localhost:5181" },
+			"ratelimits": [{ "name": "NEW_GAMES", "namespace_id": "1602", "simple": { "limit": 10000, "period": 60 } }]
+		}
+	}
+}

@@ -45,9 +45,12 @@ const redirects: Connect.NextHandleFunction = (request, _response, next) => {
 	next();
 };
 
+/** Where challenge games are played. To use your own copy: `GAME_SERVER=http://localhost:8781 npm run dev -- --port 5181`. */
+const gameServer = process.env.GAME_SERVER ?? 'https://mca-games.mca-federation.workers.dev';
+
 export default defineConfig({
 	// Builds the made-up language in src/lib/text/fake.ts too. playwright.config.ts turns it on.
-	define: { __TEST_LANGUAGE__: JSON.stringify(!!process.env.TEST_LANGUAGE) },
+	define: { __TEST_LANGUAGE__: JSON.stringify(!!process.env.TEST_LANGUAGE), __GAME_SERVER__: JSON.stringify(gameServer) },
 	// puzzles/ sits outside src because other tools read it too.
 	server: { fs: { allow: ['puzzles'] } },
 	// Otherwise the dev server may keep an old copy, from before scripts/patch-ffish.mjs changed it.
@@ -69,6 +72,8 @@ export default defineConfig({
 				mode: 'hash',
 				directives: {
 					'default-src': ['self'],
+					// The game server, for pages and for WebSockets.
+					'connect-src': ['self', gameServer, gameServer.replace(/^http/, 'ws')] as ('self' | `https://${string}.${string}`)[],
 					// For ffish and the engine, which are WebAssembly. scripts/patch-ffish.mjs removes ffish's need for 'unsafe-eval'.
 					'script-src': ['self', 'wasm-unsafe-eval'],
 					// Boards set their size and pictures in style attributes, which can't have a hash.

@@ -8,5 +8,18 @@
 /ja/g/new /ja/g/new 200
 /ko/g/new /ko/g/new 200
 /vi/g/new /vi/g/new 200
+/night/host /night/host 200
+/zh-hans/night/host /zh-hans/night/host 200
+/zh-hant/night/host /zh-hant/night/host 200
+/ja/night/host /ja/night/host 200
+/ko/night/host /ko/night/host 200
+/vi/night/host /vi/night/host 200
 /g/:id /g/game 200
 /:lang/g/:id /:lang/g/game 200
+# A fight night has an id too. The host's screen and the big screen are pages of their own.
+/night/:id /night/some 200
+/night/:id/host /night/some/host 200
+/night/:id/screen /night/some/screen 200
+/:lang/night/:id /:lang/night/some 200
+/:lang/night/:id/host /:lang/night/some/host 200
+/:lang/night/:id/screen /:lang/night/some/screen 200

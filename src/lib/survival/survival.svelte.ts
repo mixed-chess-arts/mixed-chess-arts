@@ -1,6 +1,7 @@
 import { describeMove } from '#lib/board/describe.ts';
 import { forgetEngine, isCancelled, loadEngine, pickMove } from '#lib/engine/index.ts';
 import { timeLeft } from '#lib/games/clock.ts';
+import { gameFinished } from '#lib/games/finished.ts';
 import { openRecord, RecordError } from '#lib/games/record.ts';
 import { snapshot, type Snapshot } from '#lib/play/snapshot.ts';
 import { loadRules, type Game, type Result, type Side, type VariantId } from '#lib/rules/index.ts';
@@ -225,6 +226,7 @@ export class Survival {
 	#finish({ winner, reason }: Result, run = this.run!): void {
 		const ended = finish(run, { winner, reason });
 		this.table = { ...this.table!, result: { winner, reason } };
+		gameFinished({ variant: this.table.variant, result: this.table.result!, you: this.table.side, from: 'survival' });
 		this.bests = withScore(this.bests, ended);
 		// The best goes first. If the page closed in between, the run would still have its last game to finish.
 		if (score(ended) > score(run)) this.saved = keep(bestsKey, writeBests(this.bests)) && this.saved;

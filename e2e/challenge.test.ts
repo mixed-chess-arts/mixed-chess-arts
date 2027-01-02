@@ -2,6 +2,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { games } from '../src/lib/challenge/testing.ts';
 import { overflowing } from './layout.ts';
+import { finishedIn } from './finished.ts';
 
 /** Two people, each in a browser of their own. */
 type Pair = { host: Page; guest: Page; link: string };
@@ -211,6 +212,29 @@ test('resign, then a rematch with sides swapped, then a different variant', asyn
 	for (const page of [host, guest]) await expect(page.getByRole('heading', { level: 1, name: 'Xiangqi' })).toBeVisible();
 	await move(host, 'h3h5');
 	await expect(status(guest)).toContainText('Your move.');
+});
+
+test('each game is counted once for each player, and not again after a reload', async ({ browser }) => {
+	const [host, guest] = await Promise.all([person(browser), person(browser)]);
+	const [forHost, forGuest] = await Promise.all([finishedIn(host), finishedIn(guest)]);
+	const link = await makeLink(host, 'chess');
+	await guest.goto(link);
+	await button(guest, 'Play').tap();
+	await expect(status(host)).toContainText('Your move.');
+	// The guest is away when it ends, and hears when they come back.
+	await guest.goto('about:blank');
+	await button(host, 'Resign').tap();
+	const first = { variant: 'chess', result: { winner: 'black', reason: 'resigned' }, from: 'challenge' };
+	await expect.poll(() => forHost).toEqual([{ ...first, you: 'white' }]);
+	await guest.goto(link);
+	await expect.poll(() => forGuest).toEqual([{ ...first, you: 'black' }]);
+	await Promise.all([host.reload(), guest.reload()]);
+	await button(guest, 'Rematch').tap();
+	await button(host, 'Play').tap();
+	await expect(status(guest)).toContainText('Your move.');
+	await button(guest, 'Resign').tap();
+	await expect.poll(() => forHost).toEqual([{ ...first, you: 'white' }, { ...first, you: 'black' }]);
+	await expect.poll(() => forGuest).toEqual([{ ...first, you: 'black' }, { ...first, you: 'white' }]);
 });
 
 test('a link to a game that never was says so', async ({ page }) => {

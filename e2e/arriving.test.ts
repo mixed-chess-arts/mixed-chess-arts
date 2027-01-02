@@ -4,6 +4,9 @@ import { expect, test, type Page } from '@playwright/test';
 const asksFor = (page: Page, ...languages: string[]) =>
 	page.addInitScript((list) => Object.defineProperty(navigator, 'languages', { get: () => list }), languages);
 
+/** The language kept as the visitor's own choice. */
+const remembered = (page: Page) => page.evaluate(() => localStorage.getItem('language'));
+
 const cases: [wanted: string[], address: string, tag: string][] = [
 	[['ja-JP', 'en'], '/ja', 'ja'],
 	[['ko-KR', 'en'], '/ko', 'ko'],
@@ -47,6 +50,7 @@ test('the way back to English is at the top, and is remembered', async ({ page }
 	await page.getByRole('banner').getByRole('button', { name: 'メニュー' }).tap();
 	await page.getByRole('banner').getByRole('link', { name: 'English' }).tap();
 	await expect(page).toHaveURL('/');
+	await expect.poll(() => remembered(page)).toBe('en');
 	await page.goto('about:blank');
 	await page.goto('/');
 	await expect(page.locator('h1')).toBeVisible();
@@ -58,6 +62,8 @@ test('a language picked in the footer wins over the browser', async ({ page }) =
 	await page.goto('/puzzle');
 	await page.getByRole('contentinfo').getByRole('link', { name: '한국어' }).tap();
 	await expect(page).toHaveURL('/ko/puzzle');
+	// On a slow connection, it is this page that remembers the choice, once its code has loaded.
+	await expect.poll(() => remembered(page)).toBe('ko');
 	await page.goto('about:blank');
 	await page.goto('/?from=test');
 	await expect(page).toHaveURL('/ko?from=test');
@@ -70,8 +76,6 @@ async function openWithoutCode(page: Page, address: string) {
 	await page.goto(address);
 	await page.unroute(code);
 }
-
-const remembered = (page: Page) => page.evaluate(() => localStorage.getItem('language'));
 
 test('a language picked before the page’s code has loaded is remembered', async ({ page }) => {
 	await asksFor(page, 'ja');

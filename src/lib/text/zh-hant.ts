@@ -631,7 +631,7 @@ const rules: Text['rules'] = {
 const text: Text = {
 	siteName: 'Mixed Chess Arts',
 
-	nav: { skip: '跳到主要內容', label: '主選單', variants: '棋種', puzzle: '謎題', survival: '生存模式', friend: '挑戰朋友', analysis: '分析棋盤', discord: 'Discord', more: '更多' },
+	nav: { skip: '跳到主要內容', label: '主選單', variants: '棋種', puzzle: '謎題', survival: '生存模式', friend: '挑戰朋友', analysis: '分析棋盤', discord: 'Discord', menu: '選單' },
 
 	footer: {
 		title: '加入 Discord',

@@ -151,8 +151,8 @@ test('the same position three times is a draw', async ({ page }) => {
 
 test('works with only a keyboard', async ({ page }) => {
 	await open(page);
-	// Past the four links in the header.
-	for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+	// Past the skip link, the logo and the menu button.
+	for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
 	await expect(page.locator('[data-square=e2]')).toBeFocused();
 	await page.keyboard.press('Enter');
 	await expect(page.locator('[data-square=e4]')).toHaveAccessibleName('e4, empty, can move here');

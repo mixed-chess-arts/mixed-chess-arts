@@ -187,7 +187,9 @@ test('is linked from the home page and the header, and never loads the engine', 
 	await page.goto('/');
 	await page.getByRole('link', { name: 'Solve today’s puzzle' }).tap();
 	await expect(page).toHaveURL('/puzzle');
+	await page.getByRole('button', { name: 'Menu' }).tap();
 	await expect(page.getByRole('link', { name: 'Puzzle', exact: true })).toHaveAttribute('aria-current', 'page');
+	await page.keyboard.press('Escape');
 	await expect(status(page)).toContainText('then tap where it goes.');
 	expect(engine).toEqual([]);
 });

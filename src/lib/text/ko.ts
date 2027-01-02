@@ -638,7 +638,7 @@ const rules: Text['rules'] = {
 const text: Text = {
 	siteName: 'Mixed Chess Arts',
 
-	nav: { skip: '본문으로 건너뛰기', label: '메뉴', variants: '종목', puzzle: '퍼즐', survival: '서바이벌', friend: '친구에게 도전', analysis: '분석 보드', discord: 'Discord', more: '더보기' },
+	nav: { skip: '본문으로 건너뛰기', label: '메뉴', variants: '종목', puzzle: '퍼즐', survival: '서바이벌', friend: '친구에게 도전', analysis: '분석 보드', discord: 'Discord', menu: '메뉴' },
 
 	footer: {
 		title: 'Discord 참여하기',

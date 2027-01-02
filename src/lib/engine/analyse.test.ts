@@ -57,24 +57,38 @@ describe('analysing a position', () => {
 	});
 });
 
-it('uses the last full set of lines if the engine runs out of time in the middle of one', async () => {
-	let hear: (line: string) => void;
-	const info = (place: number, score: string, move: string) => hear(`info depth 9 seldepth 9 multipv ${place} score ${score} nodes 1 nps 1 tbhits 0 time 1 pv ${move}`);
-	const pretend = await Engine.start({
-		addMessageListener: (listener) => (hear = listener),
-		postMessage(command) {
-			if (command === 'uci') hear('uciok');
-			if (command === 'isready') hear('readyok');
-			if (!command.startsWith('go')) return;
-			for (const [place, move] of ['e2e4', 'd2d4', 'c2c4'].entries()) info(place + 1, 'cp 30', move);
-			info(1, 'cp 40', 'd2d4');
-			info(2, 'cp 35 upperbound', 'e2e4');
-			info(3, 'cp 20', 'c2c4');
-			hear('bestmove d2d4');
-		}
+describe('when the engine runs out of time in the middle of a set', () => {
+	type Said = [place: number, score: string, move: string];
+
+	/** The first moves of the lines we keep, if the engine says this. */
+	async function kept(...said: Said[]): Promise<string[]> {
+		let hear: (line: string) => void;
+		const pretend = await Engine.start({
+			addMessageListener: (listener) => (hear = listener),
+			postMessage(command) {
+				if (command === 'uci') hear('uciok');
+				if (command === 'isready') hear('readyok');
+				if (!command.startsWith('go')) return;
+				for (const [place, score, move] of said) hear(`info depth 9 seldepth 9 multipv ${place} score ${score} nodes 1 nps 1 tbhits 0 time 1 pv ${move}`);
+				hear('bestmove e2e4');
+			}
+		});
+		const lines = await pretend.analyse({ variant: 'chess', history: [] }, { milliseconds: 1 });
+		return lines.map(({ moves }) => moves[0]);
+	}
+
+	const full: Said[] = [[1, 'cp 30', 'e2e4'], [2, 'cp 30', 'd2d4'], [3, 'cp 30', 'c2c4']];
+
+	it('uses the last full set', async () => {
+		expect(await kept(...full, [1, 'cp 40', 'd2d4'], [2, 'cp 35 upperbound', 'e2e4'], [3, 'cp 20', 'c2c4'])).toEqual(['e2e4', 'd2d4', 'c2c4']);
 	});
-	const lines = await pretend.analyse({ variant: 'chess', history: [] }, { milliseconds: 1 });
-	expect(lines.map(({ moves }) => moves[0])).toEqual(['e2e4', 'd2d4', 'c2c4']);
+
+	it('never finishes one set with a line from the next', async () => {
+		// What it really said once in atomic. Joined up, these gave e2e4 twice.
+		const unfinished: Said[] = [[1, 'cp 107', 'b1c3'], [2, 'cp 63', 'e2e4'], [3, 'cp 53 upperbound', 'd2d4']];
+		const next: Said[] = [[1, 'cp 76 upperbound', 'b1c3'], [2, 'cp 53', 'd2d4'], [3, 'cp 63', 'e2e4']];
+		expect(await kept(...full, ...unfinished, ...next)).toEqual(['e2e4', 'd2d4', 'c2c4']);
+	});
 });
 
 describe('cancelling', () => {

@@ -22,8 +22,15 @@ export const takeSeat = async (id: string, secret: string): Promise<boolean> => 
 
 /** The secret that says which player you are. Without it, this device can't get back into the game. */
 const key = (id: string) => `challenge-${id}`;
-export const recallSecret = (id: string): string | null => recall(key(id));
+export const recallSecret = (id: string): string | null => recall(key(id))?.split(' ')[0] ?? null;
 export const keepSecret = (id: string, secret: string): boolean => keep(key(id), secret);
+/** Remembers that a finished game was counted, so opening it again doesn't count it twice. False if it was already. */
+export function countOnce(id: string, round: number): boolean {
+	const [secret, counted] = recall(key(id))?.split(' ') ?? [];
+	if (!secret || Number(counted ?? -1) >= round) return false;
+	keep(key(id), `${secret} ${round}`);
+	return true;
+}
 export const forgetSecret = (id: string): boolean => forget(key(id));
 
 interface Handlers {

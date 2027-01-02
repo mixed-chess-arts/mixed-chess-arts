@@ -1,11 +1,12 @@
 import { describeMove } from '#lib/board/describe.ts';
 import { timeLeft } from '#lib/games/clock.ts';
+import { gameFinished } from '#lib/games/finished.ts';
 import { snapshot, type Snapshot } from '#lib/play/snapshot.ts';
 import { janggiStart, type Swaps } from '#lib/rules/janggi.ts';
 import type { Game, Rules, Side, VariantId } from '#lib/rules/index.ts';
 import { otherSide } from '#lib/rules/types.ts';
 import type { Text } from '#lib/text/en.ts';
-import { Line } from './line.ts';
+import { countOnce, Line } from './line.ts';
 import type { Answer, Ask, View } from './protocol.ts';
 
 /** How long to wait before asking if a silent opponent is still there. It doubles each time. */
@@ -21,6 +22,7 @@ const searching = 30_000;
 export class Seat {
 	readonly #text: Text;
 	readonly #rules: Rules;
+	readonly #id: string;
 	readonly #line: Line;
 	#game: Game | undefined;
 	/** Which game `#game` is, to notice a rematch or a new setup. */
@@ -49,6 +51,7 @@ export class Seat {
 	constructor(text: Text, rules: Rules, id: string, secret: string) {
 		this.#text = text;
 		this.#rules = rules;
+		this.#id = id;
 		this.#line = new Line(id, secret, {
 			answer: (answer, fresh) => this.#hear(answer, fresh),
 			online: (online) => (this.online = online)
@@ -100,6 +103,8 @@ export class Seat {
 		this.#show();
 		this.#startTicking();
 		this.#askLater();
+		const { variant, result, you, event, round } = view;
+		if (result && countOnce(this.#id, round)) gameFinished({ variant, result, you, from: event ?? 'challenge' });
 	}
 
 	/** Makes the board match what the server said, plus a move still on its way. */

@@ -32,7 +32,7 @@ export const privacy: Legal = {
 			title: 'What is kept on your device',
 			text: [
 				'The site remembers up to three choices in your browser’s local storage: your language, how the pieces look, and the computer’s level in each variant. If you play Survival, it also keeps your best scores and your latest run, with the moves of the game you are playing or the one that ended it. None of this is ever sent to us. Clearing the site’s data in your browser removes it.',
-				'If you play a friend by link, it also keeps a random key for each of those games. The key proves which player you are, so it is sent to our game server when you open the game. It stays until you clear the site’s data, or open the game after it has been deleted.',
+				'If you play a friend by link, it also keeps a random key for each of those games. With it goes a note of which of those games have finished, which is not sent anywhere. The key proves which player you are, so it is sent to our game server when you open the game. It stays until you clear the site’s data, or open the game after it has been deleted.',
 				'We don’t set cookies. The computer opponent runs inside your browser, so your moves against it are not sent anywhere.'
 			]
 		},
@@ -55,7 +55,7 @@ export const privacy: Legal = {
 		{
 			title: 'YouTube videos on the rules pages',
 			text: [
-				'Some rules pages show a YouTube video, using YouTube’s privacy-enhanced player. When the video loads, Google receives your IP address and browser details. If you play it, Google may store information on your device and collect more. Google’s privacy policy covers that.'
+				'The rules pages show a picture of a video. The picture comes from our own site, so YouTube doesn’t know you are there. If you play the video, the page loads YouTube’s privacy-enhanced player. Google then receives your IP address and browser details, and may store information on your device and collect more. Google’s privacy policy covers that. If you press the picture before the page has finished loading, the video opens on YouTube’s own site instead.'
 			],
 			links: [{ name: 'Google Privacy Policy', url: 'https://policies.google.com/privacy' }]
 		},

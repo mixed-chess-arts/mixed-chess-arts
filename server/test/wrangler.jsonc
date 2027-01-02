@@ -3,8 +3,8 @@
 	"name": "mca-games-test",
 	"main": "worker.ts",
 	"compatibility_date": "2026-12-01",
-	"durable_objects": { "bindings": [{ "name": "GAMES", "class_name": "TestRoom" }] },
-	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["TestRoom"] }],
-	"vars": { "SITES": "http://site.test" },
+	"durable_objects": { "bindings": [{ "name": "GAMES", "class_name": "TestRoom" }, { "name": "NIGHTS", "class_name": "TestNight" }, { "name": "MATCHES", "class_name": "MatchRoom" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["TestRoom", "TestNight", "MatchRoom"] }],
+	"vars": { "SITES": "http://site.test https://*-preview.test" },
 	"ratelimits": [{ "name": "NEW_GAMES", "namespace_id": "1603", "simple": { "limit": 10000, "period": 60 } }]
 }

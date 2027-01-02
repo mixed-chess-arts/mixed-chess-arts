@@ -24,9 +24,36 @@ npm test --prefix server               # starts the real server and plays on it
 
 ## Put it on the internet
 
-Ask Edward first. It has to go live before the site that uses it: `npx wrangler deploy` in this folder. A push to `main` updates only the site, not this. If its address changes, change `gameServer` in `vite.config.ts`.
+Ask Edward first. Pushing to `main` updates only the site, never this.
 
-If you change the shape of `Table`, games already being played must still open. Raise its `version` and turn old ones into new ones in `room.ts`.
+There are two copies, which share no games and no database:
+
+| | Used by | Command |
+|---|---|---|
+| `mca-games` | the live site | `npx wrangler deploy --env=""` |
+| `mca-games-preview` | previews of the site | `npx wrangler deploy --env preview` |
+
+Update the preview one first and try the change there. Update the live one before the live site needs it. If its address changes, change `gameServer` in `vite.config.ts`.
+
+**The first time**, each needs its database. Make them in this folder:
+
+```bash
+npx wrangler d1 create mca-preview
+npx wrangler d1 create mca
+```
+
+Each prints a `database_id`. It is not a secret. Add it beside that `database_name` in `wrangler.jsonc`. `migrations/README.md` says how to change the tables.
+
+If you change the shape of `Table`, games already being played must still open. Something that may be left out is fine. For anything else, raise its `version` and turn old ones into new ones in `room.ts`.
+
+## Nights and matches
+
+`NightRoom` and `MatchRoom` are empty until their sessions fill them in. Both extend `EventKeeper`:
+
+- `startGame` makes a game with two named people, a clock that may differ for each side, and draw odds if you want them.
+- `ended` runs once for each game, with the result and the full record. If the message is lost, the game sends it again after 10 seconds, a minute, 10 minutes, and then every hour until it is deleted. If it comes twice, the second does nothing.
+- A game nobody finishes is deleted after 14 days, and never reports. A night or match must decide for itself when to stop waiting.
+- Seats hold scrambled secrets, as the server stores them, so one secret can be someone's seat for a whole evening.
 
 ## What it costs
 

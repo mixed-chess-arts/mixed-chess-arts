@@ -11,7 +11,7 @@ export interface Puzzle {
 	position: string;
 	/** The answer, with the opponent's replies. In antichess it can end with one, taking the last piece. */
 	solution: string[];
-	/** The address of the game it came from, or `self-play` if the computer played itself. */
+	/** The address of the game it came from, or `self-play` if the computer played itself. The built site has only `people` or `self-play`. */
 	source: string;
 	/** The opponent's move that led to `position`, and the position before it. */
 	setup?: { position: string; move: string };

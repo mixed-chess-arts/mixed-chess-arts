@@ -7,7 +7,6 @@ const palace: [string, string] = ['d1', 'f3'];
  * xiangqi.test.ts checks with ffish that each one shows what the words say.
  */
 export const xiangqi: RulesPage<'xiangqi'> = {
-	videoId: 'qcFH-f9Llu4',
 	cover: { fen: 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1', marks: {} },
 	groups: [
 		{

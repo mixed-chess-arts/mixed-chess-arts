@@ -1,7 +1,9 @@
 import { describeMove } from '#lib/board/describe.ts';
+import { gameFinished } from '#lib/games/finished.ts';
 import { recordOf, type GameRecord } from '#lib/games/record.ts';
 import type { Text } from '#lib/text/en.ts';
 import type { Blast, Game, Move, Rules, Side, VariantId } from '#lib/rules/index.ts';
+import { otherSide } from '#lib/rules/types.ts';
 import { snapshot, type Snapshot } from './snapshot.ts';
 
 interface MatchSnapshot extends Snapshot {
@@ -41,6 +43,8 @@ export class Match {
 	#start: string | undefined;
 	/** Cancelled by every change, so a reply to an older position is stopped and ignored. */
 	#thinking = new AbortController();
+	/** Whether this game has finished before. Taking a move back and ending it again doesn't count twice. */
+	#finished = false;
 	/** The side the computer plays, if any. */
 	computer: Side | undefined = $state();
 	now: MatchSnapshot = $state.raw()!;
@@ -77,6 +81,7 @@ export class Match {
 		this.#game.dispose();
 		this.computer = computer;
 		this.#start = start;
+		this.#finished = false;
 		this.#game = this.#rules.newGame(this.#variant, start);
 		this.#refresh(this.#text.moves.newGame);
 	}
@@ -104,6 +109,11 @@ export class Match {
 
 		this.#thinking.abort();
 		this.stuck = false;
+		if (status.over && !this.#finished) {
+			this.#finished = true;
+			const { winner, reason } = status;
+			gameFinished({ variant: this.#variant, result: { winner, reason }, you: this.computer ? otherSide(this.computer) : null, from: this.computer ? 'computer' : 'friend' });
+		}
 		if (waiting) this.#reply(blast ? thinkingTimeAfterBlast : thinkingTime);
 	}
 

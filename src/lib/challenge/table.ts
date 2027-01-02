@@ -3,10 +3,13 @@
  * and decides with it. Nothing here knows about Cloudflare or reads the time, so the tests are quick.
  * Every function returns a new table and leaves the old one as it was.
  */
+import type { GameRecord } from '#lib/games/record.ts';
 import { afterMove, newClock, outOfTime, pause, runsOutAt, type Clock } from '#lib/games/clock.ts';
+import type { Person } from '#lib/players/person.ts';
 import type { Rules } from '#lib/rules/index.ts';
 import { janggiStart, type Swaps } from '#lib/rules/janggi.ts';
 import { otherSide, type Result, type Side, type VariantId } from '#lib/rules/types.ts';
+import { waitAfter, type EventGame, type EventOf, type GameReport } from './event.ts';
 import { times, type Ask, type Look, type Refusal, type Seat, type Time, type View } from './protocol.ts';
 
 const day = 24 * 60 * 60 * 1000;
@@ -18,7 +21,8 @@ export interface Table {
 	/** Goes up when the shape changes. Games saved by an older server must still open. */
 	readonly version: 1;
 	readonly variant: VariantId;
-	readonly time: Time;
+	/** Null in a night or a match, which choose a clock of their own. */
+	readonly time: Time | null;
 	/** Scrambled, so reading the storage is not enough to play for someone. */
 	readonly secrets: { readonly host: string; readonly guest: string | null };
 	readonly hostSide: Side;
@@ -31,6 +35,15 @@ export interface Table {
 	readonly offer: { readonly by: Seat; readonly variant: VariantId } | null;
 	/** When something last happened. */
 	readonly touched: number;
+
+	// Only games in a night or a match have these. Older games don't, so version 1 still fits both.
+	/** What it belongs to, and the game's own id. */
+	readonly event?: EventOf & { readonly game: string };
+	readonly people?: Readonly<Record<Side, Person>>;
+	readonly start?: string;
+	readonly drawWins?: Side;
+	/** The night or match hasn't heard the result yet. Try again at `due`. */
+	readonly unsent?: { readonly tries: number; readonly due: number };
 }
 
 /** What came of asking. `table` is the same object if nothing changed. */
@@ -41,8 +54,8 @@ export interface Outcome {
 
 const sideOf = (table: Table, seat: Seat): Side => (seat === 'host' ? table.hostSide : otherSide(table.hostSide));
 
-function clockFor(time: Time): Clock | null {
-	const length = times[time];
+function clockFor(time: Time | null): Clock | null {
+	const length = time && times[time];
 	return length && newClock(length[0], length[1]);
 }
 
@@ -60,8 +73,27 @@ export const newTable = (details: { variant: VariantId; time: Time; side: Side; 
 	touched: now
 });
 
+/** A game for a night or a match. Both seats are taken from the start, and the host sits at White. */
+export function newEventTable({ event, variant, start, clock, drawWins, seats }: EventGame, game: string, now: number): Table {
+	return {
+		version: 1,
+		variant,
+		time: null,
+		secrets: { host: seats.white.secret, guest: seats.black.secret },
+		hostSide: 'white',
+		round: 0,
+		...fresh,
+		clock: clock && newClock(clock.minutes, clock.bonusSeconds),
+		touched: now,
+		event: { kind: event.kind, id: event.id, game },
+		people: { white: seats.white.person, black: seats.black.person },
+		...(start !== undefined && { start }),
+		...(drawWins && { drawWins })
+	};
+}
+
 export const look = (table: Table): Look =>
-	table.secrets.guest === null
+	table.secrets.guest === null && table.time
 		? { state: 'open', variant: table.variant, time: table.time, side: otherSide(table.hostSide) }
 		: { state: 'full' };
 
@@ -79,8 +111,8 @@ export function join(table: Table, secret: string, now: number): Table | null {
 }
 
 /** Janggi, as in tournaments: Black chooses first, then White, who has seen it and moves first. */
-export function choosing({ variant, setup, result }: Table): Side | null {
-	if (variant !== 'janggi' || result) return null;
+export function choosing({ variant, setup, result, start }: Table): Side | null {
+	if (variant !== 'janggi' || result || start !== undefined) return null;
 	if (!setup.black) return 'black';
 	return setup.white ? null : 'white';
 }
@@ -88,8 +120,8 @@ export function choosing({ variant, setup, result }: Table): Side | null {
 const usual: Swaps = { a: false, i: false };
 
 /** The position it begins from, if not the usual one. */
-export const startOf = ({ variant, setup }: Table): string | undefined =>
-	variant === 'janggi' ? janggiStart({ white: setup.white ?? usual, black: setup.black ?? usual }) : undefined;
+export const startOf = ({ variant, setup, start }: Table): string | undefined =>
+	start === undefined && variant === 'janggi' ? janggiStart({ white: setup.white ?? usual, black: setup.black ?? usual }) : start;
 
 /** Ends the game if the side to move has run out of time. Call it before anything else. */
 export function settle(table: Table, now: number): Table {
@@ -102,13 +134,36 @@ const finish = (table: Table, result: Result, now: number): Table => ({
 	...table,
 	result,
 	clock: table.clock && pause(table.clock, now),
-	touched: now
+	touched: now,
+	// It is sent straight away. This is for when that fails.
+	...(table.event && { unsent: { tries: 0, due: now + waitAfter(0) } })
 });
 
 /** When to look at the game again if nobody does anything: a clock runs out, or it is old enough to delete. */
 export function dueAt(table: Table): number {
 	const runsOut = table.result || !table.clock ? null : runsOutAt(table.clock);
-	return runsOut ?? deletedAt(table);
+	return runsOut ?? Math.min(table.unsent?.due ?? Infinity, deletedAt(table));
+}
+
+/** What the night or match has to hear, or null if there is nothing new to say. */
+export function reportOf(table: Table): GameReport | null {
+	const { event, people, result, drawWins, variant, moves, unsent } = table;
+	if (!event || !people || !result || !unsent) return null;
+	const start = startOf(table);
+	const person = { kind: 'person' } as const;
+	const record: GameRecord = { variant, ...(start !== undefined && { start }), moves: [...moves], result, players: { white: person, black: person }, from: event.kind };
+	return { event: { kind: event.kind, id: event.id }, game: event.game, result, winner: result.winner ?? drawWins ?? null, people, record };
+}
+
+/** The night or match has heard. */
+export function heard({ unsent: _, ...table }: Table): Table {
+	return table;
+}
+
+/** It did not answer, so ask again later. */
+export function notHeard(table: Table, now: number): Table {
+	const tries = (table.unsent?.tries ?? 0) + 1;
+	return { ...table, unsent: { tries, due: now + waitAfter(tries) } };
 }
 
 export const deletedAt = (table: Table): number => table.touched + (table.result ? keptFinished : keptUnfinished);
@@ -122,7 +177,8 @@ export function ask(rules: Rules, before: Table, seat: Seat, wish: Exclude<Ask, 
 	const side = sideOf(table, seat);
 
 	if (wish.type === 'again') {
-		if (!table.result) return refuse('not-now');
+		// The night or match decides what comes next.
+		if (!table.result || table.event) return refuse('not-now');
 		const { offer } = table;
 		const { variant } = wish;
 		if (offer?.variant !== variant) return { table: { ...table, offer: { by: seat, variant }, touched: now } };
@@ -193,6 +249,9 @@ export function viewFor(table: Table, seat: Seat, connected: boolean, now: numbe
 		moves: [...table.moves],
 		clock: table.clock,
 		result: table.result,
+		...(table.event && { event: table.event.kind }),
+		...(table.people && { names: { white: table.people.white.name, black: table.people.black.name } }),
+		...(table.drawWins && { drawWins: table.drawWins }),
 		offer: table.offer && { by: table.offer.by === seat ? 'you' : 'them', variant: table.offer.variant },
 		connected,
 		now

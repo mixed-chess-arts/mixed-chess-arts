@@ -758,7 +758,7 @@ export const en = {
 		hint: 'Hint',
 		answer: 'Show the answer',
 		again: 'Try again',
-		source: 'From a real game on Lichess',
+		source: 'From a real game',
 		selfPlay: 'From a game the computer played against itself',
 		/** Shogi problems by tradition check on every move, so say when one does not. */
 		quiet: 'Not every move here is a check.'

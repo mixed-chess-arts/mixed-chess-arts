@@ -159,7 +159,7 @@
 		</div>
 		<div class="style"><StyleSwitch {variant} /></div>
 		<p class="source">
-			{#if puzzle?.source === 'self-play'}{text.selfPlay}{:else if puzzle}<a href={puzzle.source}>{text.source}</a>{/if}
+			{#if puzzle?.source === 'self-play'}{text.selfPlay}{:else if puzzle}{text.source}{/if}
 		</p>
 		<p class="source">
 			{#if puzzle}<a href={to(`/${puzzle.variant}`)}>{t.rules[puzzle.variant].how}</a>{/if}

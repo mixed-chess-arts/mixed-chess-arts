@@ -18,10 +18,10 @@ export interface Clock {
 	readonly since: number | null;
 }
 
-/** `newClock(5, 3)` is five minutes for each side, plus three seconds a move. */
-export const newClock = (minutes: number, bonusSeconds: number): Clock => ({
+/** `newClock(5, 3)` is five minutes for each side, plus three seconds a move. The sides may have different times. */
+export const newClock = (minutes: number | Record<Side, number>, bonusSeconds: number): Clock => ({
 	bonus: bonusSeconds * 1000,
-	left: { white: minutes * 60_000, black: minutes * 60_000 },
+	left: typeof minutes === 'number' ? { white: minutes * 60_000, black: minutes * 60_000 } : { white: minutes.white * 60_000, black: minutes.black * 60_000 },
 	moved: { white: false, black: false },
 	running: null,
 	since: null

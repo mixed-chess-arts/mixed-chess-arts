@@ -46,7 +46,7 @@
 	const finished = $derived.by((): GameRecord | null => {
 		const { variant, start, moves, result } = view;
 		const person = { kind: 'person' } as const;
-		return result && { variant, ...(start && { start }), moves, result, players: { white: person, black: person }, from: 'challenge' };
+		return result && { variant, ...(start && { start }), moves, result, players: { white: person, black: person }, from: view.event ?? 'challenge' };
 	});
 
 	/** Left and right as you see them, and Black sees the board from the other end. */

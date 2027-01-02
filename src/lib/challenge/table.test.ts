@@ -3,9 +3,10 @@ import { timeLeft } from '#lib/games/clock.ts';
 import { piecesIn } from '#lib/rules/position.ts';
 import { rules } from '#lib/rules/testing.ts';
 import type { VariantId } from '#lib/rules/index.ts';
+import type { EventGame } from './event.ts';
 import { games } from './testing.ts';
 import { isGameId, isSecret, randomText, readAsk, readNewGame, readSecret, type Ask, type Seat, type Time } from './protocol.ts';
-import { ask, choosing, deletedAt, dueAt, join, keptFinished, keptUnfinished, look, newTable, seatOf, sentAt, settle, startOf, viewFor, type Table } from './table.ts';
+import { ask, choosing, deletedAt, dueAt, heard, join, keptFinished, keptUnfinished, look, newEventTable, newTable, notHeard, reportOf, seatOf, sentAt, settle, startOf, viewFor, type Table } from './table.ts';
 
 const host = 'h'.repeat(43);
 const guest = 'g'.repeat(43);
@@ -204,5 +205,59 @@ describe('messages', () => {
 	it('refuses a game with a part missing or wrong', () => {
 		const good = { variant: 'chess', time: '5+3', side: 'white', secret: host };
 		for (const wrong of [{ variant: 'x' }, { time: '1+0' }, { side: 'random' }, { secret: 'short' }]) expect(readNewGame(JSON.stringify({ ...good, ...wrong }))).toBeNull();
+	});
+});
+
+describe('a game in a night or a match', () => {
+	const details: EventGame = {
+		event: { kind: 'match', id: 'final' },
+		variant: 'chess',
+		clock: { minutes: { white: 5, black: 4 }, bonusSeconds: 0 },
+		drawWins: 'black',
+		seats: { white: { person: { id: 'w', name: 'Tom', account: null }, secret: host }, black: { person: { id: 'b', name: '王明', account: null }, secret: guest } }
+	};
+	const made = (more: Partial<EventGame> = {}) => newEventTable({ ...details, ...more }, 'the-game', 0);
+	const over = () => say(made(), 'guest', { type: 'resign', round: 0 }, 1000).table;
+
+	it('begins with both seats taken, and each side’s own time', () => {
+		expect(look(made())).toEqual({ state: 'full' });
+		expect(viewFor(made(), 'guest', true, 0)).toMatchObject({ you: 'black', waiting: false, time: null, clock: { left: { white: 5 * minute, black: 4 * minute } }, event: 'match', names: { white: 'Tom', black: '王明' }, drawWins: 'black' });
+	});
+	it('says nothing until it ends, then says it until someone hears', () => {
+		expect(reportOf(made())).toBeNull();
+		const ended = over();
+		expect(reportOf(ended)).toMatchObject({ game: 'the-game', event: details.event, winner: 'white', record: { from: 'match', moves: [] } });
+		expect(dueAt(ended)).toBe(1000 + 10_000);
+		const later = notHeard(ended, 11_000);
+		expect(reportOf(later)).toEqual(reportOf(ended));
+		expect(dueAt(later)).toBe(11_000 + minute);
+		const done = heard(later);
+		expect(reportOf(done)).toBeNull();
+		expect(dueAt(done)).toBe(deletedAt(done));
+	});
+	it('tries every hour in the end, until the game is deleted', () => {
+		let table = over();
+		for (let n = 0; n < 9; n++) table = notHeard(table, 0);
+		expect(dueAt(table)).toBe(60 * minute);
+		expect(dueAt(notHeard(table, deletedAt(table) - 1))).toBe(deletedAt(table));
+	});
+	it('can’t be played again by the players', () => expect(say(over(), 'host', { type: 'again', round: 0, variant: 'chess' }).refused).toBe('not-now'));
+	it('draw odds only matter in a draw', () => {
+		const drawn = playAll(made({ clock: null, start: '7k/8/8/6Q1/8/8/8/K7 w - - 0 1' }), 'g5g6');
+		expect(reportOf(drawn)).toMatchObject({ result: { winner: null }, winner: 'black', record: { result: { winner: null } } });
+		expect(reportOf({ ...drawn, drawWins: undefined })!.winner).toBeNull();
+		expect(reportOf(over())!.winner).toBe('white');
+	});
+	it('in janggi the players choose their setup, unless it has a position of its own', () => {
+		expect(choosing(made({ variant: 'janggi' }))).toBe('black');
+		const start = startOf(made({ variant: 'janggi' }))!;
+		expect(choosing(made({ variant: 'janggi', start }))).toBeNull();
+		expect(startOf(made({ variant: 'janggi', start }))).toBe(start);
+	});
+	it('a challenge game has none of this', () => {
+		const ended = say(begun(), 'host', { type: 'resign', round: 0 }).table;
+		expect(reportOf(ended)).toBeNull();
+		expect(ended).not.toHaveProperty('unsent');
+		expect(Object.keys(viewFor(ended, 'host', true, 0))).not.toEqual(expect.arrayContaining(['event']));
 	});
 });

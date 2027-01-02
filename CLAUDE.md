@@ -4,7 +4,7 @@ An MMA-style chess competition across seven variants: xiangqi, shogi, janggi, We
 
 Read `design/README.md`, then look at `design/screenshots/`, before writing any code.
 
-Session plans live in `docs/`. The current one is `docs/SESSIONS-3.md`. Version 1 is finished. Where the current plan goes further, follow the plan.
+Session plans live in `docs/`. The current one is `docs/SESSIONS-4.md`. Version 1 and `docs/SESSIONS-3.md` are finished. Where the current plan goes further, follow the plan.
 
 ## Goal of version 1
 
@@ -42,7 +42,12 @@ Keep dependencies to these unless there is a clear reason.
 - `src/lib/survival/`: survival mode. `run.ts` is a whole run as plain data, with no page, time or ffish in it. `ladder.ts` says how strong each challenger is: change it by hand, and see `scripts/survival/README.md` for how it was made. A change to `order.ts` changes today's order for everyone.
 - `src/lib/analysis/`: the analysis board. `open.ts` reads links and pasted games, and `writeLink(record)` makes a link. To send a finished game there from any page, use `<AnalyseLink record={...} />`, which is never shown for a challenge game without a result. `chance.ts` turns engine scores into chances, measured by `scripts/analysis/chances.ts`.
 - `src/lib/challenge/`: games between two people by link. `table.ts` decides everything and runs on the server, `protocol.ts` has every message, and the rest is the `/g` pages.
-- `server/`: the game server, a separate Cloudflare Worker with its own packages (`npm ci --prefix server`). `server/README.md` explains it. Pushing to `main` does not update it. The browser tests need it.
+- `src/lib/challenge/event.ts`: games that belong to a night or a match. `EventKeeper` in `server/src/event.ts` makes them with `startGame`, and hears once from `ended` when each one ends, even if a message is lost or sent twice.
+- `src/lib/players/person.ts`: someone's name without an account. Every name goes through `cleanName`, and is shown as plain text.
+- `src/lib/games/finished.ts`: one event in the browser for each finished game, from every way of playing. Listen with `onFinished`. A new way of playing must send it with `gameFinished`, once for each game.
+- `src/lib/site/switches.ts`: turns each new feature on or off on the live site. Previews, the dev server and the browser tests have them all on. The top of the file says what a page needs.
+- `src/lib/variants/videos.ts`: the rules videos in each language, and which language stands in for one without its own. YouTube loads only when someone plays one.
+- `server/`: the game server, a separate Cloudflare Worker with its own packages (`npm ci --prefix server`). `server/README.md` explains it. Pushing to `main` does not update it. The browser tests need it. Previews of the site use a second copy of it, `mca-games-preview`, with its own games and database. Database changes go in `server/migrations/`, where each session has its own numbers.
 - `src/lib/saving/`: the only code that keeps things in the browser. It copes when storage is full or blocked.
 - `src/lib/text/en.ts`: every word shown or read out to a visitor, so no text typed straight into pages. Other languages are files of the same shape. In a component, `const t = $derived(words())` gives the page's words and `to('/puzzle')` makes a link in the same language.
 - `src/lib/text/features.ts`: words for one feature, in `analysis/`, `challenge/` and `survival/`, with a file for each language. A page gets them from the `load` in its `+page.ts`.
@@ -93,6 +98,9 @@ When several sessions run at the same time, each has its own branch. Sessions 16
 - **Changing language needs a full load.** A game in progress keeps the words it started with, so the language links use `data-sveltekit-reload`.
 - **Names that stay the same in every language**, such as ffish, need `translate="no"`, or the made-up language test reports them.
 - **Those headers can block YouTube embeds.** Send them only on the pages that use the engine. A page only gets them on a full load, so links into and out of those pages need `data-sveltekit-reload`. The home page board therefore uses ffish and a position from `src/lib/puzzles/openings.ts`, not the engine.
+- **A feature that is off.** `prerender = false` is not enough, because 404.html can open any address. The page's `load` must call `needs` too.
+- **Calls between Durable Objects** only reach real methods. An arrow function kept in a field can't be called from outside.
+- **Puzzles and other sites.** `puzzles.json` links to where each puzzle came from. `vite.config.ts` takes that out of the built site, because the puzzle page names no other site.
 - **Engine questions.** A new one stops the old one, and both kinds take an `AbortSignal`. A stopped analysis fails, so check `isCancelled(error)` before showing an error. Scores are for the side to move.
 - **Addresses with an id.** `/g/[id]` is built once, as `/g/game`, and `static/_redirects` sends it for every id but `new`. `/g/new` is a page of its own, which search engines may list. It has an exact line for each language, because Cloudflare does not keep to the order of lines with a `:`. Only a preview on Cloudflare shows this. Read the real id in the browser, from `params.id`. Svelte does not correct a `<link>` in the head when it takes over a built page.
 - **Load the engine only when a game starts.** Never on the home or rules pages.

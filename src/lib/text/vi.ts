@@ -720,7 +720,7 @@ const text: Text = {
 		hint: 'Gợi ý',
 		answer: 'Xem đáp án',
 		again: 'Thử lại',
-		source: 'Từ một ván cờ thật trên Lichess',
+		source: 'Từ một ván cờ thật',
 		selfPlay: 'Từ một ván máy tính tự chơi với chính mình',
 		quiet: 'Trong câu này, không phải nước nào cũng là nước chiếu.'
 	},

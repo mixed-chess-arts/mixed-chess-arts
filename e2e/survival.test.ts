@@ -1,6 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { variantAt } from '../src/lib/survival/order.ts';
+import { finishedIn } from './finished.ts';
 import { overflowing } from './layout.ts';
 
 const names = { chess: 'Western chess', antichess: 'Antichess', atomic: 'Atomic', chaturanga: 'Chaturanga', xiangqi: 'Xiangqi', janggi: 'Janggi', shogi: 'Shogi' };
@@ -137,6 +138,18 @@ test('a loss ends the run, even if you reload, and the result can be shared', as
 	await button(page, 'New run').tap();
 	await expect(heading(page)).toHaveText('Survival');
 	await expect(page.getByRole('radio', { name: /Relaxed/ })).toBeChecked();
+});
+
+test('each game is counted once, and not again after a reload', async ({ page }) => {
+	const finished = await finishedIn(page);
+	await open(page, run(winning));
+	await press(page, 'e5 f7');
+	const won = { variant: 'atomic', result: { winner: 'white', reason: 'king-exploded' }, you: 'white', from: 'survival' };
+	await expect.poll(() => finished).toEqual([won]);
+	await page.reload();
+	await expect(heading(page)).toBeVisible();
+	await page.waitForTimeout(500);
+	expect(finished).toEqual([won]);
 });
 
 test('says so when the result can’t be copied', async ({ page }) => {

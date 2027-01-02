@@ -138,8 +138,8 @@ for (const { id, name, steps, video, opening = 'a2a3', game, ending } of variant
 		await page.goto(`/${id}`);
 		await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
 		await expect(page.getByRole('img', { name: /./ }).filter({ has: page.locator('svg') })).toHaveCount(steps);
-		if (video) await expect(page.locator('iframe')).toHaveAttribute('src', new RegExp(`/embed/${video}`));
-		else await expect(page.locator('iframe')).toHaveCount(0);
+		if (video) await expect(page.getByRole('link', { name: /^Video: / })).toHaveAttribute('href', `https://www.youtube.com/watch?v=${video}`);
+		await expect(page.locator('iframe')).toHaveCount(0);
 
 		await page.getByRole('link', { name: 'Play a friend on one screen' }).first().tap();
 		await expect(page).toHaveURL(`/play/${id}/friend`);
@@ -149,6 +149,7 @@ for (const { id, name, steps, video, opening = 'a2a3', game, ending } of variant
 		await expect(status(page)).toContainText('Your move.');
 		await page.getByRole('link', { name: /^How .* works$/ }).tap();
 		await expect(page).toHaveURL(`/${id}`);
+		if (video) await page.getByRole('link', { name: /^Video: / }).click();
 		if (video) await expect(page.frameLocator('iframe').getByText('video')).toBeVisible();
 	});
 

@@ -1,7 +1,11 @@
 /** The real server, plus ways to move time and to count what Cloudflare charges for. Never deployed. */
+import type { EventGame, GameReport } from '../../src/lib/challenge/event.ts';
 import type { Table } from '../../src/lib/challenge/table.ts';
+import { EventKeeper } from '../src/event.ts';
 import { GameRoom } from '../src/room.ts';
 import server from '../src/worker.ts';
+
+export { MatchRoom } from '../src/match.ts';
 
 export class TestRoom extends GameRoom {
 	#writes = 0;
@@ -29,7 +33,7 @@ export class TestRoom extends GameRoom {
 	async pass(ms: number): Promise<number | null> {
 		const table = this.ctx.storage.kv.get<Table>('game')!;
 		const { clock } = table;
-		const moved = { ...table, touched: table.touched - ms, clock: clock && { ...clock, since: clock.since && clock.since - ms } };
+		const moved = { ...table, touched: table.touched - ms, clock: clock && { ...clock, since: clock.since && clock.since - ms }, ...(table.unsent && { unsent: { ...table.unsent, due: table.unsent.due - ms } }) };
 		this.ctx.storage.kv.put('game', moved);
 		const alarm = await this.ctx.storage.getAlarm();
 		if (alarm !== null) await this.ctx.storage.setAlarm(Math.max(Date.now(), alarm - ms));
@@ -47,13 +51,59 @@ export class TestRoom extends GameRoom {
 	}
 }
 
+/** A night that keeps every result it hears, and can be told to fail or to lose its answer. */
+export class TestNight extends EventKeeper {
+	#calls = 0;
+
+	start(details: EventGame): Promise<string> {
+		return this.startGame(details);
+	}
+
+	/** The next calls fail before counting the result, or count it and then lose the answer. */
+	trouble(how: 'fails' | 'silent', times: number): void {
+		this.ctx.storage.kv.put(how, times);
+	}
+
+	override async gameEnded(report: GameReport): Promise<void> {
+		this.#calls++;
+		const fails = this.#take('fails');
+		if (fails) throw new Error('The test says fail');
+		await super.gameEnded(report);
+		if (this.#take('silent')) throw new Error('The answer got lost');
+	}
+
+	protected override ended(report: GameReport): void {
+		this.ctx.storage.kv.put(`heard:${report.game}`, report);
+		const count = this.ctx.storage.kv.get<number>('count') ?? 0;
+		this.ctx.storage.kv.put('count', count + 1);
+	}
+
+	heard() {
+		const { kv } = this.ctx.storage;
+		return { calls: this.#calls, count: kv.get<number>('count') ?? 0, reports: [...kv.list<GameReport>({ prefix: 'heard:' })].map(([, report]) => report) };
+	}
+
+	#take(how: string): boolean {
+		const left = this.ctx.storage.kv.get<number>(how) ?? 0;
+		if (left) this.ctx.storage.kv.put(how, left - 1);
+		return left > 0;
+	}
+}
+
 interface TestEnv extends Env {
 	GAMES: DurableObjectNamespace<TestRoom>;
+	NIGHTS: DurableObjectNamespace<TestNight>;
 }
 
 export default {
 	async fetch(request, env, ctx): Promise<Response> {
 		const [, door, id, action, value] = new URL(request.url).pathname.split('/');
+		if (door === 'night') {
+			const night = env.NIGHTS.get(env.NIGHTS.idFromName(id));
+			if (action === 'start') return night.start(await request.json()).then((game) => Response.json(game), () => Response.json(null));
+			if (action === 'heard') return Response.json(await night.heard());
+			return Response.json(await night.trouble(action as 'fails' | 'silent', Number(value)));
+		}
 		if (door !== 'test') return server.fetch(request, env, ctx);
 		const room = env.GAMES.get(env.GAMES.idFromName(id));
 		if (action === 'pass') return Response.json(await room.pass(Number(value)));

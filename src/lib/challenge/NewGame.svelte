@@ -2,12 +2,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import Choices from '#lib/site/Choices.svelte';
 	import { firstGame } from '#lib/variants/first.ts';
 	import { isPlayable, playable, type PlayableVariant } from '#lib/variants/playable.ts';
 	import { symbols } from '#lib/variants/symbols.ts';
 	import type { ChallengeText } from '#lib/text/challenge/en.ts';
 	import { lang, number, to, words } from '#lib/text/index.ts';
-	import Choices from './Choices.svelte';
 	import { keepSecret, makeGame, TooMany } from './line.ts';
 	import { randomText, timeIds, times, type Time } from './protocol.ts';
 

@@ -1,17 +1,16 @@
-<!-- A question with a row of boxes, where you pick one. -->
+<!-- A question with a row of boxes, where you pick one, or several with `multiple`. -->
 <script lang="ts" generics="T extends string">
-	interface Props {
+	type Props = {
 		title: string;
 		/** Keeps these radio buttons apart from others on the page. */
 		name: string;
 		options: { value: T; label: string; picture?: string }[];
 		/** How many boxes fit side by side. */
 		columns: number;
-		value: T;
-	}
+	} & ({ multiple?: false; value: T } | { multiple: true; value: T[] });
 
 	// $bindable lets the parent write `bind:value`, so a pick here changes its variable.
-	let { title, name, options, columns, value = $bindable() }: Props = $props();
+	let { title, name, options, columns, multiple, value = $bindable() }: Props = $props();
 </script>
 
 <fieldset>
@@ -19,7 +18,11 @@
 	<div style="--columns:{columns}">
 		{#each options as option (option.value)}
 			<label>
-				<input type="radio" {name} value={option.value} bind:group={value} />
+				{#if multiple}
+					<input type="checkbox" value={option.value} bind:group={value} />
+				{:else}
+					<input type="radio" {name} value={option.value} bind:group={value} />
+				{/if}
 				<span>{#if option.picture}<img src={option.picture} alt="" width="100" height="100" />{/if}{option.label}</span>
 			</label>
 		{/each}
@@ -51,7 +54,7 @@
 		cursor: pointer;
 	}
 
-	/* The real radio button covers the box unseen, so taps, keys and screen readers all work. */
+	/* The real button covers the box unseen, so taps, keys and screen readers all work. */
 	input {
 		position: absolute;
 		inset: 0;
@@ -94,6 +97,18 @@
 		background: #fff;
 	}
 
+	/* A tick, because with several boxes it is not clear which colour means chosen. */
+	input[type='checkbox']:checked + span::after {
+		content: '';
+		flex: none;
+		width: 6px;
+		height: 12px;
+		margin-left: 4px;
+		border: solid currentColor;
+		border-width: 0 2.5px 2.5px 0;
+		transform: translateY(-2px) rotate(45deg);
+	}
+
 	input:focus-visible + span {
 		outline: 3px solid #000;
 		outline-offset: 2px;
@@ -101,6 +116,12 @@
 
 	/* High contrast mode drops backgrounds, which would hide what is chosen. */
 	@media (forced-colors: active) {
+		/* The symbols stay black, so they need white behind them here too. */
+		img {
+			forced-color-adjust: none;
+			background: #fff;
+		}
+
 		input:checked + span {
 			forced-color-adjust: none;
 			background: Highlight;

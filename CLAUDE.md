@@ -131,3 +131,6 @@ The code is AGPL-3.0 (`LICENSE`), confirmed by Edward. The MCA name and logo are
 - He is a software engineer: React and C# at work, new to Svelte. Explain Svelte ideas briefly when they first appear.
 - Work in small commits he can review. Say what you tested and what you did not.
 - Ask before adding a dependency, changing scope or deploying.
+- Push your branch after each piece of work, and keep a draft pull request open for it. Do not merge it.
+- At the top of its description, keep a short status, and update it with each push: what is done, what is in progress, what you are waiting on from Edward, and any rule you chose yourself.
+- The repository is public, so leave passwords, keys and anything private out of commits and pull requests.

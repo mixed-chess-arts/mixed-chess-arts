@@ -1,7 +1,7 @@
 import { describeMove } from '#lib/board/describe.ts';
 import { forgetEngine, isCancelled, loadEngine, pickMove } from '#lib/engine/index.ts';
 import { timeLeft } from '#lib/games/clock.ts';
-import { gameFinished } from '#lib/games/finished.ts';
+import { gameFinished, gameStarted } from '#lib/games/finished.ts';
 import { openRecord, RecordError } from '#lib/games/record.ts';
 import { snapshot, type Snapshot } from '#lib/play/snapshot.ts';
 import { loadRules, type Game, type Result, type Side, type VariantId } from '#lib/rules/index.ts';
@@ -97,7 +97,9 @@ export class Survival {
 
 	move(uci: string): void {
 		if (this.#checkTime() || this.table?.now?.turn !== this.table?.side) return;
-		this.#push(uci);
+		// Your first move is the game's first, or the second if the challenger began.
+		const first = (this.#game?.history().length ?? 2) < 2;
+		if (this.#push(uci) && first) gameStarted({ variant: this.table!.variant, from: 'survival' });
 	}
 
 	resign(): void {

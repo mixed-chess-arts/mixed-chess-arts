@@ -1,6 +1,6 @@
 import { describeMove } from '#lib/board/describe.ts';
 import { timeLeft } from '#lib/games/clock.ts';
-import { gameFinished } from '#lib/games/finished.ts';
+import { gameFinished, gameStarted } from '#lib/games/finished.ts';
 import { snapshot, type Snapshot } from '#lib/play/snapshot.ts';
 import { janggiStart, type Swaps } from '#lib/rules/janggi.ts';
 import type { Game, Rules, Side, VariantId } from '#lib/rules/index.ts';
@@ -104,6 +104,8 @@ export class Seat {
 		this.#startTicking();
 		this.#askLater();
 		const { variant, result, you, event, round } = view;
+		// Only the side that moves first ever sends move 0, so the two browsers don't both say it.
+		if (sent?.n === 0 && sent.round === round && view.moves.length) gameStarted({ variant, from: event ?? 'challenge' });
 		if (result && countOnce(this.#id, round)) gameFinished({ variant, result, you, from: event ?? 'challenge' });
 	}
 

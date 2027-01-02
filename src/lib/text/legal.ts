@@ -26,13 +26,13 @@ export const privacy: Legal = {
 	sections: [
 		{
 			title: 'The short version',
-			text: ['There are no accounts, no adverts and no tracking. We don’t ask for your name or email address, and we don’t sell or share information about you. Your games stay on your device, except games you play with a friend by link. Those go through our game server, which deletes them later.']
+			text: ['There are no accounts, no adverts and no tracking. We don’t ask for your email address, and we don’t sell or share information about you. Only an MCA match by link asks for a name, and you can make one up. Your games stay on your device, except games and matches you play with a friend by link. Those go through our game server, which deletes them later.']
 		},
 		{
 			title: 'What is kept on your device',
 			text: [
-				'The site remembers up to three choices in your browser’s local storage: your language, how the pieces look, and the computer’s level in each variant. If you play Survival, it also keeps your best scores and your latest run, with the moves of the game you are playing or the one that ended it. None of this is ever sent to us. Clearing the site’s data in your browser removes it.',
-				'If you play a friend by link, it also keeps a random key for each of those games. With it goes a note of which of those games have finished, which is not sent anywhere. The key proves which player you are, so it is sent to our game server when you open the game. It stays until you clear the site’s data, or open the game after it has been deleted.',
+				'The site remembers up to three choices in your browser’s local storage: your language, how the pieces look, and the computer’s level in each variant. If you play Survival, it also keeps your best scores and your latest run, with the moves of the game you are playing or the one that ended it. If you practise an MCA match against the computer, it keeps your latest match and its games. None of this is ever sent to us. Clearing the site’s data in your browser removes it.',
+				'If you play a friend by link, it also keeps a random key for each of those games. With it goes a note of which of those games have finished, which is not sent anywhere. The key proves which player you are, so it is sent to our game server when you open the game. It stays until you clear the site’s data, or open the game after it has been deleted. An MCA match by link works the same way, and keeps the name you gave beside its key.',
 				'We don’t set cookies. The computer opponent runs inside your browser, so your moves against it are not sent anywhere.'
 			]
 		},
@@ -43,6 +43,14 @@ export const privacy: Legal = {
 				'It keeps a game for 14 days after the last thing that happened in it, or 7 days after it ends. Then it deletes all of it.',
 				'Anyone with the link can see the variant, the time and the free side until two people are playing. After that, they see only that the game is full. Each player can see when the other is connected.',
 				'The game server runs on Cloudflare. To stop one person from making too many games, Cloudflare counts new games from each IP address for a minute. We don’t store IP addresses.'
+			]
+		},
+		{
+			title: 'MCA matches by link',
+			text: [
+				'A match is several games in a row between two people. Our game server receives and stores what it does for a game by link, and also the name you type, both players’ bans and picks, and when a player lost connection. The name can be anything from 2 to 20 letters, so it doesn’t have to be yours.',
+				'Anyone with the link can see the name of the person who made the match until someone joins. After that, only the two players see the names, and they can save a picture with both names and the score.',
+				'It keeps a match for 14 days if nobody joins, or 7 days after it ends. A match ends by itself if nothing happens in it for 24 hours. Its games are deleted like any other game by link.'
 			]
 		},
 		{
@@ -92,7 +100,7 @@ export const privacy: Legal = {
 		},
 		{
 			title: 'Your rights',
-			text: ['Depending on where you live, you may have the right to see, correct or delete information about you. We hold none from your visits to this site. Games with a friend have no names in them, so we can’t tell which are yours unless you send us the link. You can still ask us.']
+			text: ['Depending on where you live, you may have the right to see, correct or delete information about you. We hold none from your visits to this site. Games with a friend have no names in them, and a name in a match can be made up, so we can’t tell which are yours unless you send us the link. You can still ask us.']
 		},
 		{
 			title: 'Changes',
@@ -118,7 +126,7 @@ export const terms: Legal = {
 			title: 'Games with a friend by link',
 			text: [
 				'Our game server checks each move, keeps the clocks and decides the result. Anyone you send the link to can take the other side, so send it only to the person you want to play.',
-				'The server keeps a game for 14 days after the last thing that happened in it, or 7 days after it ends, and then deletes it. It can be busy or stop, and a game may be lost. Our privacy policy says what it receives.',
+				'The server keeps a game for 14 days after the last thing that happened in it, or 7 days after it ends, and then deletes it. MCA matches work in the same way, and please don’t use a name that insults someone or pretends to be them. It can be busy or stop, and a game may be lost. Our privacy policy says what it receives.',
 				'Please don’t make games automatically, or try to play for someone else.'
 			]
 		},

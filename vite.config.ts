@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import type { Connect } from 'vite';
-import { defineConfig } from 'vitest/config';
+import { defineConfig, type Plugin } from 'vitest/config';
 
 /** Reads static/_headers: an address, where `*` is anything and `:name` is one part, then its headers on indented lines. */
 function readHeaders(): { path: string; headers: [name: string, value: string][] }[] {
@@ -16,6 +16,21 @@ function readHeaders(): { path: string; headers: [name: string, value: string][]
 }
 
 const rules = readHeaders();
+
+/**
+ * puzzles.json says which game each puzzle came from, for our own tools and checks. The pages only need to
+ * know whether people played it, so the built site leaves the rest out.
+ */
+const quietPuzzles: Plugin = {
+	name: 'quiet-puzzles',
+	apply: 'build',
+	enforce: 'pre',
+	transform(code, id) {
+		if (!id.includes('/puzzles/puzzles.json')) return;
+		const list: { id: string; source: string }[] = JSON.parse(code);
+		return JSON.stringify(list.map(({ id, source, ...rest }) => ({ ...rest, id: id.replace(/^lichess-/, ''), source: source === 'self-play' ? source : 'people' })));
+	}
+};
 
 /** Does what Cloudflare does with static/_headers, for the dev and preview servers. */
 const headers: Connect.NextHandleFunction = (request, response, next) => {
@@ -65,6 +80,7 @@ export default defineConfig({
 			compilerOptions: {
 				// Runes ($state, $props and so on) are Svelte 5's way to declare reactive values.
 				runes: ({ filename }) =>
+		quietPuzzles,
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 			// What a page may load. The videos come from YouTube.

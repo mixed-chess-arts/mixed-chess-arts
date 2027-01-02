@@ -205,3 +205,13 @@ test('the header fits on every phone', async ({ page }) => {
 		await expect(page.getByRole('link', { name: 'Mixed Chess Arts' })).toHaveCount(1);
 	}
 });
+
+test('the puzzle page names no other site, and neither does its data', async ({ page }) => {
+	const code: Promise<string>[] = [];
+	page.on('response', (response) => /\.js$/.test(response.url()) && code.push(response.text()));
+	await page.goto('/puzzle');
+	await expect(page.getByText(/^From a (real )?game/)).toBeVisible();
+	await page.waitForLoadState('networkidle');
+	expect(code.length).toBeGreaterThan(10);
+	expect([await page.content(), ...(await Promise.all(code))].filter((text) => /lichess|chess\.com|pychess/i.test(text))).toEqual([]);
+});

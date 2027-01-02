@@ -1,4 +1,12 @@
 # A friend's game has an id that is not known when the site is built, so every id gets the same page.
 # 200 means the address stays as it is. vite.config.ts reads this file too, for the preview server.
+# /g/new is a page of its own. It needs a line for each language: with /:lang/g/new, Cloudflare still sent
+# /g/game on the live site, though not on a computer. Lines without a : have to come first.
+/g/new /g/new 200
+/zh-hans/g/new /zh-hans/g/new 200
+/zh-hant/g/new /zh-hant/g/new 200
+/ja/g/new /ja/g/new 200
+/ko/g/new /ko/g/new 200
+/vi/g/new /vi/g/new 200
 /g/:id /g/game 200
 /:lang/g/:id /:lang/g/game 200

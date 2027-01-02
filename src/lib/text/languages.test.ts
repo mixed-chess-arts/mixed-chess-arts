@@ -27,6 +27,12 @@ describe.each(published)('%s', (lang) => {
 		if (lang !== 'en') expect(text.title).not.toBe(english.title);
 	});
 
+	it('calls each feature the same in the menu as on its own page', async () => {
+		const { nav } = await loadText(lang);
+		const [survival, challenge, analysis] = await Promise.all((['survival', 'challenge', 'analysis'] as const).map((feature) => loadFeature(feature, lang)));
+		expect([nav.survival, nav.friend, nav.analysis]).toEqual([survival.title, challenge.title, analysis.title]);
+	});
+
 	it('has its own addresses', () => {
 		for (const path of ['/', '/puzzle', '/play/atomic/friend']) {
 			expect(langOf(inLang(lang, path))).toBe(lang);

@@ -40,7 +40,7 @@ Keep dependencies to these unless there is a clear reason.
 - `src/lib/games/`: a game as plain data (`record.ts`) and the clock (`clock.ts`). Neither touches a page or reads the time, so a server can use them too. Saved games have a version number: old ones must always open.
 - `src/lib/play/`: `GameScreen.svelte` shows a position and reports moves, and does not know who is on the other side. `Match` feeds it a game against a person or the computer, and `Timeline` a game you step through.
 - `src/lib/survival/`: survival mode. `run.ts` is a whole run as plain data, with no page, time or ffish in it. `ladder.ts` says how strong each challenger is: change it by hand, and see `scripts/survival/README.md` for how it was made. A change to `order.ts` changes today's order for everyone.
-- `src/lib/analysis/`: the analysis board. `open.ts` reads links and pasted games, and `writeLink(record)` makes a link. To send a finished game there from any page, use `<AnalyseLink record={...} />`. `chance.ts` turns engine scores into chances, measured by `scripts/analysis/chances.ts`.
+- `src/lib/analysis/`: the analysis board. `open.ts` reads links and pasted games, and `writeLink(record)` makes a link. To send a finished game there from any page, use `<AnalyseLink record={...} />`, which is never shown for a challenge game without a result. `chance.ts` turns engine scores into chances, measured by `scripts/analysis/chances.ts`.
 - `src/lib/challenge/`: games between two people by link. `table.ts` decides everything and runs on the server, `protocol.ts` has every message, and the rest is the `/g` pages.
 - `server/`: the game server, a separate Cloudflare Worker with its own packages (`npm ci --prefix server`). `server/README.md` explains it. Pushing to `main` does not update it. The browser tests need it.
 - `src/lib/saving/`: the only code that keeps things in the browser. It copes when storage is full or blocked.
@@ -50,7 +50,7 @@ Keep dependencies to these unless there is a clear reason.
 - `src/lib/text/legal.ts`: the privacy policy and terms, in English only. They must stay true of the site, so update them when it stores, loads or sends anything new.
 - `docs/glossary.md`: the approved game terms in each language, with their sources. Translations use these.
 - `videos/`: makes the puzzle Shorts from `puzzles/puzzles.json`, with its own packages. `videos/README.md` explains it. Xiangqi videos are in Simplified Chinese, shogi in Japanese and janggi in Korean. Their words are in `videos/words.ts`. A line in `videos/ideas.json` or `ideas-native.json` is optional, and every claim in it must be true of the position. The site must never import from here. `.github/workflows/videos-upload.yml` runs every day and uploads Monday's, Wednesday's and Friday's videos about a week early, with no approval. `puzzles.yml` finds more puzzles every Monday when a variant runs low. Setting the repository variable `YOUTUBE_UPLOADS` to `off` stops uploads.
-- **Adding a language:** write its text file, give it a `load` in `languages.ts`, make its share pictures (`scripts/share-images.mjs`), and add it to the lists in `e2e/translations.test.ts` and `e2e/sharing.test.ts`. Set `reviewedBy` once a fluent player has checked it, which removes the "new translation" line.
+- **Adding a language:** write its text file, give it a `load` in `languages.ts`, add its `/g/new` line to `static/_redirects`, make its share pictures (`scripts/share-images.mjs`), and add it to the lists in `e2e/translations.test.ts` and `e2e/sharing.test.ts`. Set `reviewedBy` once a fluent player has checked it, which removes the "new translation" line.
 - `src/lib/text/fake.ts`: a made-up language with longer words, built only for the browser tests. They fail if a page has English left in it or is wider than 360 px.
 
 ## Rules that must hold
@@ -62,7 +62,7 @@ Keep dependencies to these unless there is a clear reason.
 
 ## Working in parallel
 
-Sessions 16, 17 and 18 in `docs/SESSIONS-3.md` run at the same time, each on its own branch.
+When several sessions run at the same time, each has its own branch. Sessions 16, 17 and 18 in `docs/SESSIONS-3.md` did, and are finished.
 
 - Stay inside your own folders, listed in your session. If you need to change a shared file, make the smallest change you can, in its own commit, and say so in the pull request.
 - Put new text in your feature's own language files, never in another feature's.
@@ -70,7 +70,7 @@ Sessions 16, 17 and 18 in `docs/SESSIONS-3.md` run at the same time, each on its
 - Do not add a dependency without asking. Two sessions changing the lock file is the most common clash.
 - Do not reformat or rename files you are not working on.
 - Finish with a pull request. Do not merge it, and do not deploy.
-- Your page is out of the menu, the sitemap and search engines. Leave the menu to the last session, which adds all three.
+- Keep a page that is not ready out of the menu, the sitemap and search engines (`hidden` on `<Head>`). One last session adds them all.
 
 ## Known traps
 
@@ -94,7 +94,7 @@ Sessions 16, 17 and 18 in `docs/SESSIONS-3.md` run at the same time, each on its
 - **Names that stay the same in every language**, such as ffish, need `translate="no"`, or the made-up language test reports them.
 - **Those headers can block YouTube embeds.** Send them only on the pages that use the engine. A page only gets them on a full load, so links into and out of those pages need `data-sveltekit-reload`. The home page board therefore uses ffish and a position from `src/lib/puzzles/openings.ts`, not the engine.
 - **Engine questions.** A new one stops the old one, and both kinds take an `AbortSignal`. A stopped analysis fails, so check `isCancelled(error)` before showing an error. Scores are for the side to move.
-- **Addresses with an id.** `/g/[id]` is built once, as `/g/game`, and `static/_redirects` sends it for every id. Read the real id in the browser, from `params.id`. Svelte does not correct a `<link>` in the head when it takes over a built page.
+- **Addresses with an id.** `/g/[id]` is built once, as `/g/game`, and `static/_redirects` sends it for every id but `new`. `/g/new` is a page of its own, which search engines may list. It has an exact line for each language, because Cloudflare does not keep to the order of lines with a `:`. Only a preview on Cloudflare shows this. Read the real id in the browser, from `params.id`. Svelte does not correct a `<link>` in the head when it takes over a built page.
 - **Load the engine only when a game starts.** Never on the home or rules pages.
 - **The easiest level must be beatable by a child.** Low engine skill is still too strong, so mix in random legal moves.
 - **Lichess puzzle database:** the position given is one move before the puzzle starts. Play the first move, then show the board. Use the free database download, not their API.

@@ -1,11 +1,16 @@
 <script lang="ts">
 	import FirstGame from '#lib/play/FirstGame.svelte';
-	import { discordUrl } from '#lib/site/links.ts';
+	import { discordUrl, usesEngine } from '#lib/site/links.ts';
 	import Head from '#lib/site/Head.svelte';
 	import { lang, to, words } from '#lib/text/index.ts';
 	import { firstGames } from '#lib/variants/first.ts';
 
 	const t = $derived(words());
+	const features = $derived([
+		{ id: 'survival', path: '/survival', name: t.nav.survival, ...t.home.features.survival },
+		{ id: 'friend', path: '/g/new', name: t.nav.friend, ...t.home.features.friend },
+		{ id: 'analysis', path: '/analysis', name: t.nav.analysis, ...t.home.features.analysis }
+	]);
 </script>
 
 <!-- Only some languages start with atomic. -->
@@ -33,6 +38,18 @@
 			<a class="action" href={to('/variants')}>{t.variantsPage.see}</a>
 		</div>
 	</section>
+
+	<div class="band">
+		<div class="features">
+			{#each features as { id, path, name, teaser, go } (id)}
+				<section aria-labelledby={id}>
+					<h2 {id}>{name}</h2>
+					<p>{teaser}</p>
+					<a class="action" href={to(path)} data-sveltekit-reload={usesEngine(path) || undefined}>{go}</a>
+				</section>
+			{/each}
+		</div>
+	</div>
 
 	<section aria-labelledby="puzzle">
 		<div>
@@ -69,15 +86,22 @@
 		flex: 1 1 auto;
 	}
 
-	section {
+	main > section,
+	.band {
 		border-top: 1px solid #000;
 	}
 
-	section div {
+	section div,
+	.features {
 		box-sizing: border-box;
 		max-width: 1360px;
 		margin: 0 auto;
 		padding: 40px 16px;
+	}
+
+	.features {
+		display: grid;
+		gap: 40px;
 	}
 
 	h2 {
@@ -89,8 +113,29 @@
 	}
 
 	@media (min-width: 860px) {
-		section div {
+		section div,
+		.features {
 			padding: 56px 40px;
+		}
+
+		/* The buttons line up, however long the words above them are. */
+		.features {
+			grid-template-columns: repeat(3, 1fr);
+		}
+
+		.features section {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+		}
+
+		.features .action {
+			margin-top: auto;
+		}
+
+		.features p {
+			margin-bottom: 20px;
+			font-size: 17px;
 		}
 
 		p {

@@ -96,7 +96,7 @@ for (const path of ['/', '/variants', '/atomic', '/puzzle', '/play/atomic', '/pl
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 		await page.evaluate(() => document.fonts.ready);
 		expect(await page.evaluate(() => [...document.fonts].some((font) => font.family.includes('Archivo') && font.status === 'loaded'))).toBe(true);
-		for (const link of await page.locator('header a, a.action').all()) {
+		for (const link of await page.locator('header a, header button, a.action').filter({ visible: true }).all()) {
 			expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 		}
 		await expect(page.getByRole('link', { name: 'Open Discord' })).toHaveAttribute('href', 'https://discord.gg/7dsdcS5m85');

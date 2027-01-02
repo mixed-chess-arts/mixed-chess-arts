@@ -638,7 +638,7 @@ const rules: Text['rules'] = {
 const text: Text = {
 	siteName: 'Mixed Chess Arts',
 
-	nav: { skip: '본문으로 건너뛰기', label: '메뉴', variants: '종목', puzzle: '퍼즐', discord: 'Discord' },
+	nav: { skip: '본문으로 건너뛰기', label: '메뉴', variants: '종목', puzzle: '퍼즐', survival: '서바이벌', friend: '친구에게 도전', analysis: '분석 보드', discord: 'Discord', more: '더보기' },
 
 	footer: {
 		title: 'Discord 참여하기',
@@ -697,7 +697,12 @@ const text: Text = {
 		pitch: '이 게임은 이미 아시네요. 이제 모르는 게임에 도전해 보세요.',
 		full: '처음부터 두기',
 		about: '가장 자신 있는 종목을 고르고, 상대의 종목에서 살아남으세요. Mixed Chess Arts는 서로 다른 전통의 선수들이 한 경기에서 겨루는 곳입니다.',
-		discord: 'Discord 참여하기'
+		discord: 'Discord 참여하기',
+		features: {
+			survival: { teaser: '컴퓨터와 연달아 대국하며 얼마나 버티는지 확인하세요.', go: '서바이벌 시작하기' },
+			friend: { teaser: '링크를 보내 각자의 기기에서 대국하세요.', go: '링크 만들기' },
+			analysis: { teaser: '대국을 한 수씩 되짚으며 다른 수도 살펴보세요.', go: '분석 보드 열기' }
+		}
 	},
 
 	puzzle: {

@@ -631,7 +631,7 @@ const rules: Text['rules'] = {
 const text: Text = {
 	siteName: 'Mixed Chess Arts',
 
-	nav: { skip: '跳到主要内容', label: '主菜单', variants: '棋种', puzzle: '谜题', discord: 'Discord' },
+	nav: { skip: '跳到主要内容', label: '主菜单', variants: '棋种', puzzle: '谜题', survival: '生存模式', friend: '挑战朋友', analysis: '分析棋盘', discord: 'Discord', more: '更多' },
 
 	footer: {
 		title: '加入 Discord',
@@ -690,7 +690,12 @@ const text: Text = {
 		pitch: '这种棋你会。现在试试没下过的。',
 		full: '下一整局',
 		about: '选出你最拿手的棋种，再闯过对手的。Mixed Chess Arts 让不同棋类的高手在同一场比赛里较量。',
-		discord: '加入 Discord'
+		discord: '加入 Discord',
+		features: {
+			survival: { teaser: '接连对战电脑，看看你能坚持多久。', go: '开始挑战' },
+			friend: { teaser: '发个链接，和朋友各用自己的设备对战。', go: '生成链接' },
+			analysis: { teaser: '一步步回看对局，看看还有什么别的走法。', go: '打开分析棋盘' }
+		}
 	},
 
 	puzzle: {

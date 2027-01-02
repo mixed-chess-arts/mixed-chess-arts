@@ -53,8 +53,7 @@
 <svelte:document onvisibilitychange={seen} />
 <svelte:window onpagehide={() => survival?.seen(false)} onpageshow={seen} />
 
-<!-- Not in the menu or the sitemap until it is ready. Then take out `hidden` too. -->
-<Head title={text.title} description={text.description} image="home" hidden />
+<Head title={text.title} description={text.description} image="home" />
 
 <main id="main" tabindex="-1" class={{ game: view === 'game' }} bind:this={main}>
 	{#if survival && !survival.saved}<p class="warning">{text.notSaved}</p>{/if}

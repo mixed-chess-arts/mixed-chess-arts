@@ -634,7 +634,7 @@ const rules: Text['rules'] = {
 const text: Text = {
 	siteName: 'Mixed Chess Arts',
 
-	nav: { skip: '本文へ移動', label: 'メニュー', variants: '種目', puzzle: '問題', discord: 'Discord' },
+	nav: { skip: '本文へ移動', label: 'メニュー', variants: '種目', puzzle: '問題', survival: 'サバイバル', friend: '友だちに挑戦', analysis: '検討ボード', discord: 'Discord', more: 'その他' },
 
 	footer: {
 		title: 'Discord に参加',
@@ -695,7 +695,12 @@ const text: Text = {
 		pitch: 'これは知っているゲーム。次は、知らないゲームに挑戦しましょう。',
 		full: '最初から対局する',
 		about: '得意な種目を選び、相手の種目を耐えぬく。Mixed Chess Arts は、異なる伝統のプレイヤーが1つの試合で戦う場です。',
-		discord: 'Discord に参加'
+		discord: 'Discord に参加',
+		features: {
+			survival: { teaser: 'コンピューターと次々に対戦し、どこまで勝ち残れるか挑戦します。', go: 'サバイバルを始める' },
+			friend: { teaser: 'リンクを送って、それぞれの端末で対戦できます。', go: 'リンクを作る' },
+			analysis: { teaser: '対局を一手ずつ振り返り、ほかの手も試せます。', go: '検討ボードを開く' }
+		}
 	},
 
 	puzzle: {

@@ -198,7 +198,7 @@ test('the header fits on every phone', async ({ page }) => {
 	for (const width of [320, 360, 389, 390, 412, 599, 600]) {
 		await page.setViewportSize({ width, height: 700 });
 		expect(await page.evaluate(() => document.documentElement.scrollWidth), `at ${width} px`).toBe(width);
-		const last = (await page.locator('header nav a').last().boundingBox())!;
+		const last = (await page.locator('header nav').locator('a, button').filter({ visible: true }).last().boundingBox())!;
 		expect(last.x + last.width).toBeLessThanOrEqual(width);
 		await expect(page.getByRole('link', { name: 'Mixed Chess Arts' })).toHaveCount(1);
 	}

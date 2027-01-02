@@ -10,22 +10,24 @@
 	let { data, params }: PageProps = $props();
 	const text = $derived(data.words);
 
-	// Every address gets the same built page, so it can't know which game it is for until it runs.
+	const making = $derived(params.id === 'new');
+
+	// Every game gets the same built page, so it can't know which game it is for until it runs.
 	let running = $state(false);
 	onMount(() => void (running = true));
 </script>
 
 <!--
-	Not in the menu or the sitemap, and never in a search engine, because each game is between two people.
+	A game is never in a search engine, because it is between two people. The page that makes one can be.
 	The share card is the same for every game, so a preview in a chat never shows a position.
 -->
-<Head title={text.title} description={text.description} image="home" hidden />
+<Head title={text.title} description={text.description} image="home" hidden={!making} />
 
 <main id="main" tabindex="-1">
-	{#if !running}
-		<div class="page"><Message title={text.title} text={text.loading} /></div>
-	{:else if params.id === 'new' || params.id === 'game'}
+	{#if making}
 		<div class="page"><NewGame {text} /></div>
+	{:else if !running}
+		<div class="page"><Message title={text.title} text={text.loading} /></div>
 	{:else}
 		<!-- Another id is another game, so start afresh. -->
 		{#key params.id}<Room id={params.id} {text} />{/key}

@@ -63,7 +63,9 @@ Chosen for session 21, and not yet approved by Edward or checked by a fluent pla
 | round | 轮 † | 輪 † | ラウンド † | 라운드 † | hiệp † | |
 | ban | 禁用 † | 禁用 † | 禁止 † | 금지 † | cấm † | |
 | pick | 选择 † | 選擇 † | 選択 † | 선택 † | môn đã chọn † | |
-| reserve | 备用 † | 備用 † | 予備 † | 예비 종목 † | dự bị † | |
+| normal match | 普通赛 † | 一般賽 † | 通常 † | 일반 † | Thường † | |
+| championship | 冠军赛 † | 冠軍賽 † | タイトル戦 † | 챔피언십 † | Tranh đai † | |
+| tie-break | 加赛 † | 加賽 † | タイブレーク † | 타이브레이크 † | Hiệp phụ † | |
 | coin toss | 抛硬币 † | 擲硬幣 † | コイントス † | 동전 던지기 † | tung đồng xu † | |
 | replay | 重下 † | 重下 † | 指し直し † | 다시 두기 † | đấu lại † | |
 | last game | 最后一局 † | 最後一局 † | 最後の1局 † | 마지막 판 † | ván cuối † | |

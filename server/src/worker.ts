@@ -5,7 +5,10 @@
  *     GET  /games/:id         looks, and takes no seat     -> Look
  *     POST /games/:id/join    takes the other seat         { secret } -> { joined }
  *     GET  /games/:id/play    opens the WebSocket, with the secret as its second protocol
+ *
+ * A match has the same four under /matches. match.ts answers them.
  */
+import { answerMatch } from './match.ts';
 import { isGameId, longestMessage, randomText, readNewGame, readSecret } from '../../src/lib/challenge/protocol.ts';
 
 export { MatchRoom } from './match.ts';
@@ -35,8 +38,10 @@ export default {
 		}
 
 		const [, games, id, action, ...rest] = new URL(request.url).pathname.split('/');
-		if (games !== 'games' || rest.length) return reply(404, {});
+		if (rest.length) return reply(404, {});
 		const route = `${request.method} ${action ?? (id === undefined ? 'new' : 'look')}`;
+		if (games === 'matches') return answerMatch(env, request, route, id, () => bodyOf(request), reply);
+		if (games !== 'games') return reply(404, {});
 
 		if (route === 'POST new') {
 			const details = readNewGame(await bodyOf(request));

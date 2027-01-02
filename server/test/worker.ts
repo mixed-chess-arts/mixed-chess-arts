@@ -1,11 +1,12 @@
 /** The real server, plus ways to move time and to count what Cloudflare charges for. Never deployed. */
 import type { EventGame, GameReport } from '../../src/lib/challenge/event.ts';
 import type { Table } from '../../src/lib/challenge/table.ts';
+import type { Match } from '../../src/lib/match/match.ts';
 import { EventKeeper } from '../src/event.ts';
+import { MatchRoom } from '../src/match.ts';
 import { GameRoom } from '../src/room.ts';
 import server from '../src/worker.ts';
 
-export { MatchRoom } from '../src/match.ts';
 
 export class TestRoom extends GameRoom {
 	#writes = 0;
@@ -90,7 +91,50 @@ export class TestNight extends EventKeeper {
 	}
 }
 
+export class TestMatch extends MatchRoom {
+	#calls = 0;
+
+	/** As if this much time had passed. */
+	async pass(ms: number): Promise<void> {
+		const { kv } = this.ctx.storage;
+		const match = kv.get<Match>('match')!;
+		kv.put('match', { ...match, touched: match.touched - ms, corner: match.corner && { ...match.corner, until: match.corner.until - ms } });
+		for (const key of ['left:host', 'left:guest']) {
+			const left = kv.get<number>(key);
+			if (left) kv.put(key, left - ms);
+		}
+		const alarm = await this.ctx.storage.getAlarm();
+		if (alarm !== null) await this.ctx.storage.setAlarm(Math.max(Date.now(), alarm - ms));
+	}
+
+	trouble(times: number): void {
+		this.ctx.storage.kv.put('silent', times);
+	}
+
+	/** Counts the result, and then loses the answer. */
+	override async gameEnded(report: GameReport): Promise<void> {
+		this.#calls++;
+		await super.gameEnded(report);
+		const left = this.ctx.storage.kv.get<number>('silent') ?? 0;
+		if (left) this.ctx.storage.kv.put('silent', left - 1);
+		if (left) throw new Error('The answer got lost');
+	}
+
+	calls(): number {
+		return this.#calls;
+	}
+
+	kept(): number {
+		return [...this.ctx.storage.kv.list()].length;
+	}
+
+	restart(): void {
+		this.ctx.abort('restart');
+	}
+}
+
 interface TestEnv extends Env {
+	MATCHES: DurableObjectNamespace<TestMatch>;
 	GAMES: DurableObjectNamespace<TestRoom>;
 	NIGHTS: DurableObjectNamespace<TestNight>;
 }
@@ -103,6 +147,15 @@ export default {
 			if (action === 'start') return night.start(await request.json()).then((game) => Response.json(game), () => Response.json(null));
 			if (action === 'heard') return Response.json(await night.heard());
 			return Response.json(await night.trouble(action as 'fails' | 'silent', Number(value)));
+		}
+		if (door === 'match') {
+			const match = env.MATCHES.get(env.MATCHES.idFromName(id));
+			if (action === 'pass') return Response.json((await match.pass(Number(value))) ?? null);
+			if (action === 'silent') return Response.json((await match.trouble(Number(value))) ?? null);
+			if (action === 'calls') return Response.json(await match.calls());
+			if (action === 'kept') return Response.json(await match.kept());
+			await Promise.resolve(match.restart()).catch(() => {});
+			return Response.json(null);
 		}
 		if (door !== 'test') return server.fetch(request, env, ctx);
 		const room = env.GAMES.get(env.GAMES.idFromName(id));

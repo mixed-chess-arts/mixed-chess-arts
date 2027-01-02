@@ -6,5 +6,10 @@
 	"durable_objects": { "bindings": [{ "name": "GAMES", "class_name": "TestRoom" }, { "name": "NIGHTS", "class_name": "TestNight" }, { "name": "MATCHES", "class_name": "MatchRoom" }] },
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["TestRoom", "TestNight", "MatchRoom"] }],
 	"vars": { "SITES": "http://site.test https://*-preview.test" },
-	"ratelimits": [{ "name": "NEW_GAMES", "namespace_id": "1603", "simple": { "limit": 10000, "period": 60 } }]
+	"d1_databases": [{ "binding": "DB", "database_name": "mca-test", "database_id": "mca-test", "migrations_dir": "../migrations" }],
+	"ratelimits": [
+		{ "name": "NEW_GAMES", "namespace_id": "1603", "simple": { "limit": 10000, "period": 60 } },
+		{ "name": "COUNTS", "namespace_id": "1613", "simple": { "limit": 30, "period": 60 } },
+		{ "name": "KEY_TRIES", "namespace_id": "1623", "simple": { "limit": 5, "period": 60 } }
+	]
 }

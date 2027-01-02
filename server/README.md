@@ -46,6 +46,21 @@ Each prints a `database_id`. It is not a secret. Add it beside that `database_na
 
 If you change the shape of `Table`, games already being played must still open. Something that may be left out is fine. For anything else, raise its `version` and turn old ones into new ones in `room.ts`.
 
+## Anonymous counts
+
+`src/counts.ts` adds one to a daily total when a game starts or ends, or when someone has finished two, three or seven variants. `../src/lib/seven/counts.ts` has every name it accepts. It stores the day, the name and the total, and nothing about who it was.
+
+The page at `/counts` shows the totals to anyone with the key. Edward makes a long random one and sets it himself. Without one, nobody can see them:
+
+```bash
+npx wrangler secret put COUNTS_KEY --env preview
+npx wrangler secret put COUNTS_KEY --env=""
+```
+
+The table is in `migrations/0300_counts.sql`. Run it before updating the server.
+
+On your computer, run `npx wrangler d1 migrations apply DB --local --env local` once, and start the server with `npm run dev -- --var COUNTS_KEY:anything`.
+
 ## Nights and matches
 
 `NightRoom` and `MatchRoom` are empty until their sessions fill them in. Both extend `EventKeeper`:

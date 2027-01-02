@@ -53,6 +53,22 @@ Xiangqi Federation's Chinese rules are scanned pictures, so they were not checke
 | same position 3 times | 三次重复局面 | 三次重複局面 | 同一局面3回 | 3회 동형반복 | lặp lại 3 lần | L C V |
 | explosion | 爆炸 † | 爆炸 † | 爆発 † | 폭발 † | vụ nổ | W |
 
+## MCA matches
+
+Chosen for session 21, and not yet approved by Edward or checked by a fluent player.
+
+| English | 简体 | 繁體 | 日本語 | 한국어 | Tiếng Việt | Source |
+|---|---|---|---|---|---|---|
+| MCA match | MCA 对抗赛 † | MCA 對抗賽 † | MCAマッチ † | MCA 매치 † | Trận MCA † | |
+| round | 轮 † | 輪 † | ラウンド † | 라운드 † | hiệp † | |
+| ban | 禁用 † | 禁用 † | 禁止 † | 금지 † | cấm † | |
+| pick | 选择 † | 選擇 † | 選択 † | 선택 † | môn đã chọn † | |
+| reserve | 备用 † | 備用 † | 予備 † | 예비 종목 † | dự bị † | |
+| coin toss | 抛硬币 † | 擲硬幣 † | コイントス † | 동전 던지기 † | tung đồng xu † | |
+| replay | 重下 † | 重下 † | 指し直し † | 다시 두기 † | đấu lại † | |
+| last game | 最后一局 † | 最後一局 † | 最後の1局 † | 마지막 판 † | ván cuối † | |
+| claim the match | 领取胜利 † | 領取勝利 † | 勝ちを宣言する † | 승리 선언 † | nhận phần thắng † | |
+
 ## Western chess, antichess and atomic
 
 | English | 简体 | 繁體 | 日本語 | 한국어 | Tiếng Việt | Source |

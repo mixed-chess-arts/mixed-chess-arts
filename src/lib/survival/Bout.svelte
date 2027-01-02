@@ -71,7 +71,7 @@
 		</div>
 	{/snippet}
 	<p class="reminder">{text.reminders[variant]}</p>
-	<a href={to(`/${variant}`)}>{t.rules[variant].how}</a>
+	<a href={to(`/${variant}`)} target="_blank">{t.rules[variant].how}</a>
 	<div class="style"><StyleSwitch {variant} /></div>
 </GameScreen>
 

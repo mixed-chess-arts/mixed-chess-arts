@@ -32,6 +32,7 @@ const text = {
 		label: 'Link to your game',
 		copy: 'Copy link',
 		copied: 'Link copied.',
+		notCopied: 'Your browser did not allow copying.',
 		share: 'Share',
 		message: (variant: string) => `Play ${variant} with me.`,
 		waiting: 'Your game starts when your friend taps Play. You can close this page and open the link again on this device.'

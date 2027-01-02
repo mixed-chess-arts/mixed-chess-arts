@@ -3,11 +3,10 @@ import { timeLeft } from '#lib/games/clock.ts';
 import { snapshot, type Snapshot } from '#lib/play/snapshot.ts';
 import { janggiStart, type Swaps } from '#lib/rules/janggi.ts';
 import type { Game, Rules, Side, VariantId } from '#lib/rules/index.ts';
+import { otherSide } from '#lib/rules/types.ts';
 import type { Text } from '#lib/text/en.ts';
 import { Line } from './line.ts';
 import type { Answer, Ask, View } from './protocol.ts';
-
-const other = (side: Side): Side => (side === 'white' ? 'black' : 'white');
 
 /** How long to wait before asking if a silent opponent is still there. It doubles each time. */
 const firstQuestion = 60_000;
@@ -151,7 +150,7 @@ export class Seat {
 		clearTimeout(this.#question);
 		const view = this.view!;
 		if (view.waiting) return;
-		const theirTurn = !view.result && (view.choosing ?? this.#game!.turn()) === other(view.you);
+		const theirTurn = !view.result && (view.choosing ?? this.#game!.turn()) === otherSide(view.you);
 		if (!theirTurn && view.connected) {
 			this.#quiet = firstQuestion;
 			return;

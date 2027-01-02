@@ -13,7 +13,8 @@
 
 	let link = $state('');
 	let canShare = $state(false);
-	let copied = $state(false);
+	/** What came of copying. */
+	let news = $state('');
 	let box: HTMLInputElement;
 
 	onMount(() => {
@@ -22,13 +23,14 @@
 	});
 
 	async function copy() {
-		copied = false;
+		news = '';
 		box.select();
 		try {
 			await navigator.clipboard.writeText(link);
-			copied = true;
+			news = text.link.copied;
 		} catch {
 			// The link is selected now, so they can still copy it themselves.
+			news = text.link.notCopied;
 		}
 	}
 
@@ -49,7 +51,7 @@
 		<button type="button" class="action main" onclick={copy}>{text.link.copy}</button>
 		{#if canShare}<button type="button" class="action" onclick={share}>{text.link.share}</button>{/if}
 	</div>
-	<p role="status" class="copied">{copied ? text.link.copied : ''}</p>
+	<p role="status" class="copied">{news}</p>
 	<p>{text.link.waiting}</p>
 </div>
 

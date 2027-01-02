@@ -6,7 +6,7 @@
 import { afterMove, newClock, outOfTime, pause, runsOutAt, type Clock } from '#lib/games/clock.ts';
 import type { Rules } from '#lib/rules/index.ts';
 import { janggiStart, type Swaps } from '#lib/rules/janggi.ts';
-import type { Result, Side, VariantId } from '#lib/rules/types.ts';
+import { otherSide, type Result, type Side, type VariantId } from '#lib/rules/types.ts';
 import { times, type Ask, type Look, type Refusal, type Seat, type Time, type View } from './protocol.ts';
 
 const day = 24 * 60 * 60 * 1000;
@@ -39,8 +39,7 @@ export interface Outcome {
 	refused?: Refusal;
 }
 
-const other = (side: Side): Side => (side === 'white' ? 'black' : 'white');
-const sideOf = (table: Table, seat: Seat): Side => (seat === 'host' ? table.hostSide : other(table.hostSide));
+const sideOf = (table: Table, seat: Seat): Side => (seat === 'host' ? table.hostSide : otherSide(table.hostSide));
 
 function clockFor(time: Time): Clock | null {
 	const length = times[time];
@@ -63,7 +62,7 @@ export const newTable = (details: { variant: VariantId; time: Time; side: Side; 
 
 export const look = (table: Table): Look =>
 	table.secrets.guest === null
-		? { state: 'open', variant: table.variant, time: table.time, side: other(table.hostSide) }
+		? { state: 'open', variant: table.variant, time: table.time, side: otherSide(table.hostSide) }
 		: { state: 'full' };
 
 /** Whose secret it is, or null if it is nobody's. */
@@ -95,7 +94,7 @@ export const startOf = ({ variant, setup }: Table): string | undefined =>
 /** Ends the game if the side to move has run out of time. Call it before anything else. */
 export function settle(table: Table, now: number): Table {
 	const loser = !table.result && table.clock && outOfTime(table.clock, now);
-	return loser ? finish(table, { winner: other(loser), reason: 'time' }, now) : table;
+	return loser ? finish(table, { winner: otherSide(loser), reason: 'time' }, now) : table;
 }
 
 /** The clock stops too, so both players see the time that was left. */
@@ -136,7 +135,7 @@ export function ask(rules: Rules, before: Table, seat: Seat, wish: Exclude<Ask, 
 	}
 	if (table.result) return refuse('not-now');
 
-	if (wish.type === 'resign') return { table: finish(table, { winner: other(side), reason: 'resigned' }, now) };
+	if (wish.type === 'resign') return { table: finish(table, { winner: otherSide(side), reason: 'resigned' }, now) };
 
 	if (wish.type === 'setup') {
 		if (choosing(table) !== side) return refuse('not-now');
@@ -174,7 +173,7 @@ const nextRound = (table: Table, variant: VariantId, now: number): Table => ({
 	...table,
 	...fresh,
 	variant,
-	hostSide: other(table.hostSide),
+	hostSide: otherSide(table.hostSide),
 	round: table.round + 1,
 	clock: clockFor(table.time),
 	touched: now

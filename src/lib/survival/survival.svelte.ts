@@ -4,6 +4,7 @@ import { timeLeft } from '#lib/games/clock.ts';
 import { openRecord, RecordError } from '#lib/games/record.ts';
 import { snapshot, type Snapshot } from '#lib/play/snapshot.ts';
 import { loadRules, type Game, type Result, type Side, type VariantId } from '#lib/rules/index.ts';
+import { otherSide } from '#lib/rules/types.ts';
 import { forget, keep, recall } from '#lib/saving/index.ts';
 import type { Text } from '#lib/text/en.ts';
 import { ladder } from './ladder.ts';
@@ -20,8 +21,6 @@ const pace = (blast: boolean) => (blast ? 1600 : 800) + Math.random() * 400;
 /** Time for a piece to finish sliding before any heavy work starts. */
 const slide = 250;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-const other = (side: Side): Side => (side === 'white' ? 'black' : 'white');
 
 /** The game on the board. It stays there after it ends, until you tap to go on. */
 interface Table {
@@ -102,7 +101,7 @@ export class Survival {
 
 	resign(): void {
 		const { table } = this;
-		if (table && !table.result && this.run?.playing) this.#finish({ winner: other(table.side), reason: 'resigned' });
+		if (table && !table.result && this.run?.playing) this.#finish({ winner: otherSide(table.side), reason: 'resigned' });
 	}
 
 	/** Leaves a finished game, for the next challenger or the result. */
@@ -141,7 +140,7 @@ export class Survival {
 	async #sitDown(): Promise<void> {
 		const run = this.run!;
 		const { record, side } = run.playing!;
-		const level = record.players[other(side)];
+		const level = record.players[otherSide(side)];
 		const table: Table = { variant: record.variant, side, step: level.kind === 'computer' ? level.level : 1, round: run.bouts.length + 1, result: null };
 		this.#leaveTable();
 		this.table = table;
@@ -193,7 +192,7 @@ export class Survival {
 		if (!clock || !this.table) return false;
 		this.left = timeLeft(clock, this.table.side, Date.now());
 		if (!timeIsUp(this.run!, Date.now())) return false;
-		this.#finish({ winner: other(this.table.side), reason: 'time' });
+		this.#finish({ winner: otherSide(this.table.side), reason: 'time' });
 		return true;
 	}
 

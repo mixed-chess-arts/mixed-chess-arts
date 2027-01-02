@@ -8,6 +8,7 @@
 	import { forgetEngine, isCancelled, loadEngine, type Line } from '#lib/engine/index.ts';
 	import GameScreen from '#lib/play/GameScreen.svelte';
 	import type { Rules, Side } from '#lib/rules/index.ts';
+	import { otherSide } from '#lib/rules/types.ts';
 	import type { AnalysisText } from '#lib/text/analysis/en.ts';
 	import { number, words } from '#lib/text/index.ts';
 	import { pieceName } from '#lib/text/pieces.ts';
@@ -40,14 +41,13 @@
 	// The page makes a new component for each game, so these never change.
 	const { record } = untrack(() => explorer);
 	const variant: BoardVariant = record.variant;
-	const other = (side: Side): Side => (side === 'white' ? 'black' : 'white');
 
 	let orientation: Side = $state('white');
 	let clean = $state(false);
 	let statusBox: HTMLElement | undefined = $state.raw();
 	const now = $derived(explorer.now);
 	const pass = $derived(now.moves.find((move) => move.kind === 'pass'));
-	const first = $derived(explorer.at % 2 === 0 ? now.turn : other(now.turn));
+	const first = $derived(explorer.at % 2 === 0 ? now.turn : otherSide(now.turn));
 
 	/** Running out of time and resigning leave no mark on the board, so say so at the end of the game. */
 	const ended = $derived.by(() => {
@@ -268,7 +268,7 @@
 	<GameScreen {variant} {now} {orientation} {arrow} {intro} bind:statusBox onmove={(uci) => explorer.play(uci)}>
 		{#snippet actions()}
 			<Steps {text} at={explorer.at} last={explorer.moves.length} ongo={(at) => explorer.go(at)}>
-				<button type="button" class="flip" onclick={() => (orientation = other(orientation))}>{t.play.flip}</button>
+				<button type="button" class="flip" onclick={() => (orientation = otherSide(orientation))}>{t.play.flip}</button>
 			</Steps>
 			{#if variant === 'janggi' || explorer.branch !== null}
 				<div class="actions more">

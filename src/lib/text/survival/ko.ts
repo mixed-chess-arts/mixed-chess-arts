@@ -47,6 +47,7 @@ const text: SurvivalText = {
 	draws: (draws) => `무승부: ${draws}`,
 	share: '공유',
 	copied: '복사했습니다.',
+	notCopied: '브라우저가 복사를 허용하지 않았습니다.',
 	shareText: (score, mode, today) => `Mixed Chess Arts ${today ? '오늘의 서바이벌' : '서바이벌'}에서 ${score}명을 꺾었습니다. ${mode}.`,
 	look: '진 판 살펴보기',
 	again: '새로 도전',

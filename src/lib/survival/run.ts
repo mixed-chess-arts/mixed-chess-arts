@@ -5,7 +5,7 @@
  */
 import { afterMove, newClock, outOfTime, pause, resume, type Clock } from '#lib/games/clock.ts';
 import { readRecord, writeRecord, type GameRecord } from '#lib/games/record.ts';
-import { variantIds, type Side, type VariantId } from '#lib/rules/types.ts';
+import { otherSide, variantIds, type Side, type VariantId } from '#lib/rules/types.ts';
 import { ladder } from './ladder.ts';
 import { variantAt } from './order.ts';
 
@@ -49,8 +49,6 @@ export interface Run extends Choice {
 	lost: GameRecord | null;
 }
 
-const other = (side: Side): Side => (side === 'white' ? 'black' : 'white');
-
 /** The date in UTC, as `2027-01-02`. Everyone gets the same one at the same moment. */
 export const dateOf = (now: number): string => new Date(now).toISOString().slice(0, 10);
 
@@ -91,7 +89,7 @@ export const challenger = (run: Run): Challenger => ({
 export function startGame(run: Run, side: Side, start?: string): Run {
 	if (run.ended || run.playing) throw new Error('There is no game to start');
 	const { variant, step } = challenger(run);
-	const players = { [side]: { kind: 'person' }, [other(side)]: { kind: 'computer', level: step } } as GameRecord['players'];
+	const players = { [side]: { kind: 'person' }, [otherSide(side)]: { kind: 'computer', level: step } } as GameRecord['players'];
 	const record: GameRecord = { variant, ...(start === undefined ? {} : { start }), moves: [], result: null, players, from: 'survival' };
 	return { ...run, playing: { side, record, clock: run.timed ? newClock(5, 3) : null } };
 }
@@ -130,8 +128,8 @@ function changeClock(run: Run, change: (clock: Clock) => Clock): Run {
 /** The game is over, and `result` says how. A win adds one, a draw adds nothing, and a loss ends the run. */
 export function finish(run: Run, result: NonNullable<GameRecord['result']>): Run {
 	const { side, record } = current(run);
-	if (result.winner === other(side)) return { ...run, playing: null, ended: true, lost: { ...record, result } };
-	const opponent = record.players[other(side)];
+	if (result.winner === otherSide(side)) return { ...run, playing: null, ended: true, lost: { ...record, result } };
+	const opponent = record.players[otherSide(side)];
 	const step = opponent.kind === 'computer' ? opponent.level : 1;
 	const bout: Bout = { variant: record.variant, step, outcome: result.winner ? 'won' : 'drawn' };
 	return { ...run, playing: null, bouts: [...run.bouts, bout] };

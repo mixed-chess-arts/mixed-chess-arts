@@ -47,6 +47,7 @@ const text: SurvivalText = {
 	draws: (draws) => `Số ván hoà: ${draws}`,
 	share: 'Chia sẻ',
 	copied: 'Đã chép.',
+	notCopied: 'Trình duyệt không cho phép chép.',
 	shareText: (score, mode, today) => `Tôi đã thắng ${score} người trong phần Sinh tồn${today ? ' hôm nay' : ''} của Mixed Chess Arts. ${mode}.`,
 	look: 'Xem lại ván bạn thua',
 	again: 'Lượt đấu mới',

@@ -30,6 +30,7 @@ const text: ChallengeText = {
 		label: '対局のリンク',
 		copy: 'リンクをコピー',
 		copied: 'コピーしました。',
+		notCopied: 'ブラウザがコピーを許可しませんでした。',
 		share: '共有',
 		message: (variant) => `${variant}で対戦しよう。`,
 		waiting: '友だちが「対戦する」を押すと始まります。このページを閉じても、この端末で同じリンクを開けば戻れます。'

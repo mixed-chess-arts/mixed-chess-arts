@@ -110,6 +110,24 @@ for (const variant of Object.keys(names) as Variant[]) {
 	});
 }
 
+test('says so when the link can’t be copied, and selects it', async ({ browser }) => {
+	const page = await person(browser);
+	await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new DOMException('No', 'NotAllowedError')) } }));
+	const link = await makeLink(page, 'chess');
+	await button(page, 'Copy link').tap();
+	await expect(page.getByRole('status')).toHaveText('Your browser did not allow copying.');
+	expect(await page.getByRole('textbox').evaluate((box: HTMLInputElement) => box.value.slice(box.selectionStart!, box.selectionEnd!))).toBe(link);
+});
+
+for (const [name, path] of [['Janggi', '/janggi'], ['Atomic', '/atomic']]) {
+	test(`the page about ${name} leads to a game of it with a friend`, async ({ page }) => {
+		await page.goto(path);
+		await page.getByRole('main').getByRole('link', { name: 'Challenge a friend' }).first().tap();
+		await expect(page).toHaveURL(`/g/new?variant=${path.slice(1)}`);
+		await expect(page.getByRole('radio', { name, exact: true })).toBeChecked();
+	});
+}
+
 test('opening the link takes no seat, and a third person finds it full', async ({ browser }) => {
 	const host = await person(browser);
 	const link = await makeLink(host, 'shogi', '5 min + 3 sec');
@@ -259,9 +277,9 @@ test('every step fits a phone, is in its own language, and axe finds nothing wro
 	await expect(host.locator('.lost')).toBeVisible();
 	await both(host);
 	await guest.goBack();
-	await host.locator('.buttons button').last().tap();
+	await host.locator('.actions button').last().tap();
 	await expect(status(host)).toHaveClass(/over/);
-	await host.locator('.buttons button').last().tap();
+	await host.locator('.actions button').last().tap();
 	await host.locator('.variants button').first().tap();
 	await expect(host.locator('.offer')).toBeVisible();
 	await both(host);

@@ -107,7 +107,7 @@
 	}
 
 	main:not(.game, :has(:global(.number))) :global(h1) {
-		font-size: clamp(36px, 5vw, 68px);
+		font-size: clamp(32px, 5vw, 56px);
 		font-stretch: 118%;
 		line-height: 1;
 	}

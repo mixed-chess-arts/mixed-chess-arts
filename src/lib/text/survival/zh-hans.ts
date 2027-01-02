@@ -47,6 +47,7 @@ const text: SurvivalText = {
 	draws: (draws) => `和棋：${draws}`,
 	share: '分享',
 	copied: '已复制。',
+	notCopied: '浏览器不允许复制。',
 	shareText: (score, mode, today) => `我在 Mixed Chess Arts ${today ? '今日的生存模式' : '生存模式'}里击败了 ${score} 位挑战者。${mode}。`,
 	look: '看看你输掉的那一局',
 	again: '再来一次',

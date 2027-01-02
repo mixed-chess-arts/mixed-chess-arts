@@ -11,6 +11,7 @@ export const variantIds = [
 export type VariantId = (typeof variantIds)[number];
 
 export type Side = 'white' | 'black';
+export const otherSide = (side: Side): Side => (side === 'white' ? 'black' : 'white');
 
 /**
  * A legal move. `uci` is ffish's own name for it, and is what `Game.play` takes.

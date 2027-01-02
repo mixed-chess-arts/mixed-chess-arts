@@ -3,7 +3,7 @@
  * passed in, in milliseconds. Tests are quick that way, and the game server can use the same code.
  * Every function returns a new clock and leaves the old one as it was.
  */
-import type { Side } from '#lib/rules/types.ts';
+import { otherSide, type Side } from '#lib/rules/types.ts';
 
 export interface Clock {
 	/** Milliseconds added after each move. */
@@ -17,8 +17,6 @@ export interface Clock {
 	/** When `running` last started. Null while paused, or before the start. */
 	readonly since: number | null;
 }
-
-const other = (side: Side): Side => (side === 'white' ? 'black' : 'white');
 
 /** `newClock(5, 3)` is five minutes for each side, plus three seconds a move. */
 export const newClock = (minutes: number, bonusSeconds: number): Clock => ({
@@ -48,12 +46,12 @@ export const runsOutAt = (clock: Clock): number | null =>
  * nothing, so ask `outOfTime` first.
  */
 export function afterMove(clock: Clock, side: Side, now: number): Clock {
-	if (clock.running === other(side)) throw new Error(`It is not ${side}'s turn`);
+	if (clock.running === otherSide(side)) throw new Error(`It is not ${side}'s turn`);
 	if (outOfTime(clock, now)) return clock;
 	const moved = { ...clock.moved, [side]: true };
 	if (!moved.white || !moved.black) return { ...clock, moved };
 	const left = clock.running ? { ...clock.left, [side]: timeLeft(clock, side, now) + clock.bonus } : clock.left;
-	return { ...clock, moved, left, running: other(side), since: now };
+	return { ...clock, moved, left, running: otherSide(side), since: now };
 }
 
 /** Stops the time, such as when the page closes. Harmless if it has already stopped. */

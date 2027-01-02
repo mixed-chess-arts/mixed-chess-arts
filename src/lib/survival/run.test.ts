@@ -3,6 +3,7 @@ import { timeLeft } from '#lib/games/clock.ts';
 import { openRecord, recordOf } from '#lib/games/record.ts';
 import { janggiStart, variantIds, type Result, type Side } from '#lib/rules/index.ts';
 import { rules } from '#lib/rules/testing.ts';
+import { otherSide } from '#lib/rules/types.ts';
 import { ladder } from './ladder.ts';
 import {
 	beaten, bestOf, challenger, dateOf, finish, newRun, played, readBests, readRun, score, startClock, startGame, stop, stopClock, timeIsUp,
@@ -11,11 +12,10 @@ import {
 
 const all = { accepted: variantIds, timed: true };
 const relaxed = { ...all, timed: false };
-const other = (side: Side): Side => (side === 'white' ? 'black' : 'white');
 
 /** Plays one round without any moves. */
 function round(run: Run, outcome: 'win' | 'draw' | 'loss', side: Side = 'white'): Run {
-	const result: Result = { winner: outcome === 'draw' ? null : outcome === 'win' ? side : other(side), reason: outcome === 'draw' ? 'repetition' : 'checkmate' };
+	const result: Result = { winner: outcome === 'draw' ? null : outcome === 'win' ? side : otherSide(side), reason: outcome === 'draw' ? 'repetition' : 'checkmate' };
 	return finish(startGame(run, side), result);
 }
 

@@ -11,6 +11,7 @@
 	import { boardPictures, type BoardVariant } from '#lib/board/shapes.ts';
 	import { charactersFor } from '#lib/board/style.svelte.ts';
 	import type { Move, Result, Side } from '#lib/rules/index.ts';
+	import { otherSide } from '#lib/rules/types.ts';
 	import { number, words } from '#lib/text/index.ts';
 	import { pieceName } from '#lib/text/pieces.ts';
 	import type { Snapshot } from './snapshot.ts';
@@ -47,7 +48,6 @@
 	}: Props = $props();
 
 	const pictures = $derived(Object.entries(boardPictures(variant, 'white', charactersFor(variant))).map(([name, value]) => `${name}:${value}`).join(';'));
-	const other = (side: Side): Side => (side === 'white' ? 'black' : 'white');
 
 	const ending: Result | null = $derived(now?.status.over ? now.status : result);
 	const over = $derived(!!now && !!ending);
@@ -71,7 +71,7 @@
 		if (mustCapture) return t.play.mustCapture;
 		if (facing) return t.play.facing;
 		if (status.check) return t.play.check(variant);
-		return lastMove?.kind === 'pass' ? t.play.passed(other(turn)) : '';
+		return lastMove?.kind === 'pass' ? t.play.passed(otherSide(turn)) : '';
 	});
 </script>
 

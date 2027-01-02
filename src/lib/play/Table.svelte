@@ -7,6 +7,7 @@
 	import { forgetEngine, isCancelled, levelsFor, loadEngine, pickMove } from '#lib/engine/index.ts';
 	import { keep, recall } from '#lib/saving/index.ts';
 	import { janggiStart, loadRules, type Game, type Side } from '#lib/rules/index.ts';
+	import { otherSide } from '#lib/rules/types.ts';
 	import { words } from '#lib/text/index.ts';
 	import GameScreen from './GameScreen.svelte';
 	import { Match } from './match.svelte.ts';
@@ -117,7 +118,7 @@
 	function swapSides() {
 		if (!match?.computer || !mayRestart(match)) return;
 		orientation = match.computer;
-		match.restart(other(match.computer));
+		match.restart(otherSide(match.computer));
 	}
 
 	function mayRestart({ now }: Match): boolean {
@@ -130,7 +131,7 @@
 	/** Left and right are as you see them, so they trade places when the board turns. */
 	const swapButtons = $derived.by(() => {
 		if (!choosing) return [];
-		const sides: Side[] = computer && match?.computer ? [other(match.computer)] : ['white', 'black'];
+		const sides: Side[] = computer && match?.computer ? [otherSide(match.computer)] : ['white', 'black'];
 		const ends = orientation === 'white' ? (['a', 'i'] as const) : (['i', 'a'] as const);
 		return sides.flatMap((side) =>
 			ends.map((end, index) => ({ side, end, label: t.play.swap(computer ? null : side, index === 0 ? 'left' : 'right') }))
@@ -143,8 +144,6 @@
 	}
 
 	const pass = $derived(match?.now.moves.find((move) => move.kind === 'pass'));
-
-	const other = (side: Side): Side => (side === 'white' ? 'black' : 'white');
 
 	/** What only this page knows. Otherwise the screen says whose turn it is, or who won. */
 	const headline = $derived.by(() => {
@@ -194,7 +193,7 @@
 					<button type="button" aria-disabled={!pass} onclick={() => pass && match?.play(pass.uci)}>{t.play.pass}</button>
 				{/if}
 				{#if !computer}
-					<button type="button" disabled={!match} onclick={() => (orientation = other(orientation))}>
+					<button type="button" disabled={!match} onclick={() => (orientation = otherSide(orientation))}>
 						{t.play.flip}
 					</button>
 				{/if}

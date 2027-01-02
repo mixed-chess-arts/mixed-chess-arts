@@ -6,8 +6,8 @@ import { janggiStart, type Swaps } from '#lib/rules/janggi.ts';
 import type { Game, Rules, Side, VariantId } from '#lib/rules/index.ts';
 import { otherSide } from '#lib/rules/types.ts';
 import type { Text } from '#lib/text/en.ts';
-import { countOnce, Line } from './line.ts';
-import type { Answer, Ask, View } from './protocol.ts';
+import { countOnce, Line, lookAt } from './line.ts';
+import { protocolName, type Answer, type Ask, type View } from './protocol.ts';
 
 /** How long to wait before asking if a silent opponent is still there. It doubles each time. */
 const firstQuestion = 60_000;
@@ -23,7 +23,7 @@ export class Seat {
 	readonly #text: Text;
 	readonly #rules: Rules;
 	readonly #id: string;
-	readonly #line: Line;
+	readonly #line: Line<Ask, Answer>;
 	#game: Game | undefined;
 	/** Which game `#game` is, to notice a rematch or a new setup. */
 	#playing = '';
@@ -36,6 +36,7 @@ export class Seat {
 	#question: ReturnType<typeof setTimeout> | undefined;
 	#quiet = firstQuestion;
 	#ticking: ReturnType<typeof setInterval> | undefined;
+	#closed = false;
 
 	/** The last thing the server said. Undefined until it has. */
 	view: View | undefined = $state.raw();
@@ -52,9 +53,10 @@ export class Seat {
 		this.#text = text;
 		this.#rules = rules;
 		this.#id = id;
-		this.#line = new Line(id, secret, {
+		this.#line = new Line(`/games/${id}/play`, [protocolName, secret], {
 			answer: (answer, fresh) => this.#hear(answer, fresh),
-			online: (online) => (this.online = online)
+			online: (online) => (this.online = online),
+			failed: () => void this.#checkGone()
 		});
 	}
 
@@ -76,11 +78,18 @@ export class Seat {
 	again = (variant: VariantId): void => this.#ask({ type: 'again', variant });
 
 	dispose(): void {
+		this.#closed = true;
 		this.#line.close();
 		clearTimeout(this.#question);
 		clearInterval(this.#ticking);
 		this.#game?.dispose();
 		this.#game = undefined;
+	}
+
+	/** The game may have been deleted. */
+	async #checkGone(): Promise<void> {
+		const look = await lookAt(this.#id).catch(() => null); // no connection at all
+		if (look?.state === 'gone' && !this.#closed) this.#hear({ type: 'bye', why: 'gone' }, false);
 	}
 
 	#ask(wish: { type: 'resign' } | { type: 'setup'; swaps: Swaps } | { type: 'again'; variant: VariantId }): void {

@@ -1,6 +1,6 @@
 /** How a page reaches the game server. Call these in the browser only. */
 import { keep, recall, forget } from '#lib/saving/index.ts';
-import { ping, pingEvery, pong, protocolName, type Answer, type Ask, type Look, type NewGame } from './protocol.ts';
+import { ping, pingEvery, pong, type Look, type NewGame } from './protocol.ts';
 
 /** Someone made too many games in a minute. */
 export class TooMany extends Error {}
@@ -33,10 +33,12 @@ export function countOnce(id: string, round: number): boolean {
 }
 export const forgetSecret = (id: string): boolean => forget(key(id));
 
-interface Handlers {
+interface Handlers<Answer> {
 	/** `fresh` is true for the first answer after connecting. */
 	answer: (answer: Answer, fresh: boolean) => void;
 	online: (online: boolean) => void;
+	/** Could not connect. A browser doesn't say why, so this may ask whether what it connects to was deleted. */
+	failed: () => void;
 }
 
 /** How long to wait for a reply to a ping before giving up on the connection. */
@@ -47,11 +49,10 @@ const longestWait = 10_000;
  * A connection that mends itself. Phones drop connections without a word, such as when the screen locks,
  * so it pings, and tries again as soon as the page is back or the network returns.
  */
-export class Line {
-	readonly #id: string;
+export class Line<Ask, Answer> {
 	readonly #address: string;
-	readonly #secret: string;
-	readonly #on: Handlers;
+	readonly #protocols: string[];
+	readonly #on: Handlers<Answer>;
 	#socket: WebSocket | undefined;
 	#fresh = true;
 	#failures = 0;
@@ -60,10 +61,10 @@ export class Line {
 	readonly #pings: ReturnType<typeof setInterval>;
 	readonly #stop = new AbortController();
 
-	constructor(id: string, secret: string, on: Handlers) {
-		this.#id = id;
-		this.#address = `${__GAME_SERVER__.replace(/^http/, 'ws')}/games/${id}/play`;
-		this.#secret = secret;
+	/** `path` is on the game server. `protocols` has the name of what they speak, and then the secret if there is one. */
+	constructor(path: string, protocols: string[], on: Handlers<Answer>) {
+		this.#address = __GAME_SERVER__.replace(/^http/, 'ws') + path;
+		this.#protocols = protocols;
 		this.#on = on;
 		this.#pings = setInterval(() => this.#check(), pingEvery);
 		const { signal } = this.#stop;
@@ -88,7 +89,7 @@ export class Line {
 
 	#connect(): void {
 		this.#drop();
-		const socket = new WebSocket(this.#address, [protocolName, this.#secret]);
+		const socket = new WebSocket(this.#address, this.#protocols);
 		this.#socket = socket;
 		this.#fresh = true;
 		const { signal } = this.#stop;
@@ -121,19 +122,11 @@ export class Line {
 	}
 
 	#lost(): void {
-		if (this.#fresh) this.#checkGone();
+		if (this.#fresh) this.#on.failed();
 		this.#drop();
 		this.#on.online(false);
 		// Half a second, then twice as long each time.
 		this.#retry = setTimeout(() => this.#connect(), Math.min(500 * 2 ** this.#failures++, longestWait));
-	}
-
-	/** A browser doesn't say why it could not connect, so ask if the game has been deleted. */
-	#checkGone(): void {
-		lookAt(this.#id).then(
-			({ state }) => state === 'gone' && !this.#stop.signal.aborted && this.#on.answer({ type: 'bye', why: 'gone' }, false),
-			() => {} // no connection at all
-		);
 	}
 
 	#drop(): void {

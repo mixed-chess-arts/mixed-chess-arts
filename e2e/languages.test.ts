@@ -8,7 +8,7 @@ test.skip(!process.env.TEST_LANGUAGE, 'needs a build with TEST_LANGUAGE');
 const variants = ['atomic', 'antichess', 'chess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'];
 const paths = ['/', '/variants', '/puzzle', '/licences', '/privacy', '/terms', ...variants.flatMap((id) => [`/${id}`, `/play/${id}`, `/play/${id}/friend`])];
 /** Not in search engines, so they don't name their other versions. */
-const hidden = ['/survival', '/analysis', '/g/some-id'];
+const hidden = ['/survival', '/analysis', '/g/some-id', '/night', '/night/some-id', '/night/some-id/host'];
 const fake = (path: string) => `/en-xa${path === '/' ? '' : path}`;
 
 test.beforeEach(({ context }) =>

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('pages send the security headers, and only pages with the engine get its two', async ({ request }) => {
-	for (const path of ['/', '/atomic', '/g/some-id', '/ja/g/some-id', '/play/atomic', '/survival', '/analysis', '/ja/survival', '/ja/analysis']) {
+	for (const path of ['/', '/atomic', '/g/some-id', '/ja/g/some-id', '/night', '/night/host', '/night/some-id', '/night/some-id/screen', '/ja/night/some-id/host', '/play/atomic', '/survival', '/analysis', '/ja/survival', '/ja/analysis']) {
 		const headers = (await request.get(path)).headers();
 		expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
 		expect(headers['x-content-type-options']).toBe('nosniff');

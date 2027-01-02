@@ -112,12 +112,24 @@ test('YouTube hears nothing until someone plays the video, with a tap or the key
 	expect(outside).toEqual(['https://www.youtube-nocookie.com/embed/qcFH-f9Llu4?autoplay=1&rel=0']);
 });
 
-for (const [lang, id, name] of [['zh-hans', 'UgG0JylhZC8', /^视频/], ['zh-hant', 'UgG0JylhZC8', /簡體中文/], ['ja', 'eRP8hnxZQag', /^動画/], ['ko', 'KBQlbqDzUWs', /^영상/], ['vi', 'qcFH-f9Llu4', /tiếng Anh/]] as const) {
+for (const [lang, id, name] of [['zh-hans', 'UgG0JylhZC8', /^视频/], ['zh-hant', 'UgG0JylhZC8', /簡體中文/], ['ja', 'eRP8hnxZQag', /^動画/], ['ko', 'KBQlbqDzUWs', /^영상/], ['vi', '7mYEHJnfLCQ', /^Video: luật cờ tướng/]] as const) {
 	test(`the xiangqi video suits /${lang}`, async ({ page }) => {
 		await page.goto(`/${lang}/xiangqi`);
 		await expect(page.getByRole('link', { name })).toHaveAttribute('href', `https://www.youtube.com/watch?v=${id}`);
 	});
 }
+
+const vietnamese = { xiangqi: '7mYEHJnfLCQ', shogi: 'EBSbWt-5Qvk', janggi: 'THiWBTcbDIc', chess: 'eOXCWn9aGFE', antichess: 'HbuRqTZ4Bew', atomic: 'nHh8VglrzT8', chaturanga: '5kPFCv0u7kI' };
+test('each Vietnamese rules page has its own video and picture', async ({ page }) => {
+	for (const [variant, id] of Object.entries(vietnamese)) {
+		await page.goto(`/vi/${variant}`);
+		const video = page.getByRole('link', { name: /^Video: luật/ });
+		await expect(video).toHaveAttribute('href', `https://www.youtube.com/watch?v=${id}`);
+		await expect(video.locator('img')).toHaveAttribute('src', new RegExp(`/${variant}\\.vi\\.`));
+		await video.scrollIntoViewIfNeeded();
+		await expect.poll(() => video.locator('img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(800);
+	}
+});
 
 for (const path of ['/', '/variants', '/atomic', '/puzzle', '/play/atomic', '/play/atomic/friend']) {
 	test(`${path} fits 360 px, uses Archivo and links to the Discord and the source`, async ({ page }) => {

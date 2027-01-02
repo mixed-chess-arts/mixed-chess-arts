@@ -3,6 +3,7 @@ import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import type { Connect } from 'vite';
 import { defineConfig, type Plugin } from 'vitest/config';
+import { live } from './src/lib/site/switches.ts';
 
 /** Reads static/_headers: an address, where `*` is anything and `:name` is one part, then its headers on indented lines. */
 function readHeaders(): { path: string; headers: [name: string, value: string][] }[] {
@@ -97,8 +98,8 @@ export default defineConfig(({ command }) => ({
 				mode: 'hash',
 				directives: {
 					'default-src': ['self'],
-					// The game server, for pages and for WebSockets.
-					'connect-src': ['self', gameServer, gameServer.replace(/^http/, 'ws')] as ('self' | `https://${string}.${string}`)[],
+					// The game server, for pages and for WebSockets. Lichess is for the passport. The privacy policy lists every address here.
+					'connect-src': ['self', gameServer, gameServer.replace(/^http/, 'ws'), ...(live.seven || allOn(command === 'serve') ? ['https://lichess.org'] : [])] as ('self' | `https://${string}.${string}`)[],
 					// For ffish and the engine, which are WebAssembly. scripts/patch-ffish.mjs removes ffish's need for 'unsafe-eval'.
 					'script-src': ['self', 'wasm-unsafe-eval'],
 					// Boards set their size and pictures in style attributes, which can't have a hash.

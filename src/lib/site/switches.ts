@@ -8,9 +8,9 @@ import { error } from '@sveltejs/kit';
  *     export const load: PageLoad = () => needs('night');
  *
  * Both lines are needed. The first leaves the page out of the build, and the second stops 404.html, which
- * can open any address, from showing it anyway.
+ * can open any address, from showing it anyway. vite.config.ts reads this list too, for the content policy.
  */
-const live = {
+export const live = {
 	night: false,
 	match: false,
 	/** The badge, the passport and the anonymous counts. */

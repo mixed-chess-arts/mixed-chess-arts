@@ -660,7 +660,8 @@ const rules = {
 export const en = {
 	siteName: 'Mixed Chess Arts',
 
-	nav: { skip: 'Skip to the main part', label: 'Main', variants: 'Variants', puzzle: 'Puzzle', discord: 'Discord' },
+	/** `more` opens the rest of the menu on a small screen. */
+	nav: { skip: 'Skip to the main part', label: 'Main', variants: 'Variants', puzzle: 'Puzzle', survival: 'Survival', friend: 'Challenge a friend', analysis: 'Analysis board', discord: 'Discord', more: 'More' },
 
 	footer: {
 		title: 'Join the Discord',
@@ -723,7 +724,13 @@ export const en = {
 		pitch: 'You know this one. Now try one you don’t.',
 		full: 'Play a full game',
 		about: 'Pick your best variant, then survive theirs. Mixed Chess Arts puts players from different chess traditions in one match.',
-		discord: 'Join the Discord'
+		discord: 'Join the Discord',
+		/** Under the names in the menu. */
+		features: {
+			survival: { teaser: 'Beat one computer opponent after another, and see how long you last.', go: 'Start a run' },
+			friend: { teaser: 'Send a link and play someone on their own device.', go: 'Make a link' },
+			analysis: { teaser: 'Step through a game and see what else could have happened.', go: 'Open the board' }
+		}
 	},
 
 	puzzle: {

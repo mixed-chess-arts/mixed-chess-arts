@@ -631,7 +631,7 @@ const rules: Text['rules'] = {
 const text: Text = {
 	siteName: 'Mixed Chess Arts',
 
-	nav: { skip: '跳到主要內容', label: '主選單', variants: '棋種', puzzle: '謎題', discord: 'Discord' },
+	nav: { skip: '跳到主要內容', label: '主選單', variants: '棋種', puzzle: '謎題', survival: '生存模式', friend: '挑戰朋友', analysis: '分析棋盤', discord: 'Discord', more: '更多' },
 
 	footer: {
 		title: '加入 Discord',
@@ -690,7 +690,12 @@ const text: Text = {
 		pitch: '這種棋你會。現在試試沒玩過的。',
 		full: '下一整局',
 		about: '挑出你最拿手的棋種，再撐過對手的。Mixed Chess Arts 讓不同棋類的高手在同一場比賽裡較量。',
-		discord: '加入 Discord'
+		discord: '加入 Discord',
+		features: {
+			survival: { teaser: '接連對戰電腦，看看你能撐多久。', go: '開始挑戰' },
+			friend: { teaser: '傳個連結，和朋友各用自己的裝置對戰。', go: '產生連結' },
+			analysis: { teaser: '一步步回顧對局，看看還有什麼別的走法。', go: '開啟分析棋盤' }
+		}
 	},
 
 	puzzle: {

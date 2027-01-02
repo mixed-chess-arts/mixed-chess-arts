@@ -632,7 +632,7 @@ const rules: Text['rules'] = {
 const text: Text = {
 	siteName: 'Mixed Chess Arts',
 
-	nav: { skip: 'Đến phần nội dung chính', label: 'Menu chính', variants: 'Môn cờ', puzzle: 'Câu đố', discord: 'Discord' },
+	nav: { skip: 'Đến phần nội dung chính', label: 'Menu chính', variants: 'Môn cờ', puzzle: 'Câu đố', survival: 'Sinh tồn', friend: 'Thách đấu bạn bè', analysis: 'Bàn phân tích', discord: 'Discord', more: 'Thêm' },
 
 	footer: {
 		title: 'Tham gia Discord',
@@ -691,7 +691,12 @@ const text: Text = {
 		pitch: 'Môn này bạn biết rồi. Giờ hãy thử môn bạn chưa biết.',
 		full: 'Chơi cả ván',
 		about: 'Chọn môn cờ bạn giỏi nhất, rồi trụ vững ở môn của đối thủ. Mixed Chess Arts đưa kỳ thủ từ nhiều truyền thống cờ vào cùng một trận đấu.',
-		discord: 'Tham gia Discord'
+		discord: 'Tham gia Discord',
+		features: {
+			survival: { teaser: 'Đấu với máy hết ván này đến ván khác, xem bạn trụ được bao lâu.', go: 'Bắt đầu chơi' },
+			friend: { teaser: 'Gửi liên kết và chơi với bạn, mỗi người một máy.', go: 'Tạo liên kết' },
+			analysis: { teaser: 'Xem lại ván cờ từng nước và thử những nước khác.', go: 'Mở bàn phân tích' }
+		}
 	},
 
 	puzzle: {

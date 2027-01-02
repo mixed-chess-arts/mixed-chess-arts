@@ -41,7 +41,9 @@ test('the rules page shows seven pictures and leads to both boards', async ({ pa
 	await page.getByRole('link', { name: 'How atomic works' }).tap();
 	await expect(page).toHaveURL('/atomic');
 	await expect(page.getByRole('img', { name: /./ }).filter({ has: page.locator('svg') })).toHaveCount(7);
+	await page.getByRole('button', { name: 'Menu' }).tap();
 	await expect(page.getByRole('link', { name: 'Variants', exact: true })).toHaveAttribute('aria-current', 'true');
+	await page.keyboard.press('Escape');
 
 	await page.getByRole('link', { name: 'Play a friend on one screen' }).first().tap();
 	await expect(status(page)).toContainText('White to move.');
@@ -108,19 +110,23 @@ test('from the home page to any variant through the Variants page', async ({ pag
 	await page.goto('/');
 	await page.getByRole('link', { name: 'See the variants' }).tap();
 	await expect(page).toHaveURL('/variants');
+	await page.getByRole('button', { name: 'Menu' }).tap();
 	await expect(page.getByRole('link', { name: 'Variants', exact: true })).toHaveAttribute('aria-current', 'page');
+	await page.keyboard.press('Escape');
 	const names = ['Atomic', 'Antichess', 'Western chess', 'Chaturanga', 'Xiangqi', 'Janggi', 'Shogi'];
 	await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText(names);
 
 	await page.getByRole('link', { name: 'Play chaturanga' }).tap();
 	await expect(status(page)).toContainText('Your move.');
 	expect(await page.evaluate(() => crossOriginIsolated)).toBe(true);
+	await page.getByRole('button', { name: 'Menu' }).tap();
 	await page.getByRole('link', { name: 'Variants', exact: true }).tap();
 	await expect(page).toHaveURL('/variants');
 
 	// One rules page straight to another, without a full load in between.
 	await page.getByRole('link', { name: 'How antichess works' }).tap();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Antichess');
+	await page.getByRole('button', { name: 'Menu' }).tap();
 	await page.getByRole('link', { name: 'Variants', exact: true }).tap();
 	await page.getByRole('link', { name: 'How Western chess works' }).tap();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Western chess');

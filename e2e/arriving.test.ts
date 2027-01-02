@@ -44,6 +44,7 @@ test('the way back to English is at the top, and is remembered', async ({ page }
 	await asksFor(page, 'ja');
 	await page.goto('/');
 	await expect(page).toHaveURL('/ja');
+	await page.getByRole('banner').getByRole('button', { name: 'メニュー' }).tap();
 	await page.getByRole('banner').getByRole('link', { name: 'English' }).tap();
 	await expect(page).toHaveURL('/');
 	await page.goto('about:blank');

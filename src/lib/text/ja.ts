@@ -634,7 +634,7 @@ const rules: Text['rules'] = {
 const text: Text = {
 	siteName: 'Mixed Chess Arts',
 
-	nav: { skip: '本文へ移動', label: 'メニュー', variants: '種目', puzzle: '問題', survival: 'サバイバル', friend: '友だちに挑戦', analysis: '検討ボード', discord: 'Discord', more: 'その他' },
+	nav: { skip: '本文へ移動', label: 'メニュー', variants: '種目', puzzle: '問題', survival: 'サバイバル', friend: '友だちに挑戦', analysis: '検討ボード', discord: 'Discord', menu: 'メニュー' },
 
 	footer: {
 		title: 'Discord に参加',

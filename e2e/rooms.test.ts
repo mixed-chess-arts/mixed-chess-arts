@@ -1,7 +1,8 @@
+import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 // How you get to challenge games, survival and analysis, and who else may. Each has tests of its own.
-const button = (page: Page) => page.getByRole('banner').getByRole('button', { name: 'More' });
+const button = (page: Page) => page.getByRole('banner').getByRole('button', { name: 'Menu' });
 const link = (page: Page, name: string) => page.getByRole('banner').getByRole('link', { name, exact: true });
 const features = [['Survival', '/survival'], ['Challenge a friend', '/g/new'], ['Analysis board', '/analysis']];
 
@@ -58,32 +59,46 @@ test('each one is a tap away on the home page', async ({ page }) => {
 	}
 });
 
-test('on a phone, More opens the rest of the menu, and closes again', async ({ page }) => {
+const all = ['Variants', 'Puzzle', 'Survival', 'Challenge a friend', 'Analysis board', 'Discord'];
+
+test('on a phone, the menu button holds every link, and closes again', async ({ page }) => {
 	await page.goto('/');
 	await expect(page.locator('cg-board piece').first()).toBeVisible();
-	await expect(link(page, 'Survival')).toBeHidden();
+	for (const name of all) await expect(link(page, name)).toBeHidden();
+	const { width, height } = (await button(page).boundingBox())!;
+	expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
 	await button(page).tap();
-	await expect(button(page)).toHaveAttribute('aria-expanded', 'true');
-	for (const name of ['Survival', 'Challenge a friend', 'Analysis board', 'Discord']) {
+	for (const name of all) {
 		const box = (await link(page, name).boundingBox())!;
 		expect(box.height).toBeGreaterThanOrEqual(44);
 		expect(box.x).toBeGreaterThanOrEqual(0);
 		expect(box.x + box.width).toBeLessThanOrEqual(360);
 	}
-	await page.touchscreen.tap(20, 300);
+	const { violations } = await new AxeBuilder({ page }).analyze();
+	expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`)).toEqual([]);
+	await button(page).tap();
 	await expect(link(page, 'Survival')).toBeHidden();
+	// On the heading, and on the board, which keeps touches to itself.
+	for (const y of [75, 300]) {
+		await button(page).tap();
+		await expect(link(page, 'Survival')).toBeVisible();
+		await page.touchscreen.tap(20, y);
+		await expect(link(page, 'Survival')).toBeHidden();
+	}
 
 	// With keys alone.
 	await button(page).focus();
 	await page.keyboard.press('Enter');
 	await page.keyboard.press('Tab');
-	await expect(link(page, 'Survival')).toBeFocused();
+	await expect(link(page, 'Variants')).toBeFocused();
 	await page.keyboard.press('Escape');
-	await expect(link(page, 'Survival')).toBeHidden();
+	await expect(link(page, 'Variants')).toBeHidden();
 	await expect(button(page)).toBeFocused();
 	await page.keyboard.press('Enter');
-	for (let n = 0; n < 5; n++) await page.keyboard.press('Tab');
-	await expect(link(page, 'Survival')).toBeHidden();
+	for (let n = 0; n < all.length; n++) await page.keyboard.press('Tab');
+	await expect(link(page, 'Discord')).toBeFocused();
+	await page.keyboard.press('Tab');
+	await expect(link(page, 'Discord')).toBeHidden();
 
 	await button(page).tap();
 	await link(page, 'Challenge a friend').tap();
@@ -91,31 +106,60 @@ test('on a phone, More opens the rest of the menu, and closes again', async ({ p
 	await expect(link(page, 'Survival')).toBeHidden();
 });
 
+test('on a small screen, Variants has no list of its own, even for a mouse', async ({ page }) => {
+	await page.setViewportSize({ width: 800, height: 700 });
+	await page.goto('/puzzle');
+	await expect(page.locator('cg-board piece').first()).toBeVisible();
+	await button(page).click();
+	await link(page, 'Variants').hover();
+	await page.waitForTimeout(200);
+	await expect(page.getByRole('banner').getByRole('listitem')).toHaveCount(0);
+	await link(page, 'Variants').click();
+	await expect(page).toHaveURL('/variants');
+	await expect(link(page, 'Puzzle')).toBeHidden();
+});
+
+test('the menu works before the page’s code has loaded', async ({ browser }) => {
+	const context = await browser.newContext({ javaScriptEnabled: false });
+	const page = await context.newPage();
+	await page.goto('/variants');
+	await button(page).tap();
+	await link(page, 'Puzzle').tap();
+	await expect(page).toHaveURL('/puzzle');
+	await context.close();
+});
+
 // The longest words are in the made-up language.
 for (const lang of ['', '/en-xa', '/zh-hans', '/zh-hant', '/ja', '/ko', '/vi']) {
 	test(`the menu is one row on a wide screen and fits every width in ${lang || 'English'}`, async ({ page }) => {
 		await page.goto(`${lang}/variants`);
-		const more = page.locator('header .more button');
+		const folded = page.locator('header nav button');
+		const menu = page.locator('#menu');
 		const width = () => page.evaluate(() => document.documentElement.scrollWidth);
 		for (const size of [1000, 1360]) {
 			await page.setViewportSize({ width: size, height: 800 });
-			await expect(more).toBeHidden();
-			const tops = await page.locator('header nav a').evaluateAll((links) => links.map((each) => each.getBoundingClientRect().top));
+			await expect(folded).toBeHidden();
+			const tops = await menu.locator('a').evaluateAll((links) => links.map((each) => each.getBoundingClientRect().top));
 			expect(tops.length).toBeGreaterThanOrEqual(6);
 			if (lang !== '/en-xa') expect(new Set(tops).size, `rows at ${size} px`).toBe(1);
 			expect(await width()).toBe(size);
 		}
-		for (const size of [320, 360, 999]) {
+		for (const size of [320, 360, 599, 600, 999]) {
 			await page.setViewportSize({ width: size, height: 800 });
-			if ((await more.getAttribute('aria-expanded')) === 'false') await more.click();
-			await expect(page.locator('#more a').first()).toBeVisible();
+			await expect(folded).toBeVisible();
+			if (!(await menu.isVisible())) await folded.click();
+			await expect(menu).toBeVisible();
 			expect(await width(), `width at ${size} px`).toBe(size);
-			const box = (await page.locator('#more').boundingBox())!;
+			const box = (await menu.boundingBox())!;
 			expect(box.x, `list at ${size} px`).toBeGreaterThanOrEqual(0);
+			expect(box.x + box.width, `list at ${size} px`).toBeLessThanOrEqual(size);
+			const header = (await page.locator('header').boundingBox())!;
+			expect(header.height, `header at ${size} px`).toBeLessThan(size < 600 ? 60 : 84);
+			expect(Math.abs(box.y - header.height), `gap at ${size} px`).toBeLessThanOrEqual(1);
 		}
-		if (lang !== '/en-xa') {
-			await page.setViewportSize({ width: 360, height: 640 });
-			expect((await page.locator('header').boundingBox())!.height).toBeLessThan(70);
-		}
+		// Left open, it goes back into the row.
+		await page.setViewportSize({ width: 1360, height: 800 });
+		await expect(folded).toBeHidden();
+		await expect.poll(async () => (await menu.boundingBox())!.height).toBeLessThan(100);
 	});
 }

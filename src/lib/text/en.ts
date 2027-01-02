@@ -660,8 +660,8 @@ const rules = {
 export const en = {
 	siteName: 'Mixed Chess Arts',
 
-	/** `more` opens the rest of the menu on a small screen. */
-	nav: { skip: 'Skip to the main part', label: 'Main', variants: 'Variants', puzzle: 'Puzzle', survival: 'Survival', friend: 'Challenge a friend', analysis: 'Analysis board', discord: 'Discord', more: 'More' },
+	/** `menu` is the button that opens all of these on a small screen. */
+	nav: { skip: 'Skip to the main part', label: 'Main', variants: 'Variants', puzzle: 'Puzzle', survival: 'Survival', friend: 'Challenge a friend', analysis: 'Analysis board', discord: 'Discord', menu: 'Menu' },
 
 	footer: {
 		title: 'Join the Discord',

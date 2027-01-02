@@ -632,7 +632,7 @@ const rules: Text['rules'] = {
 const text: Text = {
 	siteName: 'Mixed Chess Arts',
 
-	nav: { skip: 'Đến phần nội dung chính', label: 'Menu chính', variants: 'Môn cờ', puzzle: 'Câu đố', survival: 'Sinh tồn', friend: 'Thách đấu bạn bè', analysis: 'Bàn phân tích', discord: 'Discord', more: 'Thêm' },
+	nav: { skip: 'Đến phần nội dung chính', label: 'Menu chính', variants: 'Môn cờ', puzzle: 'Câu đố', survival: 'Sinh tồn', friend: 'Thách đấu bạn bè', analysis: 'Bàn phân tích', discord: 'Discord', menu: 'Menu' },
 
 	footer: {
 		title: 'Tham gia Discord',

@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import type { EventGame, EventOf, GameReport } from '../../src/lib/challenge/event.ts';
+import type { EventGame, EventOf, GameNow, GameReport } from '../../src/lib/challenge/event.ts';
 import { randomText } from '../../src/lib/challenge/protocol.ts';
 
 /** What a night and a match have in common: they make games, and hear once how each one ended. */
@@ -24,6 +24,9 @@ export abstract class EventKeeper extends DurableObject<Env> {
 			storage.kv.put(key, true);
 		});
 	}
+
+	/** A game in a night calls this after each move. One may get lost, because the next makes up for it. */
+	gameMoved(_now: GameNow): void {}
 
 	/**
 	 * Runs once for each game. It can't wait for anything, because that is what makes it safe: only change

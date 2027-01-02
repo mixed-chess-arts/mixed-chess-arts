@@ -2,6 +2,7 @@
  * Games that belong to a night or a match. The night or match makes them, and hears back once when each one
  * ends. Like table.ts, this is plain data: nothing here knows about Cloudflare or reads the time.
  */
+import type { Clock } from '#lib/games/clock.ts';
 import type { GameRecord } from '#lib/games/record.ts';
 import type { Person } from '#lib/players/person.ts';
 import type { Result, Side, VariantId } from '#lib/rules/types.ts';
@@ -36,6 +37,15 @@ export interface GameReport {
 	winner: Side | null;
 	people: Record<Side, Person>;
 	record: GameRecord;
+}
+
+/** A game as it stands, for a big screen. It has nothing secret in it. */
+export interface GameNow {
+	game: string;
+	variant: VariantId;
+	start?: string;
+	moves: readonly string[];
+	clock: Clock | null;
 }
 
 const second = 1000;

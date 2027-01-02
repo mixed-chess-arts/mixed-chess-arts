@@ -5,7 +5,8 @@
 	"license": "AGPL-3.0-only",
 	"type": "module",
 	"scripts": {
-		"dev": "wrangler dev --env local --port 8781",
+		"dev": "npm run tables && wrangler dev --env local --port 8781",
+		"tables": "wrangler d1 migrations apply DB --local --env local",
 		"types": "wrangler types",
 		"check": "wrangler types && tsc -p .",
 		"test": "vitest run"

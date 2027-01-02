@@ -21,7 +21,12 @@
 	// Only these pages may use it, with a space between each.
 	"vars": { "SITES": "https://mixed-chess-arts.mca-federation.workers.dev" },
 	// How many games one address can make in a minute. Cloudflare counts in each of its locations, and we store no addresses.
-	"ratelimits": [{ "name": "NEW_GAMES", "namespace_id": "1601", "simple": { "limit": 5, "period": 60 } }],
+	"ratelimits": [
+		{ "name": "NEW_GAMES", "namespace_id": "1601", "simple": { "limit": 5, "period": 60 } },
+		// A whole room shares one address. HOST_TRIES counts every use of the host's key, right or wrong.
+		{ "name": "JOINS", "namespace_id": "1611", "simple": { "limit": 60, "period": 60 } },
+		{ "name": "HOST_TRIES", "namespace_id": "1612", "simple": { "limit": 30, "period": 60 } }
+	],
 	// No logs of visits are kept. Errors show up in `npx wrangler tail`.
 	"observability": { "enabled": false },
 	"env": {
@@ -37,7 +42,11 @@
 			},
 			"d1_databases": [{ "binding": "DB", "database_name": "mca-preview", "migrations_dir": "migrations" }],
 			"vars": { "SITES": "https://*-mixed-chess-arts.mca-federation.workers.dev" },
-			"ratelimits": [{ "name": "NEW_GAMES", "namespace_id": "1604", "simple": { "limit": 20, "period": 60 } }]
+			"ratelimits": [
+				{ "name": "NEW_GAMES", "namespace_id": "1604", "simple": { "limit": 20, "period": 60 } },
+				{ "name": "JOINS", "namespace_id": "1613", "simple": { "limit": 60, "period": 60 } },
+				{ "name": "HOST_TRIES", "namespace_id": "1614", "simple": { "limit": 30, "period": 60 } }
+			]
 		},
 		// For the computer you work on: `npm run dev`. The tests make many games from one address.
 		"local": {
@@ -49,8 +58,13 @@
 				]
 			},
 			"d1_databases": [{ "binding": "DB", "database_name": "mca-local", "migrations_dir": "migrations" }],
-			"vars": { "SITES": "http://localhost:5181" },
-			"ratelimits": [{ "name": "NEW_GAMES", "namespace_id": "1602", "simple": { "limit": 10000, "period": 60 } }]
+			// Everywhere else the host's key is a secret. See README.md.
+			"vars": { "SITES": "http://localhost:5181", "HOST_KEY": "local-host-key-never-use-it-on-the-internet" },
+			"ratelimits": [
+				{ "name": "NEW_GAMES", "namespace_id": "1602", "simple": { "limit": 10000, "period": 60 } },
+				{ "name": "JOINS", "namespace_id": "1615", "simple": { "limit": 10000, "period": 60 } },
+				{ "name": "HOST_TRIES", "namespace_id": "1616", "simple": { "limit": 10000, "period": 60 } }
+			]
 		}
 	}
 }

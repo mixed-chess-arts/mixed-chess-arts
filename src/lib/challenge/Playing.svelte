@@ -1,5 +1,6 @@
 <!-- The game itself, once both people are there. -->
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import AnalyseLink from '#lib/analysis/AnalyseLink.svelte';
 	import StyleSwitch from '#lib/board/StyleSwitch.svelte';
 	import { clockText } from '#lib/games/clock.ts';
@@ -20,8 +21,10 @@
 		view: View;
 		/** The time each side has, in words. */
 		timeName: string;
+		/** Shown once it is over. A game in a night or a match has no rematch, so it says what comes next here. */
+		after?: Snippet;
 	}
-	let { text, seat, view, timeName }: Props = $props();
+	let { text, seat, view, timeName, after }: Props = $props();
 
 	const t = $derived(words());
 
@@ -84,8 +87,8 @@
 		<h1 class="with-symbol"><img src={symbols[view.variant]} alt="" width="100" height="100" />{t.variants[view.variant]}</h1>
 		<p>{text.invite.youPlay(view.you)} {timeName}.</p>
 		<div class="clocks">
-			{@render clock(otherSide(view.you), text.opponent)}
-			{@render clock(view.you, text.you)}
+			{@render clock(otherSide(view.you), view.names?.[otherSide(view.you)] || text.opponent)}
+			{@render clock(view.you, view.names?.[view.you] || text.you)}
 		</div>
 	{/snippet}
 
@@ -100,7 +103,8 @@
 		</div>
 
 		{#if view.result}
-			<div class="actions">
+			{@render after?.()}
+			{#if !view.event}<div class="actions">
 				{#if offer?.by === 'them'}
 					<button type="button" class="action main" onclick={() => again(offer.variant)}>{text.again.accept}</button>
 				{/if}
@@ -108,7 +112,7 @@
 					<button type="button" class={['action', { main: !offer }]} onclick={() => again(view.variant)}>{text.again.rematch}</button>
 				{/if}
 				<button type="button" class="action" aria-expanded={picking} onclick={() => (picking = !picking)}>{text.again.different}</button>
-			</div>
+			</div>{/if}
 			{#if picking}
 				<div class="actions variants">
 					{#each others as variant (variant)}

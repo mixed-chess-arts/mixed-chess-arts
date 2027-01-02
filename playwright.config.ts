@@ -33,7 +33,7 @@ export default defineConfig({
 			reuseExistingServer: false
 		},
 		{
-			command: `npx wrangler dev --env local --port ${gamePort} --inspector-port 0 --var SITES:http://localhost:${port}`,
+			command: `npm run tables && npx wrangler dev --env local --port ${gamePort} --inspector-port 0 --var SITES:http://localhost:${port}`,
 			cwd: 'server',
 			url: `http://localhost:${gamePort}`,
 			reuseExistingServer: false

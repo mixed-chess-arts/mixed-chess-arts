@@ -20,7 +20,7 @@ describe.each(published)('%s', (lang) => {
 		expect(missing(await loadText(lang))).toEqual([]);
 	});
 
-	it.each(['challenge', 'survival', 'analysis'] as const)('has every word of %s', async (feature) => {
+	it.each(['challenge', 'survival', 'analysis', 'night'] as const)('has every word of %s', async (feature) => {
 		const english = await loadFeature(feature, 'en');
 		const text = await loadFeature(feature, lang);
 		expect(missing(text, english)).toEqual([]);

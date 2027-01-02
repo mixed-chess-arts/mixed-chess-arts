@@ -2,8 +2,8 @@ import { DurableObject } from 'cloudflare:workers';
 import {
 	isSecret, longestMessage, ping, pong, protocolName, readAsk, silentAfter, type Answer, type Look, type NewGame, type Refusal, type Seat
 } from '../../src/lib/challenge/protocol.ts';
-import type { EventGame } from '../../src/lib/challenge/event.ts';
-import { ask, deletedAt, dueAt, heard, join, look, newEventTable, newTable, notHeard, reportOf, seatOf, sentAt, settle, viewFor, type Table } from '../../src/lib/challenge/table.ts';
+import type { EventGame, GameNow } from '../../src/lib/challenge/event.ts';
+import { ask, deletedAt, dueAt, gameNow, heard, join, look, newEventTable, newTable, notHeard, reportOf, seatOf, sentAt, settle, viewFor, type Table } from '../../src/lib/challenge/table.ts';
 import { keeperOf } from './event.ts';
 import { loadRules } from './ffish.ts';
 
@@ -49,6 +49,12 @@ export class GameRoom extends DurableObject<Env> {
 	look(): Look {
 		const table = this.#load();
 		return table ? look(table) : { state: 'gone' };
+	}
+
+	/** For a night's big screen. Null for any other game. */
+	now(): GameNow | null {
+		const table = this.#load();
+		return table ? gameNow(table) : null;
 	}
 
 	/** `joined` is false if someone else has the seat. */
@@ -104,6 +110,8 @@ export class GameRoom extends DurableObject<Env> {
 		await this.#save(after);
 		this.#tellAll(after, socket, refused);
 		if (after.result) this.ctx.waitUntil(this.#report());
+		const shown = gameNow(after);
+		if (shown && after.event) this.ctx.waitUntil(Promise.resolve(keeperOf(this.env, after.event).gameMoved(shown)).catch(() => {}));
 	}
 
 	override webSocketClose(socket: WebSocket): void {
@@ -226,7 +234,7 @@ const noRules = {
 };
 
 /** SHA-256. Secrets are long and random, so they need no salt. */
-async function scramble(secret: string): Promise<string> {
+export async function scramble(secret: string): Promise<string> {
 	const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret));
 	return btoa(String.fromCharCode(...new Uint8Array(hash)));
 }

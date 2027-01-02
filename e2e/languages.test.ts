@@ -8,7 +8,7 @@ test.skip(!process.env.TEST_LANGUAGE, 'needs a build with TEST_LANGUAGE');
 const variants = ['atomic', 'antichess', 'chess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'];
 const paths = ['/', '/variants', '/puzzle', '/licences', '/privacy', '/terms', ...variants.flatMap((id) => [`/${id}`, `/play/${id}`, `/play/${id}/friend`])];
 /** Not in search engines, so they don't name their other versions. */
-const hidden = ['/survival', '/analysis', '/g/some-id'];
+const hidden = ['/survival', '/analysis', '/g/some-id', '/night', '/night/some-id', '/night/some-id/host'];
 const fake = (path: string) => `/en-xa${path === '/' ? '' : path}`;
 
 test.beforeEach(({ context }) =>
@@ -61,6 +61,67 @@ test('a page that does not exist is in its language too', async ({ page }) => {
 	await expect(page.locator('html')).toHaveAttribute('lang', 'en-XA');
 	await expect(page.getByRole('main').getByRole('link').first()).toHaveAttribute('href', '/en-xa');
 	expect(await overflowing(page)).toEqual([]);
+});
+
+test('a whole fight night is translated, for the host, the players and the big screen', async ({ page: host, browser }) => {
+	test.setTimeout(60_000);
+	const check = async (page: Page) => {
+		await page.evaluate(() => document.querySelectorAll('details').forEach((each) => (each.open = true)));
+		expect(await leftovers(page)).toEqual([]);
+		expect(await overflowing(page)).toEqual([]);
+	};
+	const main = (page: Page) => page.locator('main button.main').first();
+	await host.goto('/en-xa/night');
+	await host.locator('main a[href$="/night/host"]').click();
+	// Only for the game server on this computer: see server/wrangler.jsonc.
+	await host.locator('input[type=password]').fill('local-host-key-never-use-it-on-the-internet');
+	await main(host).click();
+	await host.locator('main input[type=text]').first().fill('2027');
+	await check(host);
+	await main(host).click();
+	await expect(host).toHaveURL(/\/en-xa\/night\/[\w-]{22}\/host$/);
+	const link = host.url().replace(/\/host$/, '');
+
+	// Names are only digits, so that they don't look like English.
+	const players: Page[] = [];
+	for (const name of ['11', '22', '33']) {
+		const page = await (await browser.newContext()).newPage();
+		await page.goto(link);
+		await page.locator('main input[type=text]').fill(name);
+		await check(page);
+		await main(page).click();
+		await expect(page.locator('main input[type=checkbox]')).toBeVisible();
+		players.push(page);
+	}
+	const [champion, challenger, next] = players;
+	await expect(host.locator('main ol .name')).toHaveCount(3);
+	await check(host);
+	await check(next);
+	await main(host).click();
+	await expect(challenger.locator('input[name=variant]')).toHaveCount(7);
+	for (const page of [host, champion, challenger]) await check(page);
+	await main(challenger).click();
+	const sides = champion.locator('.box.now .actions button');
+	await expect(sides).toHaveCount(2);
+	for (const page of [host, champion, challenger]) await check(page);
+
+	const screen = await (await browser.newContext({ viewport: { width: 1920, height: 1080 }, isMobile: false })).newPage();
+	await screen.goto(`${link}/screen`);
+	await expect(screen.locator('aside li')).toHaveCount(1);
+	expect(await leftovers(screen)).toEqual([]);
+
+	// The host enters a result by hand, and ends the night.
+	await host.locator('.box.now details button').first().click();
+	await expect(host.locator('.box.now')).toHaveCount(0);
+	await check(host);
+	await host.locator('.columns > div > button.action').last().click();
+	await expect(next.getByRole('table')).toBeVisible();
+	await check(host);
+	await check(next);
+	expect(await leftovers(screen)).toEqual([]);
+	await host.goto('/en-xa/night');
+	await expect(host.locator('main li a').first()).toBeVisible();
+	await check(host);
 });
 
 async function press(page: Page, squares: string) {

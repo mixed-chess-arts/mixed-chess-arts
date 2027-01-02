@@ -9,7 +9,7 @@ import type { Person } from '#lib/players/person.ts';
 import type { Rules } from '#lib/rules/index.ts';
 import { janggiStart, type Swaps } from '#lib/rules/janggi.ts';
 import { otherSide, type Result, type Side, type VariantId } from '#lib/rules/types.ts';
-import { waitAfter, type EventGame, type EventOf, type GameReport } from './event.ts';
+import { waitAfter, type EventGame, type EventOf, type GameNow, type GameReport } from './event.ts';
 import { times, type Ask, type Look, type Refusal, type Seat, type Time, type View } from './protocol.ts';
 
 const day = 24 * 60 * 60 * 1000;
@@ -153,6 +153,13 @@ export function reportOf(table: Table): GameReport | null {
 	const person = { kind: 'person' } as const;
 	const record: GameRecord = { variant, ...(start !== undefined && { start }), moves: [...moves], result, players: { white: person, black: person }, from: event.kind };
 	return { event: { kind: event.kind, id: event.id }, game: event.game, result, winner: result.winner ?? drawWins ?? null, people, record };
+}
+
+/** The position for a night's big screen. Null for any other game. */
+export function gameNow(table: Table): GameNow | null {
+	const { event, variant, moves, clock } = table;
+	const start = startOf(table);
+	return event?.kind === 'night' ? { game: event.game, variant, ...(start !== undefined && { start }), moves, clock } : null;
 }
 
 /** The night or match has heard. */

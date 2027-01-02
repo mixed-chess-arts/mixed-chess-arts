@@ -1,6 +1,7 @@
 import type { AnalysisText } from './analysis/en.ts';
 import type { ChallengeText } from './challenge/en.ts';
 import { withFallback, type Lang } from './languages.ts';
+import type { NightText } from './night/en.ts';
 import type { SurvivalText } from './survival/en.ts';
 
 // Words that only one feature uses. Each feature has a folder with a file for every language, so people
@@ -9,10 +10,11 @@ import type { SurvivalText } from './survival/en.ts';
 interface Features {
 	analysis: AnalysisText;
 	challenge: ChallengeText;
+	night: NightText;
 	survival: SurvivalText;
 }
 
-const files = import.meta.glob<{ default: object }>('./{analysis,challenge,survival}/*.ts');
+const files = import.meta.glob<{ default: object }>('./{analysis,challenge,night,survival}/*.ts');
 
 /** The words of one feature, for the `load` in its `+page.ts`. Uses English wherever a language has nothing. */
 export async function loadFeature<F extends keyof Features>(feature: F, lang: Lang): Promise<Features[F]> {

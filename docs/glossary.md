@@ -53,6 +53,20 @@ Xiangqi Federation's Chinese rules are scanned pictures, so they were not checke
 | same position 3 times | 三次重复局面 | 三次重複局面 | 同一局面3回 | 3회 동형반복 | lặp lại 3 lần | L C V |
 | explosion | 爆炸 † | 爆炸 † | 爆発 † | 폭발 † | vụ nổ | W |
 
+## Fight nights
+
+Not checked by a player yet. 擂主 and 守擂 are the usual Chinese words for a contest where the winner stays on.
+
+| English | 简体 | 繁體 | 日本語 | 한국어 | Tiếng Việt | Source |
+|---|---|---|---|---|---|---|
+| fight night | 对战之夜 | 對戰之夜 | ファイトナイト | 파이트 나이트 | đêm thi đấu | † |
+| The Throne | 王座 | 王座 | 玉座 | 왕좌 | Ngai vàng | † |
+| champion | 擂主 | 擂主 | 王者 | 챔피언 | nhà vô địch | † |
+| challenger | 挑战者 | 挑戰者 | 挑戦者 | 도전자 | người thách đấu | † |
+| defence | 守擂 | 守擂 | 防衛 | 방어 | giữ ngai | † |
+| host | 主持人 | 主持人 | 主催者 | 진행자 | người tổ chức | † |
+| round | 轮 | 輪 | 回戦 | 라운드 | vòng | † |
+
 ## Western chess, antichess and atomic
 
 | English | 简体 | 繁體 | 日本語 | 한국어 | Tiếng Việt | Source |

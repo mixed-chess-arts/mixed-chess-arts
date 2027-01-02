@@ -139,6 +139,13 @@ const finish = (table: Table, result: Result, now: number): Table => ({
 	...(table.event && { unsent: { tries: 0, due: now + waitAfter(0) } })
 });
 
+/** Who has to do something while no clock is going down, so the game could wait for ever. Null if a clock is, or it has ended. */
+export function idleSide(table: Table): Side | null {
+	if (table.result || table.clock?.running) return null;
+	const first: Side = table.start?.split(' ')[1] === 'b' ? 'black' : 'white';
+	return choosing(table) ?? (table.moves.length % 2 ? otherSide(first) : first);
+}
+
 /** When to look at the game again if nobody does anything: a clock runs out, or it is old enough to delete. */
 export function dueAt(table: Table): number {
 	const runsOut = table.result || !table.clock ? null : runsOutAt(table.clock);

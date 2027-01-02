@@ -123,7 +123,8 @@ export function readAsk(text: string): Ask | null {
 	return null;
 }
 
-function parse(text: string): Record<string, unknown> {
+/** An object someone sent, or an empty one if it is anything else. */
+export function parse(text: string): Record<string, unknown> {
 	if (text.length > longestMessage) return {};
 	try {
 		const data: unknown = JSON.parse(text);
@@ -133,6 +134,6 @@ function parse(text: string): Record<string, unknown> {
 	}
 }
 
-const isVariant = (value: unknown): value is VariantId => variantIds.includes(value as VariantId);
+export const isVariant = (value: unknown): value is VariantId => variantIds.includes(value as VariantId);
 const isTime = (value: unknown): value is Time => timeIds.includes(value as Time);
-const isCount = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
+export const isCount = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;

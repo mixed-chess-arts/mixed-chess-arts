@@ -36,7 +36,7 @@
 
 <div style="display: contents" data-sveltekit-reload={reload}>
 	<!-- Seen only when the Tab key reaches it. It jumps past the menu. -->
-	<a class="skip" href="#main">{t.nav.skip}</a>
+	{#if !page.data.bare}<a class="skip" href="#main">{t.nav.skip}</a>{/if}
 	<!-- A page for a big screen has no menu. Its `load` returns `bare`. -->
 	{#if !page.data.bare}<Header />{/if}
 	{@render children()}

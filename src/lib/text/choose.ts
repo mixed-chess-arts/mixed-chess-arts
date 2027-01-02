@@ -1,5 +1,5 @@
-import { keep } from '#lib/saving/index.ts';
-import type { Lang } from './languages.ts';
+import { keep, recall } from '#lib/saving/index.ts';
+import { langOf, published, type Lang } from './languages.ts';
 
 /** Where the visitor's own choice is kept on their device. */
 export const savedKey = 'language';
@@ -25,3 +25,24 @@ export function chooseLang(published: readonly string[], wanted: readonly string
 
 /** Remembers a language the visitor picked. */
 export const saveLang = (lang: Lang): void => void keep(savedKey, lang);
+
+/**
+ * The language someone picked to get here, or null. Only a language link leads from one language to
+ * another, apart from `/language.js`, which opens the one `chooseLang` gives: that one is not a choice.
+ */
+export function pickedLang(from: string, here: URL, wanted: readonly string[], saved: string | null): Lang | null {
+	if (!URL.canParse(from)) return null;
+	const before = new URL(from);
+	const lang = langOf(here.pathname);
+	if (before.origin !== here.origin || langOf(before.pathname) === lang) return null;
+	return chooseLang(published, wanted, saved) === lang ? null : lang;
+}
+
+/** Remembers a language picked before our code had loaded, when the link could not do it. Call it once a page opens. */
+export function catchUpLang(): void {
+	// Going back or reloading is not picking a language.
+	const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+	if (visit?.type !== 'navigate') return;
+	const lang = pickedLang(document.referrer, new URL(location.href), navigator.languages, recall(savedKey));
+	if (lang) saveLang(lang);
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseLang } from './choose.ts';
+import { chooseLang, pickedLang } from './choose.ts';
 import { published } from './languages.ts';
 
 const choose = (wanted: string[], saved: string | null = null) => chooseLang(published, wanted, saved);
@@ -26,5 +26,27 @@ describe('choosing a language', () => {
 		expect(choose(['ja'], 'en')).toBe('en');
 		expect(choose(['en'], 'zh-hant')).toBe('zh-hant');
 		expect(choose(['ja'], 'xx')).toBe('ja');
+	});
+});
+
+describe('noticing a language picked before the code had loaded', () => {
+	const site = 'https://example.com';
+	const picked = (from: string, to: string, wanted = ['ja'], saved: string | null = null) => pickedLang(from, new URL(site + to), wanted, saved);
+
+	it('is the new language, after a link from another one', () => {
+		expect(picked(`${site}/puzzle`, '/ko/puzzle')).toBe('ko');
+		expect(picked(`${site}/ja`, '/')).toBe('en');
+		expect(picked(`${site}/ko`, '/ja', ['ja'], 'ko')).toBe('ja');
+	});
+
+	it('is nothing when the language stays the same, or they came from elsewhere', () => {
+		expect(picked(`${site}/ko`, '/ko/puzzle')).toBeNull();
+		expect(picked('https://example.org/', '/ko')).toBeNull();
+		expect(picked('', '/ko')).toBeNull();
+	});
+
+	it('is nothing when they would get that language anyway', () => {
+		expect(picked(`${site}/`, '/ja')).toBeNull();
+		expect(picked(`${site}/`, '/ko', ['ja'], 'ko')).toBeNull();
 	});
 });

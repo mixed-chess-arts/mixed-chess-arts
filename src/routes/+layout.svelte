@@ -5,6 +5,7 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import font from '#lib/assets/fonts/archivo-latin.woff2';
 	import { recallStyles } from '#lib/board/style.svelte.ts';
+	import { catchUpLang } from '#lib/text/choose.ts';
 	import { languages, langOf, withoutLang } from '#lib/text/languages.ts';
 	import { words } from '#lib/text/index.ts';
 	import { usesEngine } from '#lib/site/links.ts';
@@ -20,6 +21,7 @@
 	const reload = $derived(usesEngine(withoutLang(page.url.pathname)) ? '' : 'off');
 
 	onMount(recallStyles);
+	onMount(catchUpLang);
 
 	// Each page is built with the right language. This is for 404.html, which serves every language.
 	$effect(() => {

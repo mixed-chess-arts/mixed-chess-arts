@@ -8,8 +8,9 @@ import { protocolName, randomText, type Answer, type Ask, type NewGame, type Ref
 export const site = 'http://site.test';
 const here = import.meta.dirname;
 
-export async function startServer(port: number, config = join(here, 'wrangler.jsonc'), extra: string[] = []) {
-	const state = mkdtempSync(join(tmpdir(), 'mca-games-'));
+/** `keep` is a folder with a database in it already. Otherwise it starts with nothing, and leaves nothing behind. */
+export async function startServer(port: number, config = join(here, 'wrangler.jsonc'), extra: string[] = [], keep?: string) {
+	const state = keep ?? mkdtempSync(join(tmpdir(), 'mca-games-'));
 	const wrangler = join(here, '../node_modules/wrangler/bin/wrangler.js');
 	const args = [wrangler, 'dev', '--config', config, '--port', String(port), '--inspector-port', '0', '--persist-to', state, ...extra];
 	const child = spawn(process.execPath, args, { env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' } });
@@ -28,7 +29,7 @@ export async function startServer(port: number, config = join(here, 'wrangler.js
 			const closed = new Promise((resolve) => child.once('exit', resolve));
 			child.kill('SIGINT');
 			await closed;
-			rmSync(state, { recursive: true, force: true });
+			if (!keep) rmSync(state, { recursive: true, force: true });
 		}
 	};
 }

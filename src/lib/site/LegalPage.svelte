@@ -1,5 +1,6 @@
-<!-- The privacy policy or the terms. The title is translated, and the rest is English. See text/legal.ts. -->
+<!-- The privacy policy or the terms. -->
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import Head from './Head.svelte';
 	import { lang, words } from '#lib/text/index.ts';
 	import type { Legal } from '#lib/text/legal.ts';
@@ -8,9 +9,13 @@
 		title: string;
 		description: string;
 		legal: Legal;
+		/** The text is in English whatever the page's language, as the terms are. */
+		englishOnly?: boolean;
+		/** Shown above the text, such as where to find the English version. */
+		note?: Snippet;
 	}
 
-	let { title, description, legal }: Props = $props();
+	let { title, description, legal, englishOnly = false, note }: Props = $props();
 	const t = $derived(words());
 </script>
 
@@ -18,16 +23,22 @@
 
 <main id="main" tabindex="-1">
 	<h1>{title}</h1>
-	{#if lang() !== 'en'}<p>{t.legal.englishOnly}</p>{/if}
-	<div lang="en">
-		<p>Last updated: {legal.updated}</p>
+	{#if englishOnly && lang() !== 'en'}<p>{t.legal.englishOnly}</p>{/if}
+	{@render note?.()}
+	<div lang={englishOnly ? 'en' : undefined}>
+		<p>{legal.updated}</p>
 		<p>{legal.intro}</p>
 		{#each legal.sections as section (section.title)}
 			<h2>{section.title}</h2>
 			{#each section.text as paragraph (paragraph)}<p>{paragraph}</p>{/each}
-			{#if section.links}
+			{#if section.addresses}
+				<ul class="addresses">
+					{#each section.addresses as { address, what } (address)}<li><strong translate="no">{address}</strong>: {what}</li>{/each}
+				</ul>
+			{/if}
+			{#if section.links?.length}
 				<ul>
-					{#each section.links as { name, url } (url)}<li><a href={url}>{name}</a></li>{/each}
+					{#each section.links as { name, url } (url)}<li><a href={url} translate={url.startsWith('mailto:') ? 'no' : undefined}>{name}</a></li>{/each}
 				</ul>
 			{/if}
 		{/each}
@@ -64,6 +75,11 @@
 		margin: 8px 0 0;
 		padding: 0;
 		list-style: none;
+	}
+
+	.addresses li {
+		margin-top: 8px;
+		overflow-wrap: anywhere;
 	}
 
 	li a {

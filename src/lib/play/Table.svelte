@@ -8,6 +8,7 @@
 	import { keep, recall } from '#lib/saving/index.ts';
 	import { janggiStart, loadRules, type Game, type Side } from '#lib/rules/index.ts';
 	import { otherSide } from '#lib/rules/types.ts';
+	import AfterGame from '#lib/seven/AfterGame.svelte';
 	import { words } from '#lib/text/index.ts';
 	import GameScreen from './GameScreen.svelte';
 	import { Match } from './match.svelte.ts';
@@ -206,6 +207,7 @@
 			{/if}
 		</div>
 		{#if finished}<p><AnalyseLink record={finished} /></p>{/if}
+		<AfterGame shown={!!finished} />
 	{/snippet}
 
 	{#if choosing}

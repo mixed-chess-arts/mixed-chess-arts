@@ -5,7 +5,10 @@
  *     GET  /games/:id         looks, and takes no seat     -> Look
  *     POST /games/:id/join    takes the other seat         { secret } -> { joined }
  *     GET  /games/:id/play    opens the WebSocket, with the secret as its second protocol
+ *     POST /counts            adds one to a daily total    (a name from src/lib/seven/counts.ts)
+ *     GET  /counts            the totals, with Edward's key as `Authorization: Bearer ...`
  */
+import { count, report } from './counts.ts';
 import { isGameId, longestMessage, randomText, readNewGame, readSecret } from '../../src/lib/challenge/protocol.ts';
 
 export { MatchRoom } from './match.ts';
@@ -31,10 +34,15 @@ export default {
 		const reply = (status: number, body: object) => Response.json(body, { status, headers });
 
 		if (request.method === 'OPTIONS') {
-			return new Response(null, { status: 204, headers: { ...headers, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } });
+			return new Response(null, { status: 204, headers: { ...headers, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' } });
 		}
 
 		const [, games, id, action, ...rest] = new URL(request.url).pathname.split('/');
+		if (games === 'counts' && id === undefined) {
+			if (request.method === 'POST') return new Response(null, { status: await count(request, env), headers });
+			const answer = await report(request, env);
+			return typeof answer === 'number' ? reply(answer, {}) : reply(200, answer);
+		}
 		if (games !== 'games' || rest.length) return reply(404, {});
 		const route = `${request.method} ${action ?? (id === undefined ? 'new' : 'look')}`;
 

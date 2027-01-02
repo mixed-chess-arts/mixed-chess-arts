@@ -684,7 +684,7 @@ export const en = {
 		puzzle: 'A new one every day, in one of seven variants. Find the win.'
 	},
 
-	/** The privacy policy and terms themselves are in legal.ts, in English only. */
+	/** The privacy policy itself is in privacy/, and the terms are in legal.ts, in English only. */
 	legal: {
 		privacy: { title: 'Privacy policy', description: 'What Mixed Chess Arts keeps on your device, what it never collects, and the other services it uses.' },
 		terms: { title: 'Terms of use', description: 'The terms for using the Mixed Chess Arts website.' },

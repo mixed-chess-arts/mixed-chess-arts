@@ -1,5 +1,5 @@
 import { describeMove } from '#lib/board/describe.ts';
-import { gameFinished } from '#lib/games/finished.ts';
+import { gameFinished, gameStarted } from '#lib/games/finished.ts';
 import { recordOf, type GameRecord } from '#lib/games/record.ts';
 import type { Text } from '#lib/text/en.ts';
 import type { Blast, Game, Move, Rules, Side, VariantId } from '#lib/rules/index.ts';
@@ -45,6 +45,8 @@ export class Match {
 	#thinking = new AbortController();
 	/** Whether this game has finished before. Taking a move back and ending it again doesn't count twice. */
 	#finished = false;
+	/** The same for its first move. */
+	#started = false;
 	/** The side the computer plays, if any. */
 	computer: Side | undefined = $state();
 	now: MatchSnapshot = $state.raw()!;
@@ -82,6 +84,7 @@ export class Match {
 		this.computer = computer;
 		this.#start = start;
 		this.#finished = false;
+		this.#started = false;
 		this.#game = this.#rules.newGame(this.#variant, start);
 		this.#refresh(this.#text.moves.newGame);
 	}
@@ -109,6 +112,11 @@ export class Match {
 
 		this.#thinking.abort();
 		this.stuck = false;
+		// The computer may move first. The game only counts once a person has moved.
+		if (canUndo && !this.#started) {
+			this.#started = true;
+			gameStarted({ variant: this.#variant, from: this.computer ? 'computer' : 'friend' });
+		}
 		if (status.over && !this.#finished) {
 			this.#finished = true;
 			const { winner, reason } = status;

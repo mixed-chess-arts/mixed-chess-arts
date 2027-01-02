@@ -7,6 +7,7 @@
 	import GameScreen from '#lib/play/GameScreen.svelte';
 	import type { Side, VariantId } from '#lib/rules/index.ts';
 	import { otherSide } from '#lib/rules/types.ts';
+	import AfterGame from '#lib/seven/AfterGame.svelte';
 	import type { ChallengeText } from '#lib/text/challenge/en.ts';
 	import { to, words } from '#lib/text/index.ts';
 	import { playable } from '#lib/variants/playable.ts';
@@ -137,6 +138,7 @@
 				<button type="button" class="action" onclick={resign}>{text.resign}</button>
 			</div>
 		{/if}
+		<AfterGame shown={!!finished} />
 	{/snippet}
 
 	<div class="style"><StyleSwitch variant={view.variant} /></div>

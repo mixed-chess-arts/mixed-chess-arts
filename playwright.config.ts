@@ -33,7 +33,8 @@ export default defineConfig({
 			reuseExistingServer: false
 		},
 		{
-			command: `npx wrangler dev --env local --port ${gamePort} --inspector-port 0 --var SITES:http://localhost:${port}`,
+			// The first part makes the tables for the counts.
+			command: `npx wrangler d1 migrations apply DB --local --env local && npx wrangler dev --env local --port ${gamePort} --inspector-port 0 --var SITES:http://localhost:${port}`,
 			cwd: 'server',
 			url: `http://localhost:${gamePort}`,
 			reuseExistingServer: false

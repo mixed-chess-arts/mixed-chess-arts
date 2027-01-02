@@ -213,5 +213,7 @@ test('the puzzle page names no other site, and neither does its data', async ({ 
 	await expect(page.getByText(/^From a (real )?game/)).toBeVisible();
 	await page.waitForLoadState('networkidle');
 	expect(code.length).toBeGreaterThan(10);
-	expect([await page.content(), ...(await Promise.all(code))].filter((text) => /lichess|chess\.com|pychess/i.test(text))).toEqual([]);
+	// The content policy is the same on every page, and names Lichess for the passport. It says nothing about the puzzle.
+	const html = (await page.content()).replace(/<meta http-equiv="content-security-policy"[^>]*>/, '');
+	expect([html, ...(await Promise.all(code))].filter((text) => /lichess|chess\.com|pychess/i.test(text))).toEqual([]);
 });

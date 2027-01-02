@@ -106,7 +106,7 @@ export class Engine {
 				const read = readLine(text);
 				if (!read) return;
 				if (read.place === 1) arriving = [];
-				if (read.place !== arriving.length + 1) return;
+				if (!read.line || read.place !== arriving.length + 1) return;
 				arriving = [...arriving, read.line];
 				if (arriving.length < found.length) return;
 				found = arriving;
@@ -165,12 +165,16 @@ export class Engine {
 	}
 }
 
-/** Reads `info depth 9 seldepth 10 multipv 2 score cp 193 ... pv d2d4 d7d5`. Undefined for anything else. */
-function readLine(text: string): { place: number; line: Line } | undefined {
-	// A bound is a guess it makes on the way to the real score.
-	const match = /^info depth (\d+) .*?multipv (\d+) score (cp|mate) (-?\d+) (?!lowerbound|upperbound).*? pv (.+)$/.exec(text);
+/**
+ * Reads `info depth 9 seldepth 10 multipv 2 score cp 193 ... pv d2d4 d7d5`. Undefined for anything else.
+ * There is no `line` if the score is only a bound, a guess it makes on the way to the real one. Its place
+ * still counts, because it can be the first of a new set.
+ */
+function readLine(text: string): { place: number; line?: Line } | undefined {
+	const match = /^info depth (\d+) .*?multipv (\d+) score (cp|mate) (-?\d+) (lowerbound|upperbound)?.*? pv (.+)$/.exec(text);
 	if (!match) return undefined;
-	const [, depth, place, kind, value, moves] = match;
+	const [, depth, place, kind, value, bound, moves] = match;
+	if (bound) return { place: Number(place) };
 	return {
 		place: Number(place),
 		line: { score: { kind: kind === 'cp' ? 'centipawns' : 'mate', value: Number(value) }, moves: moves.trim().split(' '), depth: Number(depth) }

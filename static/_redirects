@@ -8,5 +8,14 @@
 /ja/g/new /ja/g/new 200
 /ko/g/new /ko/g/new 200
 /vi/g/new /vi/g/new 200
+# Matches work the same way, and practice is a page of its own.
+/match/practice /match/practice 200
+/zh-hans/match/practice /zh-hans/match/practice 200
+/zh-hant/match/practice /zh-hant/match/practice 200
+/ja/match/practice /ja/match/practice 200
+/ko/match/practice /ko/match/practice 200
+/vi/match/practice /vi/match/practice 200
 /g/:id /g/game 200
 /:lang/g/:id /:lang/g/game 200
+/match/:id /match/game 200
+/:lang/match/:id /:lang/match/game 200

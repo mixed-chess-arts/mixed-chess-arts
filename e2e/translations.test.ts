@@ -12,7 +12,7 @@ const languages = [
 ];
 
 const variants = ['atomic', 'antichess', 'chess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'];
-const paths = ['', '/variants', '/puzzle', '/licences', '/privacy', '/terms', '/survival', '/analysis', '/g/new', '/g/some-id', '/no-such-page', ...variants.flatMap((id) => [`/${id}`, `/play/${id}`, `/play/${id}/friend`])];
+const paths = ['', '/variants', '/puzzle', '/licences', '/privacy', '/terms', '/survival', '/analysis', '/g/new', '/g/some-id', '/match', '/match/practice', '/match/some-id', '/no-such-page', ...variants.flatMap((id) => [`/${id}`, `/play/${id}`, `/play/${id}/friend`])];
 
 test.beforeEach(({ context }) =>
 	context.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '' }))

@@ -1,13 +1,10 @@
 <!-- After a run: one big number, who you beat, and a short text to share. -->
 <script lang="ts">
-	import { writeRecord } from '#lib/games/record.ts';
+	import AnalyseLink from '#lib/analysis/AnalyseLink.svelte';
 	import { siteUrl } from '#lib/site/links.ts';
 	import { number, to, words } from '#lib/text/index.ts';
 	import type { SurvivalText } from '#lib/text/survival/en.ts';
 	import { beaten, score, type Run } from './run.ts';
-
-	/** Session 18 builds the analysis board. Once it can read a game after the #, make this true. */
-	const analysisReady: boolean = false;
 
 	let { text, run, onagain }: { text: SurvivalText; run: Run; onagain: () => void } = $props();
 
@@ -44,9 +41,7 @@
 <div class="actions">
 	<button type="button" class="action main" onclick={share}>{text.share}</button>
 	<button type="button" class="action" onclick={onagain}>{text.again}</button>
-	{#if analysisReady && run.lost}
-		<a class="action" href="{to('/analysis')}#{encodeURIComponent(writeRecord(run.lost))}">{text.look}</a>
-	{/if}
+	{#if run.lost}<AnalyseLink record={run.lost} label={text.look} />{/if}
 </div>
 <p class="message">{message}</p>
 <p role="status">{copied ? text.copied : ''}</p>

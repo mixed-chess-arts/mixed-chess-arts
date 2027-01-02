@@ -131,13 +131,26 @@ test('a loss ends the run, even if you reload, and the result can be shared', as
 	await expect(page.getByRole('listitem').filter({ hasText: 'The Newcomer' })).toContainText('Atomic');
 	await expect(page.getByText('Draws: 1')).toBeVisible();
 	await expect(page.getByText('The Machine')).toBeVisible();
-	await expect(page.getByText('Look at the game that beat you')).toHaveCount(0);
 	await button(page, 'Share').tap();
 	await expect(status(page)).toHaveText('Copied.');
 	expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^I lasted 2 in MCA survival\. All seven variants\. https:.+\/survival$/);
 	await button(page, 'New run').tap();
 	await expect(heading(page)).toHaveText('Survival');
 	await expect(page.getByRole('radio', { name: /Relaxed/ })).toBeChecked();
+});
+
+test('the game that beat you opens on the analysis board, and the result is still there afterwards', async ({ page }) => {
+	await open(page, run(losing));
+	await press(page, 'h1 g1');
+	await expect(status(page)).toContainText('Your run is over.', { timeout: 15_000 });
+	await button(page, 'See how you did').tap();
+	await page.getByRole('link', { name: 'Look at the game that beat you' }).tap();
+	await expect(page).toHaveURL(/\/analysis#/);
+	await expect(heading(page)).toHaveText('Analysis board');
+	await expect(status(page).first()).toContainText('Checkmate.');
+	await expect(page.getByRole('alert').filter({ hasText: /\S/ })).toHaveCount(0);
+	await page.goBack();
+	await expect(heading(page)).toHaveText('0 challengers beaten');
 });
 
 test('closing the page in a game stops the clock, and brings back the same position', async ({ page }) => {

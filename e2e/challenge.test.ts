@@ -12,6 +12,17 @@ type Variant = keyof typeof names;
 const status = (page: Page) => page.locator('[role=status].status');
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
+const analyse = (page: Page) => page.getByRole('link', { name: 'Look through this game' });
+
+/** The analysis board has the game, and found nothing wrong with it. */
+async function expectOpened(page: Page) {
+	await expect(page).toHaveURL(/\/analysis#/);
+	await expect(page.getByRole('heading', { level: 1, name: 'Analysis board' })).toBeVisible();
+	await expect(page.locator('cg-board piece').first()).toBeVisible();
+	// One is always there for problems, and is empty when there are none.
+	await expect(page.getByRole('alert').filter({ hasText: /\S/ })).toHaveCount(0);
+}
+
 /** A new browser with nothing saved. Anything that goes wrong in the page fails the test. */
 async function person(browser: Browser): Promise<Page> {
 	const context = await browser.newContext();
@@ -80,6 +91,9 @@ for (const variant of Object.keys(names) as Variant[]) {
 		const half = Math.floor(moves.length / 4) * 2;
 		await playAll(pair, moves.slice(0, half));
 
+		// Help from the engine in the middle of a game would be cheating.
+		for (const page of [host, guest]) await expect(analyse(page)).toHaveCount(0);
+
 		await guest.goto('about:blank');
 		await expect(host.getByText('Your opponent lost connection.')).toBeVisible();
 		await guest.goto(link);
@@ -89,6 +103,10 @@ for (const variant of Object.keys(names) as Variant[]) {
 		const hostWins = games[variant].result.winner === 'white';
 		await expect(status(host)).toContainText(hostWins ? 'You win.' : 'You lose.');
 		await expect(status(guest)).toContainText(hostWins ? 'You lose.' : 'You win.');
+
+		await analyse(guest).tap();
+		await expectOpened(guest);
+		await expect(guest.getByRole('button', { name: 'Back', exact: true })).toBeEnabled();
 	});
 }
 
@@ -154,6 +172,12 @@ test('resign, then a rematch with sides swapped, then a different variant', asyn
 	const { host, guest } = await begin(browser, 'chess');
 	await button(host, 'Resign').tap();
 	await expect(status(host)).toContainText('You lose. White resigned.');
+	// The board can't show that someone resigned, so the link has to say it.
+	const look = await host.context().newPage();
+	await look.goto((await analyse(host).getAttribute('href'))!);
+	await expectOpened(look);
+	await expect(look.getByText('White resigned.').first()).toBeVisible();
+	await look.close();
 	await button(guest, 'Rematch').tap();
 	await expect(guest.getByText('You asked to play Western chess. Waiting for your opponent.')).toBeVisible();
 	await expect(host.getByText('Your opponent wants to play Western chess. You would play Black.')).toBeVisible();

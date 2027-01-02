@@ -1,7 +1,9 @@
 <!-- The game itself, once both people are there. -->
 <script lang="ts">
+	import AnalyseLink from '#lib/analysis/AnalyseLink.svelte';
 	import StyleSwitch from '#lib/board/StyleSwitch.svelte';
 	import { clockText } from '#lib/games/clock.ts';
+	import type { GameRecord } from '#lib/games/record.ts';
 	import GameScreen from '#lib/play/GameScreen.svelte';
 	import type { Side, VariantId } from '#lib/rules/index.ts';
 	import type { ChallengeText } from '#lib/text/challenge/en.ts';
@@ -38,6 +40,13 @@
 		if (!seat.online) return text.offline;
 		if (view.choosing) return view.choosing === view.you ? text.setup.yours : text.setup.theirs;
 		return turn === view.you ? t.play.yourMove : text.theirMove;
+	});
+
+	/** The finished game, for the analysis board. Until there is a result, looking at it there would be cheating. */
+	const finished = $derived.by((): GameRecord | null => {
+		const { variant, start, moves, result } = view;
+		const person = { kind: 'person' } as const;
+		return result && { variant, ...(start && { start }), moves, result, players: { white: person, black: person }, from: 'challenge' };
 	});
 
 	/** Left and right as you see them, and Black sees the board from the other end. */
@@ -107,6 +116,7 @@
 					{/each}
 				</div>
 			{/if}
+			{#if finished}<p class="analyse"><AnalyseLink record={finished} /></p>{/if}
 		{:else}
 			{#if view.choosing === view.you}
 				<fieldset>
@@ -194,6 +204,10 @@
 	.lost,
 	.offer {
 		margin: 0 0 12px;
+	}
+
+	.analyse {
+		margin-top: 12px;
 	}
 
 	.style:not(:empty) {

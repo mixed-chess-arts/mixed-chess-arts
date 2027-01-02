@@ -8,10 +8,17 @@
 	import { lang, to } from '#lib/text/index.ts';
 	import { writeLink } from './open.ts';
 
-	let { record }: { record: GameRecord } = $props();
+	/** Leave `label` out for "Look through this game". */
+	let { record, label }: { record: GameRecord; label?: string } = $props();
 </script>
 
-{#await loadFeature('analysis', lang()) then text}
+{#snippet link(words: string)}
 	<!-- A full load, because that page is sent with its own headers. See usesEngine in links.ts. -->
-	<a class="action" href={to('/analysis') + writeLink(record)} data-sveltekit-reload>{text.analyse}</a>
-{/await}
+	<a class="action" href={to('/analysis') + writeLink(record)} data-sveltekit-reload>{words}</a>
+{/snippet}
+
+{#if label}
+	{@render link(label)}
+{:else}
+	{#await loadFeature('analysis', lang()) then text}{@render link(text.analyse)}{/await}
+{/if}

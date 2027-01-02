@@ -6,6 +6,7 @@
 	import type { GameRecord } from '#lib/games/record.ts';
 	import GameScreen from '#lib/play/GameScreen.svelte';
 	import type { Side, VariantId } from '#lib/rules/index.ts';
+	import { otherSide } from '#lib/rules/types.ts';
 	import type { ChallengeText } from '#lib/text/challenge/en.ts';
 	import { to, words } from '#lib/text/index.ts';
 	import { playable } from '#lib/variants/playable.ts';
@@ -23,7 +24,6 @@
 	let { text, seat, view, timeName }: Props = $props();
 
 	const t = $derived(words());
-	const other = (side: Side): Side => (side === 'white' ? 'black' : 'white');
 
 	let statusBox: HTMLElement | undefined = $state.raw();
 	let picking = $state(false);
@@ -84,7 +84,7 @@
 		<h1 class="with-symbol"><img src={symbols[view.variant]} alt="" width="100" height="100" />{t.variants[view.variant]}</h1>
 		<p>{text.invite.youPlay(view.you)} {timeName}.</p>
 		<div class="clocks">
-			{@render clock(other(view.you), text.opponent)}
+			{@render clock(otherSide(view.you), text.opponent)}
 			{@render clock(view.you, text.you)}
 		</div>
 	{/snippet}
@@ -95,24 +95,24 @@
 				<p class="lost"><strong>{text.lost}</strong> {view.result ? '' : view.clock?.running ? text.lostClock : text.lostNoClock}</p>
 			{/if}
 			{#if offer}
-				<p class="offer">{offer.by === 'them' ? text.again.offered(offeredName, other(view.you)) : text.again.asked(offeredName)}</p>
+				<p class="offer">{offer.by === 'them' ? text.again.offered(offeredName, otherSide(view.you)) : text.again.asked(offeredName)}</p>
 			{/if}
 		</div>
 
 		{#if view.result}
-			<div class="buttons">
+			<div class="actions">
 				{#if offer?.by === 'them'}
-					<button type="button" class="main" onclick={() => again(offer.variant)}>{text.again.accept}</button>
+					<button type="button" class="action main" onclick={() => again(offer.variant)}>{text.again.accept}</button>
 				{/if}
 				{#if offer?.variant !== view.variant}
-					<button type="button" class={{ main: !offer }} onclick={() => again(view.variant)}>{text.again.rematch}</button>
+					<button type="button" class={['action', { main: !offer }]} onclick={() => again(view.variant)}>{text.again.rematch}</button>
 				{/if}
-				<button type="button" aria-expanded={picking} onclick={() => (picking = !picking)}>{text.again.different}</button>
+				<button type="button" class="action" aria-expanded={picking} onclick={() => (picking = !picking)}>{text.again.different}</button>
 			</div>
 			{#if picking}
-				<div class="buttons variants">
+				<div class="actions variants">
 					{#each others as variant (variant)}
-						<button type="button" onclick={() => again(variant)}><img src={symbols[variant]} alt="" width="100" height="100" />{t.variants[variant]}</button>
+						<button type="button" class="action" onclick={() => again(variant)}><img src={symbols[variant]} alt="" width="100" height="100" />{t.variants[variant]}</button>
 					{/each}
 				</div>
 			{/if}
@@ -121,20 +121,20 @@
 			{#if view.choosing === view.you}
 				<fieldset>
 					<legend>{text.setup.swap}</legend>
-					<div class="buttons">
+					<div class="actions">
 						{#each ends as end, index (end)}
-							<button type="button" aria-pressed={seat.swaps[end]} onclick={() => seat.swap(end)}>{index ? text.setup.right : text.setup.left}</button>
+							<button type="button" class="action" aria-pressed={seat.swaps[end]} onclick={() => seat.swap(end)}>{index ? text.setup.right : text.setup.left}</button>
 						{/each}
-						<button type="button" class="main" onclick={ready}>{text.setup.ready}</button>
+						<button type="button" class="action main" onclick={ready}>{text.setup.ready}</button>
 					</div>
 				</fieldset>
 			{/if}
-			<div class="buttons">
+			<div class="actions">
 				{#if view.variant === 'janggi' && !view.choosing}
 					<!-- aria-disabled, not disabled: a disabled button drops the keyboard's place on the page. -->
-					<button type="button" aria-disabled={!pass} onclick={() => pass && seat.play(pass.uci)}>{t.play.pass}</button>
+					<button type="button" class="action" aria-disabled={!pass} onclick={() => pass && seat.play(pass.uci)}>{t.play.pass}</button>
 				{/if}
-				<button type="button" onclick={resign}>{text.resign}</button>
+				<button type="button" class="action" onclick={resign}>{text.resign}</button>
 			</div>
 		{/if}
 	{/snippet}
@@ -226,12 +226,6 @@
 		font-weight: 600;
 	}
 
-	.buttons {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-	}
-
 	.variants {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -257,17 +251,11 @@
 
 	button {
 		flex: 1 1 auto;
-		min-height: 52px;
-		padding: 0 14px;
-		border: 1px solid #000;
-		background: #fff;
-		color: #000;
 		font: inherit;
 		font-weight: 600;
 		cursor: pointer;
 	}
 
-	button.main,
 	button[aria-pressed='true'] {
 		background: #000;
 		color: #fff;

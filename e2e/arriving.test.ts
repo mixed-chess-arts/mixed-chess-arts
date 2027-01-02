@@ -63,6 +63,49 @@ test('a language picked in the footer wins over the browser', async ({ page }) =
 	await expect(page).toHaveURL('/ko?from=test');
 });
 
+/** Opens a page whose code never arrives, as on a slow connection. Pages after it load normally. */
+async function openWithoutCode(page: Page, address: string) {
+	const code = '**/_app/immutable/**/*.js';
+	await page.route(code, (route) => route.abort());
+	await page.goto(address);
+	await page.unroute(code);
+}
+
+const remembered = (page: Page) => page.evaluate(() => localStorage.getItem('language'));
+
+test('a language picked before the page’s code has loaded is remembered', async ({ page }) => {
+	await asksFor(page, 'ja');
+	await openWithoutCode(page, '/puzzle');
+	await page.getByRole('contentinfo').getByRole('link', { name: '한국어' }).tap();
+	await expect(page).toHaveURL('/ko/puzzle');
+	await expect.poll(() => remembered(page)).toBe('ko');
+	await page.goto('about:blank');
+	await page.goto('/');
+	await expect(page).toHaveURL('/ko');
+});
+
+test('so is English, picked in the menu', async ({ page }) => {
+	await asksFor(page, 'ja');
+	await openWithoutCode(page, '/ja');
+	await page.getByRole('banner').getByRole('button', { name: 'メニュー' }).tap();
+	await page.getByRole('banner').getByRole('link', { name: 'English' }).tap();
+	await expect(page).toHaveURL('/');
+	await expect.poll(() => remembered(page)).toBe('en');
+	await page.goto('about:blank');
+	await page.goto('/');
+	await expect(page.locator('h1')).toBeVisible();
+	await expect(page).toHaveURL('/');
+});
+
+test('a language the browser asked for is not kept as a choice', async ({ page }) => {
+	await asksFor(page, 'ja');
+	await page.goto('/');
+	await expect(page).toHaveURL('/ja');
+	// Long enough for the page's code to have run.
+	await page.waitForLoadState('networkidle');
+	expect(await remembered(page)).toBeNull();
+});
+
 test('the Back button leaves the site, and no English shows first', async ({ page }) => {
 	await asksFor(page, 'ja');
 	// A slow Japanese page, so any English would have time to show.

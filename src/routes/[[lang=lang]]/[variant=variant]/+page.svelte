@@ -6,9 +6,10 @@
 	import Video from '#lib/site/Video.svelte';
 	import Head from '#lib/site/Head.svelte';
 	import type { VariantText } from '#lib/text/en.ts';
-	import { to, words } from '#lib/text/index.ts';
+	import { lang, to, words } from '#lib/text/index.ts';
 	import { rulesPages } from '#lib/variants/index.ts';
 	import { symbols } from '#lib/variants/symbols.ts';
+	import { videoFor } from '#lib/variants/videos.ts';
 	import type { PageProps } from './$types';
 
 	const t = $derived(words());
@@ -18,7 +19,8 @@
 
 	const variant = $derived(params.variant);
 	const text: VariantText = $derived(t.rules[variant]);
-	const { videoId, groups } = $derived(rulesPages[variant]);
+	const { groups } = $derived(rulesPages[variant]);
+	const video = $derived(videoFor(variant, lang()));
 	const pictures = $derived(Object.entries(boardPictures(variant, 'white', charactersFor(variant))).map(([name, value]) => `${name}:${value}`).join(';'));
 </script>
 
@@ -39,8 +41,9 @@
 	<p class="intro">{text.intro}</p>
 	{@render play()}
 
-	{#if videoId && text.video}
-		<div class="video"><Video id={videoId} title={text.video} /></div>
+	{#if text.video}
+		<!-- Moving to another variant starts its own video from the picture again. -->
+		<div class="video">{#key video.id}<Video {...video} title={text.video} />{/key}</div>
 	{/if}
 
 	<div class="style"><StyleSwitch {variant} /></div>

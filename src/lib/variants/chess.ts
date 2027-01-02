@@ -5,7 +5,6 @@ import type { RulesPage } from './types.ts';
  * chess.test.ts checks with ffish that each one shows what the words say.
  */
 export const chess: RulesPage<'chess'> = {
-	videoId: 'PS3HObuszII',
 	cover: {
 		fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		marks: {}

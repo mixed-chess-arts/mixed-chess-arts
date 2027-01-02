@@ -6,7 +6,6 @@ import type { RulesPage } from './types.ts';
  * chaturanga.test.ts checks with ffish that each one shows what the words say.
  */
 export const chaturanga: RulesPage<'chaturanga'> = {
-	videoId: 'eg90yzQbEQQ',
 	cover: {
 		fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - - 0 1',
 		marks: {}

@@ -8,7 +8,6 @@ const zone: [string, string] = ['a7', 'i9'];
  * shogi.test.ts checks with ffish that each one shows what the words say.
  */
 export const shogi: RulesPage<'shogi'> = {
-	videoId: 'E-0SfI_NfUE',
 	cover: { fen: start, marks: {} },
 	groups: [
 		{

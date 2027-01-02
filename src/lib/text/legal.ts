@@ -55,7 +55,7 @@ export const privacy: Legal = {
 		{
 			title: 'YouTube videos on the rules pages',
 			text: [
-				'Some rules pages show a YouTube video, using YouTube’s privacy-enhanced player. When the video loads, Google receives your IP address and browser details. If you play it, Google may store information on your device and collect more. Google’s privacy policy covers that.'
+				'The rules pages show a picture of a video. The picture comes from our own site, so YouTube doesn’t know you are there. If you play the video, the page loads YouTube’s privacy-enhanced player. Google then receives your IP address and browser details, and may store information on your device and collect more. Google’s privacy policy covers that. If you press the picture before the page has finished loading, the video opens on YouTube’s own site instead.'
 			],
 			links: [{ name: 'Google Privacy Policy', url: 'https://policies.google.com/privacy' }]
 		},

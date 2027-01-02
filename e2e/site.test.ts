@@ -80,17 +80,44 @@ for (const [path, name] of [['/atomic', 'Atomic'], ['/play/atomic', 'Atomic'], [
 
 test('the rules video keeps its shape and fits every screen', async ({ page }) => {
 	await page.goto('/atomic');
-	const video = page.getByTitle('Video: atomic chess rules in 1 minute');
-	await expect(video).toHaveAttribute('src', /\/embed\/q-BrlAWd2ZA/);
-	for (const [width, height] of [[320, 568], [360, 640], [640, 360], [768, 1024], [1360, 860]]) {
-		await page.setViewportSize({ width, height });
-		const box = (await video.boundingBox())!;
-		expect(box.width / box.height, `shape at ${width} px`).toBeCloseTo(16 / 9, 1);
-		expect(box.x + box.width, `width at ${width} px`).toBeLessThanOrEqual(width);
-		expect(box.height, `height at ${width} px`).toBeLessThanOrEqual(height);
-		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+	const title = 'Video: atomic chess rules in 1 minute';
+	const picture = page.getByRole('link', { name: title }).locator('img');
+	const player = page.getByTitle(title);
+	for (const video of [picture, player]) {
+		if (video === player) await picture.tap();
+		for (const [width, height] of [[320, 568], [360, 640], [640, 360], [768, 1024], [1360, 860]]) {
+			await page.setViewportSize({ width, height });
+			const box = (await video.boundingBox())!;
+			expect(box.width / box.height, `shape at ${width} px`).toBeCloseTo(16 / 9, 1);
+			expect(box.x + box.width, `width at ${width} px`).toBeLessThanOrEqual(width);
+			expect(box.height, `height at ${width} px`).toBeLessThanOrEqual(height);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+		}
 	}
 });
+
+test('YouTube hears nothing until someone plays the video, with a tap or the keyboard', async ({ page }) => {
+	const outside: string[] = [];
+	const ours = new URL(test.info().project.use.baseURL!).origin;
+	page.on('request', (request) => /^http/.test(request.url()) && new URL(request.url()).origin !== ours && outside.push(request.url()));
+	await page.goto('/xiangqi');
+	const video = page.getByRole('link', { name: 'Video: xiangqi rules in 2 minutes' });
+	await video.scrollIntoViewIfNeeded();
+	await expect.poll(() => video.locator('img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(800);
+	await page.waitForLoadState('networkidle');
+	expect(outside).toEqual([]);
+	await video.focus();
+	await page.keyboard.press('Enter');
+	await expect(page.locator('iframe')).toBeFocused();
+	expect(outside).toEqual(['https://www.youtube-nocookie.com/embed/qcFH-f9Llu4?autoplay=1&rel=0']);
+});
+
+for (const [lang, id, name] of [['zh-hans', 'UgG0JylhZC8', /^视频/], ['zh-hant', 'UgG0JylhZC8', /簡體中文/], ['ja', 'eRP8hnxZQag', /^動画/], ['ko', 'KBQlbqDzUWs', /^영상/], ['vi', 'qcFH-f9Llu4', /tiếng Anh/]] as const) {
+	test(`the xiangqi video suits /${lang}`, async ({ page }) => {
+		await page.goto(`/${lang}/xiangqi`);
+		await expect(page.getByRole('link', { name })).toHaveAttribute('href', `https://www.youtube.com/watch?v=${id}`);
+	});
+}
 
 for (const path of ['/', '/variants', '/atomic', '/puzzle', '/play/atomic', '/play/atomic/friend']) {
 	test(`${path} fits 360 px, uses Archivo and links to the Discord and the source`, async ({ page }) => {
@@ -188,6 +215,7 @@ test('the Variants menu opens on hover only, and leads to each variant', async (
 
 	// Straight onto a video, with no movement in between.
 	await page.goto('/chess');
+	await page.getByRole('link', { name: /^Video: / }).click();
 	await expect(page.frameLocator('iframe').getByText('video')).toBeVisible();
 	await variants.hover();
 	await expect(items).toHaveCount(7);

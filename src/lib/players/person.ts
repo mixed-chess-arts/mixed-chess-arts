@@ -17,7 +17,7 @@ export const longestName = 20;
  * can't be seen or changes the direction of the text around it, because both can be used to pretend to be
  * someone else, and piles of accents, which spill over the lines above and below.
  */
-export function cleanName(text: string): string | null {
+export function cleanName(text: string, longest = longestName): string | null {
 	const name = text
 		.replace(/[\s\u2800]+/gu, ' ') // U+2800 is a Braille letter with no dots
 		.replace(/[\p{C}\p{Default_Ignorable_Code_Point}]/gu, '')
@@ -26,7 +26,7 @@ export function cleanName(text: string): string | null {
 		.replace(/^[\s\p{M}]+|\s+$/gu, '')
 		.replace(/ +/g, ' ');
 	const { length } = [...name]; // counts a letter outside the usual 65,536 as one
-	return length >= shortestName && length <= longestName ? name : null;
+	return length >= shortestName && length <= longest ? name : null;
 }
 
 /** Null if the name won't do. */

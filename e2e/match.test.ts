@@ -37,19 +37,19 @@ async function begin(browser: Browser): Promise<Pair> {
 	return { host, guest, link };
 }
 
-/** Whoever won the toss bans atomic, and the other Western chess. */
-async function ban({ host, guest }: Pair) {
+/** Whoever won the toss bans the first, and the other player the second. */
+async function ban({ host, guest }: Pair, one = 'Atomic', two = 'Western chess') {
 	const title = (page: Page) => heading(page, 'Ban one variant');
 	await expect.poll(async () => (await title(host).count()) + (await title(guest).count())).toBe(1);
 	const [first, second] = (await title(host).count()) ? [host, guest] : [guest, host];
 	await expect(first.getByText('You won the coin toss, so you ban first.')).toBeVisible();
-	await choose(first, 'Choose a variant', 'Atomic');
-	await button(first, 'Ban Atomic').tap();
+	await choose(first, 'Choose a variant', one);
+	await button(first, `Ban ${one}`).tap();
 	await expect(title(second)).toBeVisible();
-	await expect(second.getByRole('radio', { name: 'Atomic' })).toHaveCount(0);
-	await expect(second.getByRole('radio', { name: 'Chaturanga' })).toHaveCount(0);
-	await choose(second, 'Choose a variant', 'Western chess');
-	await button(second, 'Ban Western chess').tap();
+	await expect(second.getByRole('radio', { name: one })).toHaveCount(0);
+	await expect(second.getByRole('radio')).toHaveCount(6);
+	await choose(second, 'Choose a variant', two);
+	await button(second, `Ban ${two}`).tap();
 	for (const page of [host, guest]) await expect(heading(page, 'Pick in secret')).toBeVisible();
 }
 
@@ -137,6 +137,23 @@ test('two people play a match: bans, picks, three rounds and a rematch', async (
 	await expect(host.getByText('Ana wants a rematch. It starts again from the bans.')).toBeVisible();
 	await button(host, 'Rematch').tap();
 	await ban(pair);
+});
+
+test('if chaturanga was banned, another variant settles the match', async ({ browser }) => {
+	const pair = await begin(browser);
+	const { host, guest } = pair;
+	await ban(pair, 'Chaturanga');
+	await expect(host.getByRole('group', { name: 'Your pick' }).getByRole('radio')).toHaveCount(5);
+	await pick(host, 'Xiangqi', 'Shogi');
+	await pick(guest, 'Janggi', 'Xiangqi');
+	for (const loser of [host, guest]) {
+		await sit(pair);
+		await button(loser, 'Resign').tap();
+		await onward([host, guest]);
+	}
+	for (const page of [host, guest]) await expect(page.getByText('Chaturanga was banned, so this variant was picked at random.')).toBeVisible();
+	await expect(host.getByRole('heading', { level: 2 }).first()).toHaveText(/Antichess|Atomic|Shogi/);
+	await expect(host.getByText('Decides the match')).toHaveCount(2);
 });
 
 test('the page is never sent a pick before both are in', async ({ browser }) => {

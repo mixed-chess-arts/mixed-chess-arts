@@ -48,6 +48,8 @@ const headers: Connect.NextHandleFunction = (request, response, next) => {
 const pages = readFileSync('static/_redirects', 'utf8')
 	.split('\n')
 	.filter((line) => line.startsWith('/'))
+	// The made-up language is never on the live site, so the file has no lines for it. It gets the same ones as Vietnamese.
+	.flatMap((line) => (line.startsWith('/vi/') ? [line, line.replaceAll('/vi/', '/en-xa/')] : [line]))
 	.map((line) => {
 		const [from, to] = line.split(' ');
 		return { from: new RegExp(`^${from.replace(/:(\w+)/g, '(?<$1>[^/?]+)')}(?=\\?|$)`), to: to.replace(/:(\w+)/g, '$<$1>') };

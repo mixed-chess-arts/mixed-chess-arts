@@ -208,7 +208,9 @@ test('a name is needed, and is only ever text', async ({ browser }) => {
 	await expect(host.getByText('Please use a name of 2 to 20 letters.')).toBeVisible();
 	await host.getByLabel('Your name').fill('<b>Tom</b>');
 	await button(host, 'Get link').tap();
-	await guest.goto(await host.getByRole('textbox').inputValue());
+	const box = host.getByRole('textbox', { name: 'Link to your match' });
+	await expect(box).toBeVisible();
+	await guest.goto(await box.inputValue());
 	await expect(heading(guest, '<b>Tom</b> wants to play an MCA match with you')).toBeVisible();
 });
 

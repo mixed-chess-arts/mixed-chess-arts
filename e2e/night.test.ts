@@ -275,3 +275,11 @@ test('a wrong key opens nothing, and a right one can be forgotten', async ({ bro
 	await button(page, 'Forget the key on this device').click();
 	await expect(page.getByLabel('Host key')).toHaveValue('');
 });
+
+test('every page of a night was built in every language', async ({ request }) => {
+	for (const prefix of ['', '/zh-hans', '/zh-hant', '/ja', '/ko', '/vi']) {
+		for (const path of ['/night', '/night/host', '/night/some-id', '/night/some-id/host', '/night/some-id/screen']) {
+			expect((await request.get(prefix + path)).status(), prefix + path).toBe(200);
+		}
+	}
+});

@@ -23,7 +23,7 @@ const contact = {
 };
 
 export const terms: Legal = {
-	updated: 'Last updated: 2 January 2027',
+	updated: 'Last updated: 3 January 2027',
 	intro: 'These terms cover the Mixed Chess Arts website and our YouTube upload tool. By using them, you agree to these terms. If you don’t agree, please don’t use them. “We” means Mixed Chess Arts.',
 	sections: [
 		{

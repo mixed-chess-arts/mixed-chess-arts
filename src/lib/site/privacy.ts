@@ -4,7 +4,7 @@ import { contactEmail, discordUrl, siteUrl, sourceUrl } from './links.ts';
 import { isOn } from './switches.ts';
 
 /** When the meaning last changed. Change it too on the day the `seven` switch goes on. */
-const updated = '2027-01-02';
+const updated = '2027-01-03';
 
 type Section = keyof PrivacyText['sections'];
 type LinkName = Exclude<keyof PrivacyText['links'], 'english'>;

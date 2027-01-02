@@ -5,7 +5,10 @@
  *     GET  /games/:id         looks, and takes no seat     -> Look
  *     POST /games/:id/join    takes the other seat         { secret } -> { joined }
  *     GET  /games/:id/play    opens the WebSocket, with the secret as its second protocol
+ *
+ * Everything under /nights is in nights.ts.
  */
+import { answerNights } from './nights.ts';
 import { isGameId, longestMessage, randomText, readNewGame, readSecret } from '../../src/lib/challenge/protocol.ts';
 
 export { MatchRoom } from './match.ts';
@@ -35,6 +38,7 @@ export default {
 		}
 
 		const [, games, id, action, ...rest] = new URL(request.url).pathname.split('/');
+		if (games === 'nights' && !rest.length) return answerNights(request, env, id, action, reply);
 		if (games !== 'games' || rest.length) return reply(404, {});
 		const route = `${request.method} ${action ?? (id === undefined ? 'new' : 'look')}`;
 

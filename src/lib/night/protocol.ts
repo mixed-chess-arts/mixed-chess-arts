@@ -1,5 +1,5 @@
 /** What the pages of a night and the server say to each other. Both use this file, so they can't disagree. */
-import type { Clock } from '#lib/games/clock.ts';
+import type { GameNow } from '#lib/challenge/event.ts';
 import { cleanName } from '#lib/players/person.ts';
 import type { Side, VariantId } from '#lib/rules/types.ts';
 import { isGameId, isSecret } from '#lib/challenge/protocol.ts';
@@ -7,7 +7,7 @@ import {
 	boutOf, isSpeed, isVariant, longestLine, mostTitleRounds, nextDecider, nextRound, next, queue, ready, standings, suggestThrones, undone, undos,
 	type Action, type Bout, type Details, type Night, type Entry, type Refusal, type Someone, type Speed
 } from './night.ts';
-import type { NightSummary } from './results.ts';
+import type { NightResults } from './results.ts';
 
 /** The socket's protocol name. Beside it goes the host's key or a player's secret. The big screen sends nothing. */
 export const nightProtocol = 'mca-night';
@@ -19,8 +19,11 @@ export const awayAfter = 2 * 60_000;
 /** What someone who opens the link may know before they join. */
 export type NightLook =
 	| { state: 'open'; name: string; when: number; place: string; featured: VariantId | null; people: number }
-	| { state: 'ended' }
+	| { state: 'ended'; results: NightResults }
 	| { state: 'gone' };
+
+/** What came of asking to join. `removed` means the host took them out. */
+export type Joined = { joined: true } | { joined: false; refused: 'name' | 'taken' | 'full' | 'ended' | 'removed' };
 
 /** `name` is null if the host hid it, and then the page says "Guest". */
 export interface Named {
@@ -119,12 +122,7 @@ export interface HostView extends NightView {
 }
 
 /** The moves of one game, for the big screen. */
-export interface BoardView {
-	game: string;
-	variant: VariantId;
-	start?: string;
-	moves: string[];
-	clock: Clock | null;
+export interface BoardView extends GameNow {
 	now: number;
 }
 
@@ -148,11 +146,6 @@ export type NightAnswer<View = NightView | PlayerView | HostView> =
 	| { type: 'board'; board: BoardView }
 	/** The last message. Don't connect again. */
 	| { type: 'bye'; why: 'gone' | 'elsewhere' | 'removed' };
-
-/** Nights the host has not ended, and those that are over. */
-export interface HostNights {
-	open: NightSummary[];
-}
 
 const named = (night: Night, id: string): Named => {
 	const { name, hidden } = night.people.get(id)!;

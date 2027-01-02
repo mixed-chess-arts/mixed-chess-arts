@@ -1,0 +1,15 @@
+{
+	// The same server with a few extra doors for the tests of fight nights. See night.worker.ts beside this.
+	"name": "mca-nights-test",
+	"main": "night.worker.ts",
+	"compatibility_date": "2026-12-01",
+	"durable_objects": { "bindings": [{ "name": "GAMES", "class_name": "GameRoom" }, { "name": "NIGHTS", "class_name": "TestNightRoom" }, { "name": "MATCHES", "class_name": "MatchRoom" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameRoom", "TestNightRoom", "MatchRoom"] }],
+	"d1_databases": [{ "binding": "DB", "database_name": "mca-nights-test", "migrations_dir": "../migrations" }],
+	"vars": { "SITES": "http://site.test", "HOST_KEY": "the-key-of-the-host-in-these-tests-43-long-" },
+	"ratelimits": [
+		{ "name": "NEW_GAMES", "namespace_id": "1617", "simple": { "limit": 10000, "period": 60 } },
+		{ "name": "JOINS", "namespace_id": "1618", "simple": { "limit": 10000, "period": 60 } },
+		{ "name": "HOST_TRIES", "namespace_id": "1619", "simple": { "limit": 10000, "period": 60 } }
+	]
+}

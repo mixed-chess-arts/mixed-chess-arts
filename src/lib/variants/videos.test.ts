@@ -5,12 +5,12 @@ import { videoFor, videos } from './videos.ts';
 
 it('has a different video for each variant and language', () => {
 	const ids = Object.values(videos).flatMap((each) => Object.values(each));
-	expect(new Set(ids).size).toBe(variantIds.length * 4);
+	expect(new Set(ids).size).toBe(variantIds.length * 5);
 	for (const id of ids) expect(id).toMatch(/^[\w-]{11}$/);
 });
 
 /** What the title says when the video is in another language. */
-const notes: Partial<Record<Lang, string>> = { 'zh-hant': '簡體中文', vi: 'tiếng Anh' };
+const notes: Partial<Record<Lang, string>> = { 'zh-hant': '簡體中文' };
 
 it.each(published)('%s has a picture for each, and says if it is in another language', async (lang) => {
 	const text = await loadText(lang);

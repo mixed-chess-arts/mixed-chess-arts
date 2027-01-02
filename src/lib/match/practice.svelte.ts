@@ -1,6 +1,7 @@
 import { describeMove } from '#lib/board/describe.ts';
 import { forgetEngine, isCancelled, levelsFor, loadEngine, pickMove } from '#lib/engine/index.ts';
 import { afterMove, newClock, outOfTime, pause, resume, timeLeft } from '#lib/games/clock.ts';
+import { isTooLong } from '#lib/games/limit.ts';
 import { gameFinished } from '#lib/games/finished.ts';
 import { recordOf } from '#lib/games/record.ts';
 import { snapshot, type Snapshot } from '#lib/play/snapshot.ts';
@@ -9,11 +10,11 @@ import type { Game, Result, Rules, Side, VariantId } from '#lib/rules/index.ts';
 import { otherSide } from '#lib/rules/types.ts';
 import { forget, keep, recall } from '#lib/saving/index.ts';
 import type { Text } from '#lib/text/en.ts';
-import { ask, began, gameOver, isDue, join, newMatch, open, settleSides, stageOf, viewFor, type Match } from './match.ts';
+import { ask, began, gameOver, isDue, join, newMatch, open, pickable, settleSides, stageOf, viewFor, type Match } from './match.ts';
 import type { MatchView } from './protocol.ts';
 import type { Act, Ring, Sitting } from './ring.ts';
 import { readPractice, writePractice, type Playing, type Practised } from './saved.ts';
-import { clocks } from './settings.ts';
+import { clocks, moveLimits } from './settings.ts';
 
 const key = 'match-practice';
 /** How long the computer seems to think about a ban or a pick, and about a move. */
@@ -22,8 +23,8 @@ const pace = (blast: boolean) => (blast ? 1600 : 800);
 /** Time for a piece to finish sliding before any heavy work starts. */
 const slide = 250;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const toss = () => Math.random() < 0.5;
-const any = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)];
+const chance = (outcomes: number) => Math.floor(Math.random() * outcomes);
+const any = <T>(list: readonly T[]): T => list[chance(list.length)];
 const usual: Swaps = { a: false, i: false };
 
 interface Table {
@@ -72,8 +73,8 @@ export class PracticeGame implements Sitting {
 		loadEngine().catch(() => {});
 		this.#ticking = setInterval(() => this.#checkTime(), 100);
 		this.#show();
-		const status = this.#game.status();
-		if (status.over) this.#finish(status);
+		const ending = this.#ending();
+		if (ending) this.#finish(ending);
 		else this.#next(pace(false));
 	}
 
@@ -172,10 +173,17 @@ export class PracticeGame implements Sitting {
 		const clock = afterMove(resume(this.#playing.clock, now), side, now);
 		this.#change({ ...this.#playing, moves: [...this.#playing.moves, uci], clock: document.visibilityState === 'visible' ? clock : pause(clock, now) });
 		this.#show(describeMove(this.#text, game.variant, move, before, game.fen()), blast);
-		const status = game.status();
-		if (status.over) this.#finish(status);
+		const ending = this.#ending();
+		if (ending) this.#finish(ending);
 		else this.#next(pace(!!blast));
 		return true;
+	}
+
+	#ending(): Result | null {
+		const status = this.#game.status();
+		if (status.over) return status;
+		const { length } = this.#game.history();
+		return isTooLong(length, status.check, moveLimits[this.#table.variant]) ? { winner: null, reason: 'too-long' } : null;
 	}
 
 	#finish({ winner, reason }: Result): void {
@@ -254,7 +262,7 @@ export class Practice implements Ring {
 
 	start(level: number): void {
 		const person = (name: string) => ({ id: name, name, account: null });
-		const match = join(newMatch(person('you'), 'you', 0), person('computer'), 'computer', toss, 0)!;
+		const match = join(newMatch(person('you'), 'you', 0), person('computer'), 'computer', chance, 0)!;
 		this.#change({ match, level, playing: null });
 	}
 
@@ -293,7 +301,7 @@ export class Practice implements Ring {
 
 	#ask(match: Match, seat: 'host' | 'guest', wish: Exclude<Act, { type: 'claim' }>): Match {
 		const view = viewFor(match, seat, { connected: true, awaySince: null }, 0);
-		return ask(match, seat, { match: view.match, bout: view.bout, ...wish } as Parameters<typeof ask>[2], toss, 0).match;
+		return ask(match, seat, { match: view.match, bout: view.bout, ...wish } as Parameters<typeof ask>[2], chance, 0).match;
 	}
 
 	#change(saved: Practised): void {
@@ -313,7 +321,7 @@ export class Practice implements Ring {
 		match = this.#ask(match, 'guest', { type: 'side', side: any(['white', 'black']) });
 		match = this.#ask(match, 'guest', { type: 'ready' });
 		if (!isDue(match, -Infinity)) return { ...saved, match };
-		match = began(settleSides(match, toss), crypto.randomUUID(), 0);
+		match = began(settleSides(match, chance), crypto.randomUUID(), 0);
 		const { variant, bouts } = match.rounds.at(-1)!;
 		const { minutes, bonusSeconds } = clocks[bouts.at(-1)!.kind];
 		return { ...saved, match, playing: { choosing: variant === 'janggi' ? this.#side(match) : null, moves: [], clock: newClock(minutes, bonusSeconds) } };
@@ -329,8 +337,8 @@ export class Practice implements Ring {
 		if (playing) this.#sit();
 		clearTimeout(this.#timer);
 		// It bans and picks after a moment, so you can see what happened.
-		const variants = open(match);
-		if (view.banning === 'guest') this.#later({ type: 'ban', variant: any(variants) });
+		const variants = pickable(match);
+		if (view.banning === 'guest') this.#later({ type: 'ban', variant: any(open(match)) });
 		else if (view.stage === 'pick' && !view.picked.guest) {
 			const pick = any(variants);
 			this.#later({ type: 'pick', pick, reserve: any(variants.filter((variant) => variant !== pick)) });
@@ -353,7 +361,7 @@ export class Practice implements Ring {
 			const record = recordOf(played, { players: you === 'white' ? { white: person, black: computer } : { white: computer, black: person }, from: 'computer', result });
 			gameFinished({ variant, result, you, from: 'computer' });
 			const { match } = this.#saved!;
-			this.#saved = this.#answer({ ...this.#saved!, match: gameOver(match, { game, result, winner: result.winner, record }, toss, 0), playing: null });
+			this.#saved = this.#answer({ ...this.#saved!, match: gameOver(match, { game, result, winner: result.winner, record }, chance, 0), playing: null });
 			this.#keep();
 			this.#refresh();
 		};

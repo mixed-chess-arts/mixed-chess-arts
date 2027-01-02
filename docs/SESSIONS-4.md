@@ -173,12 +173,12 @@ claude --worktree mca-match
 **What it is:** two people, first to win two rounds. Create it with a link, like a challenge.
 
 **How a match goes**
-1. **Ban.** A coin toss decides who bans first. Each player removes one variant. Chaturanga can't be banned. Five are left.
-2. **Pick in secret.** Each player chooses a pick and a reserve from the other four. Both are revealed together.
+1. **Ban.** A coin toss decides who bans first. Each player removes one variant, any of the seven. Five are left.
+2. **Pick in secret.** Each player chooses a pick and a reserve from those left, but not chaturanga. Both are revealed together.
 3. **Round 1** is the pick of whoever won the toss. **Round 2** is the other pick.
-4. **Round 3**, only if it is 1 to 1, is chaturanga.
+4. **Round 3**, only if it is 1 to 1, is chaturanga. If chaturanga was banned, the server picks at random from the variants nobody has banned or played.
 
-Whoever did not pick the variant chooses their side. In chaturanga, toss for it.
+Whoever did not pick the variant chooses their side. In round 3, toss for it.
 
 **If both pick the same variant:** it is played once, as round 1. Round 2 is the loser's reserve.
 
@@ -189,6 +189,7 @@ Whoever did not pick the variant chooses their side. In chaturanga, toss for it.
 2. A drawn game is replayed at 3+2 with sides swapped.
 3. If that is drawn too, one last game. The side that moves first gets 5 minutes and must win. The other gets 4, and a draw is enough.
 
+- A shogi game that reaches 500 moves, counting both sides, is a draw, and leads to the replay like any other. If move 500 gives check, play goes on until that run of checks ends. This is Article 9.6 of the [Japan Shogi Association's rules](https://www.shogi.or.jp/match/taikyoku_rules/). ffish has no limit, so `src/lib/games/limit.ts` has it.
 - The record keeps the 10+5 game as a draw, and says how the round was won, such as "Won by last game".
 - Which variants can be drawn comes from ffish, not from a list written by hand. Janggi settles on points in our rules, so check what ffish really does and tell Edward.
 

@@ -10,7 +10,7 @@ import type { GameRecord } from '#lib/games/record.ts';
 import type { Person } from '#lib/players/person.ts';
 import { variantIds, type Result, type Side, type VariantId } from '#lib/rules/types.ts';
 import type { Ending, MatchAsk, MatchLook, MatchView, Picks, Stage } from './protocol.ts';
-import { abandonedAfter, breaks, claimAfter, clocks, decider, gameKinds, winsNeeded, type GameKind } from './settings.ts';
+import { abandonedAfter, breaks, claimAfter, clocks, decider, gameKinds, moveLimits, winsNeeded, type GameKind } from './settings.ts';
 
 /** One game of a round. */
 export interface Bout {
@@ -63,8 +63,8 @@ export interface Match {
 	readonly touched: number;
 }
 
-/** A coin toss. The server gives one that nobody can guess. */
-export type Toss = () => boolean;
+/** A random whole number from 0 up to, but not including, `outcomes`. The server gives one that nobody can guess. */
+export type Chance = (outcomes: number) => number;
 
 export interface Outcome {
 	match: Match;
@@ -73,7 +73,7 @@ export interface Outcome {
 
 export const otherSeat = (seat: Seat): Seat => (seat === 'host' ? 'guest' : 'host');
 const seats = ['host', 'guest'] as const;
-const tossed = (toss: Toss): Seat => (toss() ? 'host' : 'guest');
+const tossed = (chance: Chance): Seat => (chance(2) === 0 ? 'host' : 'guest');
 const nobody = { host: null, guest: null } as const;
 const fresh = { toss: null, bans: nobody, picks: nobody, rounds: [], corner: null, ended: null, offer: null } as const;
 
@@ -93,10 +93,10 @@ export function seatOf({ secrets }: Match, secret: string): Seat | null {
 }
 
 /** Takes the free seat, and tosses the coin. Asking again with the same secret is fine. Null if it is full. */
-export function join(match: Match, guest: Person, secret: string, toss: Toss, now: number): Match | null {
+export function join(match: Match, guest: Person, secret: string, chance: Chance, now: number): Match | null {
 	if (seatOf(match, secret)) return match;
 	if (match.people.guest) return null;
-	return { ...match, secrets: { ...match.secrets, guest: secret }, people: { ...match.people, guest }, toss: tossed(toss), touched: now };
+	return { ...match, secrets: { ...match.secrets, guest: secret }, people: { ...match.people, guest }, toss: tossed(chance), touched: now };
 }
 
 export const look = ({ people }: Match): MatchLook => (people.guest ? { state: 'full' } : { state: 'open', host: people.host.name });
@@ -115,8 +115,10 @@ export function banning(match: Match): Seat | null {
 	return match.bans[match.toss!] ? otherSeat(match.toss!) : match.toss;
 }
 
-/** What may still be banned or picked. */
-export const open = ({ bans }: Pick<Match, 'bans'>): VariantId[] => variantIds.filter((variant) => variant !== decider && variant !== bans.host && variant !== bans.guest);
+/** What nobody has banned. */
+export const open = ({ bans }: Pick<Match, 'bans'>): VariantId[] => variantIds.filter((variant) => variant !== bans.host && variant !== bans.guest);
+/** What may be picked. */
+export const pickable = (match: Pick<Match, 'bans'>): VariantId[] => open(match).filter((variant) => variant !== decider);
 
 export const scoreOf = ({ rounds }: Pick<Match, 'rounds'>): Record<Seat, number> => ({
 	host: rounds.filter(({ winner }) => winner === 'host').length,
@@ -135,7 +137,7 @@ function waitingFor(match: Match): Seat[] {
 }
 
 /** Does what a player asked, if the rules allow it. Claiming is below, because it needs to know who is there. */
-export function ask(match: Match, seat: Seat, wish: Exclude<MatchAsk, { type: 'there' | 'claim' }>, toss: Toss, now: number): Outcome {
+export function ask(match: Match, seat: Seat, wish: Exclude<MatchAsk, { type: 'there' | 'claim' }>, chance: Chance, now: number): Outcome {
 	const refuse = (refused: Refusal): Outcome => ({ match, refused });
 	const accept = (change: Partial<Match>): Outcome => ({ match: { ...match, ...change, touched: now } });
 	if (wish.match !== match.match) return refuse('old');
@@ -144,7 +146,7 @@ export function ask(match: Match, seat: Seat, wish: Exclude<MatchAsk, { type: 't
 	if (wish.type === 'again') {
 		if (stage !== 'over') return refuse('not-now');
 		if (match.offer === seat) return { match };
-		return match.offer ? accept({ ...fresh, match: match.match + 1, toss: tossed(toss) }) : accept({ offer: seat });
+		return match.offer ? accept({ ...fresh, match: match.match + 1, toss: tossed(chance) }) : accept({ offer: seat });
 	}
 
 	if (wish.type === 'ban') {
@@ -157,10 +159,10 @@ export function ask(match: Match, seat: Seat, wish: Exclude<MatchAsk, { type: 't
 		// It can't be changed. Otherwise someone could wait for the other player and then think again.
 		if (match.picks[seat]) return refuse('not-now');
 		const { pick, reserve } = wish;
-		const left = open(match);
+		const left = pickable(match);
 		if (pick === reserve || !left.includes(pick) || !left.includes(reserve)) return refuse('illegal');
 		const picks = { ...match.picks, [seat]: { pick, reserve } };
-		return accept({ picks, ...(picks.host && picks.guest && nextRound({ ...match, picks }, toss, now)) });
+		return accept({ picks, ...(picks.host && picks.guest && nextRound({ ...match, picks }, chance, now)) });
 	}
 
 	if (stage !== 'corner') return refuse('not-now');
@@ -188,7 +190,7 @@ const newBout = (kind: GameKind, white: Seat | null, tossed = false): Bout => ({
 const rest = (kind: GameKind, now: number): Pick<Match, 'corner'> => ({ corner: { until: now + breaks[kind], ready: { host: false, guest: false } } });
 
 /** Works out the next variant and who chooses the sides. */
-function nextRound({ rounds, toss: first, picks }: Match, toss: Toss, now: number): Pick<Match, 'rounds' | 'corner'> {
+function nextRound({ rounds, toss: first, picks, bans }: Match, chance: Chance, now: number): Pick<Match, 'rounds' | 'corner'> {
 	const host = picks.host!;
 	const guest = picks.guest!;
 	const same = host.pick === guest.pick;
@@ -197,10 +199,12 @@ function nextRound({ rounds, toss: first, picks }: Match, toss: Toss, now: numbe
 		// Both picked it, so neither may choose the sides.
 		if (rounds.length === 0) return same ? { variant: host.pick, pickedBy: 'both', reserve: false, chooser: null } : of(first!);
 		if (rounds.length === 1) return same ? of(otherSeat(rounds[0].winner!), true) : of(otherSeat(first!));
-		return { variant: decider, pickedBy: null, reserve: false, chooser: null };
+		const left = open({ bans });
+		const unplayed = left.filter((variant) => rounds.every((round) => round.variant !== variant));
+		return { variant: left.includes(decider) ? decider : unplayed[chance(unplayed.length)], pickedBy: null, reserve: false, chooser: null };
 	};
 	const round = next();
-	const bout = round.chooser ? newBout('full', null) : newBout('full', tossed(toss), true);
+	const bout = round.chooser ? newBout('full', null) : newBout('full', tossed(chance), true);
 	return { rounds: [...rounds, { ...round, bouts: [bout], winner: null }], ...rest('full', now) };
 }
 
@@ -208,19 +212,22 @@ function nextRound({ rounds, toss: first, picks }: Match, toss: Toss, now: numbe
 export const isDue = ({ corner, ended }: Match, now: number): boolean => !!corner && !ended && ((corner.ready.host && corner.ready.guest) || now >= corner.until);
 
 /** If nobody chose the sides before the break ended, a coin does. Save this before making the game. */
-export function settleSides(match: Match, toss: Toss): Match {
+export function settleSides(match: Match, chance: Chance): Match {
 	const bout = boutNow(match)!;
-	return bout.white ? match : { ...match, ...withBout(match, { ...bout, white: tossed(toss), tossed: true }) };
+	return bout.white ? match : { ...match, ...withBout(match, { ...bout, white: tossed(chance), tossed: true }) };
 }
 
 /** What the game room needs to make the next game. */
 export function gameFor(match: Match, id: string): EventGame {
 	const { kind, white } = boutNow(match)!;
+	const { variant } = match.rounds.at(-1)!;
+	const moveLimit = moveLimits[variant];
 	const seat = (who: Seat) => ({ person: match.people[who]!, secret: match.secrets[who]! });
 	return {
 		event: { kind: 'match', id },
-		variant: match.rounds.at(-1)!.variant,
+		variant,
 		clock: clocks[kind],
+		...(moveLimit && { moveLimit }),
 		...(kind === 'last' && { drawWins: 'black' as const }),
 		seats: { white: seat(white!), black: seat(otherSeat(white!)) }
 	};
@@ -230,7 +237,7 @@ export function gameFor(match: Match, id: string): EventGame {
 export const began = (match: Match, game: string, now: number): Match => ({ ...match, ...withBout(match, { ...boutNow(match)!, game }), corner: null, touched: now });
 
 /** A game has ended. Changes nothing if it is not the one being played, such as after someone claimed the match. */
-export function gameOver(match: Match, ended: { game: string; result: Result; winner: Side | null; record: GameRecord }, toss: Toss, now: number): Match {
+export function gameOver(match: Match, ended: { game: string; result: Result; winner: Side | null; record: GameRecord }, chance: Chance, now: number): Match {
 	const bout = boutNow(match);
 	if (stageOf(match) !== 'playing' || !bout || bout.game !== ended.game) return match;
 	const white = bout.white!;
@@ -243,12 +250,12 @@ export function gameOver(match: Match, ended: { game: string; result: Result; wi
 	if (!winner) {
 		const kind = gameKinds[gameKinds.indexOf(bout.kind) + 1];
 		// The last game is better for one side in some variants, so a coin decides who gets it.
-		const next = kind === 'last' ? newBout(kind, tossed(toss), true) : newBout(kind, otherSeat(white));
+		const next = kind === 'last' ? newBout(kind, tossed(chance), true) : newBout(kind, otherSeat(white));
 		return { ...played, rounds: [...before, { ...round, bouts: [...round.bouts, next] }], ...rest(kind, now) };
 	}
 	const won: Match = { ...played, rounds: [...before, { ...round, winner }] };
 	if (scoreOf(won)[winner] >= won.needed) return { ...won, ended: { winner, how: 'won' } };
-	return { ...won, ...nextRound(won, toss, now) };
+	return { ...won, ...nextRound(won, chance, now) };
 }
 
 /** What is known about the other player when someone claims the match. */

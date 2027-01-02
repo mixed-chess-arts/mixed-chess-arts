@@ -4,15 +4,15 @@ import { keptFinished, keptUnfinished } from '#lib/challenge/table.ts';
 import type { GameRecord } from '#lib/games/record.ts';
 import { otherSide, variantIds, type Result, type Side, type VariantId } from '#lib/rules/types.ts';
 import {
-	ask, banning, began, boutNumber, claim, claimable, dueAt, deletedAt, gameFor, gameOver, isDue, join, look, newMatch, open, otherSeat, scoreOf, seatOf, settle, settleSides, stageOf,
-	viewFor, type Match, type Toss
+	ask, banning, began, boutNumber, claim, claimable, dueAt, deletedAt, gameFor, gameOver, isDue, join, look, newMatch, open, otherSeat, pickable, scoreOf, seatOf, settle, settleSides, stageOf,
+	viewFor, type Chance, type Match
 } from './match.ts';
 import { readEntry, readMatchAsk, type MatchAsk } from './protocol.ts';
-import { abandonedAfter, breaks, claimAfter } from './settings.ts';
+import { abandonedAfter, breaks, claimAfter, decider } from './settings.ts';
 
 const person = (name: string) => ({ id: name, name, account: null });
-const heads: Toss = () => true; // the host
-const tails: Toss = () => false;
+const heads: Chance = () => 0; // the host
+const tails: Chance = () => 1;
 const secret = 'A'.repeat(43);
 
 type Wish = Exclude<MatchAsk, { type: 'there' | 'claim' }>;
@@ -93,14 +93,16 @@ describe('bans', () => {
 			expect(tell(next, first, { type: 'ban', variant: 'chess' }).refused).toBe('not-your-turn');
 		}
 	});
-	it('any variant but chaturanga, and not the same one twice', () => {
-		for (const variant of variantIds) expect(tell(joined(), 'host', { type: 'ban', variant }).refused, variant).toBe(variant === 'chaturanga' ? 'illegal' : undefined);
+	it('any of the seven, and not the same one twice', () => {
+		for (const variant of variantIds) expect(tell(joined(), 'host', { type: 'ban', variant }).refused, variant).toBeUndefined();
 		const one = does(joined(), 'host', { type: 'ban', variant: 'shogi' });
 		expect(tell(one, 'guest', { type: 'ban', variant: 'shogi' }).refused).toBe('illegal');
 	});
-	it('five are left, and four to pick from', () => {
-		expect(open(banned())).toEqual(['antichess', 'xiangqi', 'janggi', 'shogi']);
+	it('five are left, and all but chaturanga can be picked', () => {
+		expect(open(banned())).toEqual(['antichess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'].sort((a, b) => variantIds.indexOf(a as VariantId) - variantIds.indexOf(b as VariantId)));
+		expect(pickable(banned())).toEqual(['antichess', 'xiangqi', 'janggi', 'shogi']);
 		expect(stageOf(banned())).toBe('pick');
+		for (const [pick, reserve] of [['chaturanga', 'shogi'], ['shogi', 'chaturanga']] as const) expect(tell(banned(), 'host', { type: 'pick', pick, reserve }).refused).toBe('illegal');
 	});
 	it('a ban sent twice counts once', () => {
 		const one = does(joined(), 'host', { type: 'ban', variant: 'shogi' });
@@ -164,6 +166,20 @@ describe('the rounds', () => {
 		for (const seat of ['host', 'guest'] as const) expect(tell(level, seat, { type: 'side', side: 'white' }).refused).toBe('not-now');
 		expect(play(level, 'host').ended).toEqual({ winner: 'host', how: 'won' });
 	});
+	it('if chaturanga was banned, chance settles on one nobody has banned or played', () => {
+		const first = does(does(joined(), 'host', { type: 'ban', variant: 'chaturanga' }), 'guest', { type: 'ban', variant: 'chess' });
+		expect(pickable(first)).toHaveLength(5);
+		const one = does(first, 'host', { type: 'pick', pick: 'xiangqi', reserve: 'janggi' });
+		const level = play(play(does(one, 'guest', { type: 'pick', pick: 'shogi', reserve: 'xiangqi' }), 'guest'), 'host');
+		// The same match, with each answer chance can give when it is asked to choose between three.
+		const found = [0, 1, 2].map((n) => {
+			const before = play(does(one, 'guest', { type: 'pick', pick: 'shogi', reserve: 'xiangqi' }), 'guest');
+			return last(play(before, 'host', (outcomes) => (outcomes === 3 ? n : 0)));
+		});
+		expect(found.map(({ variant }) => variant).sort()).toEqual(['antichess', 'atomic', 'janggi']);
+		for (const round of found) expect(round).toMatchObject({ pickedBy: null, chooser: null, bouts: [{ kind: 'full', tossed: true }] });
+		expect(play(level, 'guest').ended).toEqual({ winner: 'guest', how: 'won' });
+	});
 	it('the same pick is played once, then the loser’s reserve', () => {
 		const same = picked(['xiangqi', 'janggi'], ['xiangqi', 'shogi'], tails);
 		expect(last(same)).toMatchObject({ variant: 'xiangqi', pickedBy: 'both', chooser: null, bouts: [{ tossed: true, white: 'guest' }] });
@@ -203,6 +219,12 @@ describe('the break before a round', () => {
 			clock: { minutes: 10, bonusSeconds: 5 },
 			seats: { white: { person: person('Ana'), secret: 'g' }, black: { person: person('Tom'), secret: 'h' } }
 		});
+	});
+	it('limits only shogi to 500 moves, in every kind of game', () => {
+		expect(gameFor(settleSides(usual(tails), heads), 'm')).toMatchObject({ variant: 'shogi', moveLimit: 500 });
+		const replay = play(settleSides(usual(tails), heads), null);
+		expect(gameFor(replay, 'm')).toMatchObject({ variant: 'shogi', clock: { minutes: 3 }, moveLimit: 500 });
+		expect(gameFor(settleSides(usual(), heads), 'm')).not.toHaveProperty('moveLimit');
 	});
 	it('a message about an earlier game does nothing', () => {
 		const match = play(usual(), 'guest');
@@ -352,21 +374,21 @@ it('3,000 random matches all end properly', () => {
 	let seed = 7;
 	const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
 	const any = <T>(list: readonly T[]) => list[Math.floor(random() * list.length)];
-	const toss = () => random() < 0.5;
+	const chance: Chance = (outcomes) => Math.floor(random() * outcomes);
 	const seen = new Set<string>();
 	for (let n = 0; n < 3000; n++) {
-		let match = joined(toss);
+		let match = joined(chance);
 		for (let steps = 0; stageOf(match) !== 'over'; steps++) {
 			// Most wishes are refused, so this is high. A stuck match would still reach it. Calling `expect` at each step is slow.
 			if (steps > 5000) throw new Error(`Stuck: ${JSON.stringify(match)}`);
 			const seat = any(['host', 'guest'] as const);
 			const stage = stageOf(match);
-			if (stage === 'playing') match = gameOver(match, report(match, any(['host', 'guest', null, null] as const)), toss, 0);
-			else if (stage === 'corner' && (isDue(match, 0) || random() < 0.1)) match = start(match, toss);
+			if (stage === 'playing') match = gameOver(match, report(match, any(['host', 'guest', null, null] as const)), chance, 0);
+			else if (stage === 'corner' && (isDue(match, 0) || random() < 0.1)) match = start(match, chance);
 			else {
 				const variant = () => any(variantIds);
 				const wishes: Short[] = [{ type: 'ban', variant: variant() }, { type: 'pick', pick: variant(), reserve: variant() }, { type: 'side', side: any(['white', 'black'] as const) }, { type: 'ready' }, { type: 'again' }];
-				match = tell(match, seat, any(wishes), toss).match;
+				match = tell(match, seat, any(wishes), chance).match;
 			}
 		}
 		const { rounds, ended, bans, picks } = match;
@@ -374,7 +396,11 @@ it('3,000 random matches all end properly', () => {
 		expect(score[ended!.winner!]).toBe(2);
 		expect(score[otherSeat(ended!.winner!)]).toBe(rounds.length - 2);
 		expect(new Set(rounds.map(({ variant }) => variant)).size).toBe(rounds.length);
-		expect(rounds.map(({ variant }) => variant === 'chaturanga')).toEqual([false, false, true].slice(0, rounds.length));
+		const settles = rounds[2]?.variant;
+		const gone = bans.host === decider || bans.guest === decider;
+		expect(rounds.slice(0, 2).map(({ variant }) => variant)).not.toContain(decider);
+		if (settles) expect(settles === decider).toBe(!gone);
+		if (settles && gone) seen.add(`settled by ${settles}`);
 		for (const { variant, bouts, winner, chooser, pickedBy } of rounds) {
 			expect([bans.host, bans.guest]).not.toContain(variant);
 			expect(bouts.map(({ kind }) => kind)).toEqual(['full', 'replay', 'last'].slice(0, bouts.length));
@@ -386,7 +412,7 @@ it('3,000 random matches all end properly', () => {
 		}
 		seen.add(`${rounds.length} rounds`).add(picks.host!.pick === picks.guest!.pick ? 'same pick' : 'two picks');
 	}
-	expect([...seen].sort()).toEqual(['1 games', '2 games', '2 rounds', '3 games', '3 rounds', 'same pick', 'two picks']);
+	expect([...seen].sort()).toEqual(['1 games', '2 games', '2 rounds', '3 games', '3 rounds', 'same pick', 'two picks', ...variantIds.filter((variant) => variant !== decider).map((variant) => `settled by ${variant}`)].sort());
 }, 30_000);
 
 it('says when someone could claim, for the page', () => {

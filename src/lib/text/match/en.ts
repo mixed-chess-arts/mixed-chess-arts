@@ -17,10 +17,10 @@ const text = {
 	how: {
 		title: 'How a match goes',
 		steps: [
-			{ title: 'Ban', text: 'A coin toss decides who goes first. Each player removes one variant. Chaturanga can’t be banned.' },
+			{ title: 'Ban', text: 'A coin toss decides who goes first. Each player removes one variant.' },
 			{ title: 'Pick in secret', text: 'You each choose a variant, and one in reserve. Both are shown together.' },
 			{ title: 'Fight', text: 'One round on each pick. Whoever did not pick the variant chooses the side.' },
-			{ title: 'Decide', text: 'At one round each, a game of chaturanga settles it.' }
+			{ title: 'Decide', text: 'At one round each, a game of chaturanga settles it. If chaturanga was banned, it is another variant, picked at random.' }
 		],
 		time: 'You each have 10 minutes, plus 5 seconds a move. A drawn game is replayed faster, so every round has a winner.'
 	},
@@ -89,6 +89,7 @@ const text = {
 		sideNote: 'White moves first. If you don’t choose in time, a coin toss decides.',
 		theyChoose: (name: string) => `${name} is choosing the side.`,
 		youPlay: (side: Side) => `You play ${sideName[side]}.`,
+		random: (decider: string) => `${decider} was banned, so this variant was picked at random.`,
 		tossed: (side: Side) => `The coin toss gave you ${sideName[side]}.`,
 		replay: 'That was a draw. Play it again, faster, with sides swapped.',
 		last: 'Another draw, so one last game settles the round. White must win. A draw counts as a win for Black.',

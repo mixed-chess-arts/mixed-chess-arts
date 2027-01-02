@@ -14,10 +14,10 @@ const text: MatchText = {
 	how: {
 		title: 'Trận đấu diễn ra thế nào',
 		steps: [
-			{ title: 'Cấm', text: 'Tung đồng xu để biết ai cấm trước. Mỗi người loại một môn cờ. Không được cấm Saturanga.' },
+			{ title: 'Cấm', text: 'Tung đồng xu để biết ai cấm trước. Mỗi người loại một môn cờ.' },
 			{ title: 'Chọn bí mật', text: 'Mỗi người chọn một môn cờ và một môn dự bị. Lựa chọn của hai người được mở cùng lúc.' },
 			{ title: 'Thi đấu', text: 'Mỗi môn đã chọn đấu một hiệp. Người không chọn môn đó được chọn bên.' },
-			{ title: 'Phân định', text: 'Nếu hoà 1–1, một ván Saturanga sẽ quyết định.' }
+			{ title: 'Phân định', text: 'Nếu hoà 1–1, một ván Saturanga sẽ quyết định. Nếu Saturanga đã bị cấm, một môn khác sẽ được chọn ngẫu nhiên.' }
 		],
 		time: 'Mỗi bên có 10 phút, cộng 5 giây mỗi nước. Ván hoà được đấu lại nhanh hơn, nên hiệp nào cũng có người thắng.'
 	},
@@ -83,6 +83,7 @@ const text: MatchText = {
 		sideNote: 'Trắng đi trước. Nếu bạn không kịp chọn, đồng xu sẽ quyết định.',
 		theyChoose: (name) => `${name} đang chọn bên.`,
 		youPlay: (side) => `Bạn cầm quân ${sideName[side]}.`,
+		random: (decider) => `${decider} đã bị cấm, nên môn này được chọn ngẫu nhiên.`,
 		tossed: (side) => `Đồng xu chọn cho bạn quân ${sideName[side]}.`,
 		replay: 'Ván vừa rồi hoà. Đổi bên và đấu lại nhanh hơn.',
 		last: 'Lại hoà, nên một ván cuối sẽ quyết định hiệp này. Trắng phải thắng. Hoà được tính là Đen thắng.',

@@ -4,7 +4,7 @@ import { join, newMatch } from './match.ts';
 import { readPractice, writePractice } from './saved.ts';
 
 const person = (name: string) => ({ id: name, name, account: null });
-const match = join(newMatch(person('you'), 'you', 0), person('computer'), 'computer', () => true, 0)!;
+const match = join(newMatch(person('you'), 'you', 0), person('computer'), 'computer', () => 0, 0)!;
 
 it('comes back as it was', () => {
 	expect(readPractice(writePractice({ match, level: 2, playing: null }, 0))).toEqual({ match, level: 2, playing: null });

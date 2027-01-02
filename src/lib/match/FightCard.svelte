@@ -41,8 +41,8 @@
 
 	/** What became of each variant. */
 	const fate = (variant: VariantId): string => {
-		if (variant === decider) return text.card.decider;
 		for (const seat of ['host', 'guest'] as const) if (view.bans[seat] === variant) return text.card.banned(who(seat));
+		if (variant === decider || view.rounds.some((round) => !round.pickedBy && round.variant === variant)) return text.card.decider;
 		const { picks } = view;
 		if (!picks) return text.card.open;
 		if (picks.host.pick === variant && picks.guest.pick === variant) return text.card.both;

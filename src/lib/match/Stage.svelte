@@ -10,10 +10,10 @@
 	import type { MatchText } from '#lib/text/match/en.ts';
 	import { symbols } from '#lib/variants/symbols.ts';
 	import { videoFor } from '#lib/variants/videos.ts';
-	import { open, otherSeat } from './match.ts';
+	import { open, otherSeat, pickable } from './match.ts';
 	import type { MatchView } from './protocol.ts';
 	import type { Act } from './ring.ts';
-	import { clocks } from './settings.ts';
+	import { clocks, decider } from './settings.ts';
 
 	interface Props {
 		text: MatchText;
@@ -36,8 +36,7 @@
 	const { you } = $derived(view);
 	const them = $derived(otherSeat(you));
 	const name = $derived(view.names[them] ?? '');
-	const left = $derived(open(view));
-	const options = $derived(left.map((value) => ({ value, label: t.variants[value], picture: symbols[value] })));
+	const options = $derived((view.stage === 'ban' ? open : pickable)(view).map((value) => ({ value, label: t.variants[value], picture: symbols[value] })));
 
 	let ban: VariantId | '' = $state('');
 	let pick: VariantId | '' = $state('');
@@ -92,6 +91,7 @@
 {:else if view.stage === 'corner' && round && bout}
 	<p>{text.round(number(view.rounds.length))}</p>
 	<h2 class="with-symbol big" tabindex="-1"><img src={symbols[round.variant]} alt="" width="100" height="100" />{t.variants[round.variant]}</h2>
+	{#if !round.pickedBy && round.variant !== decider}<p>{text.corner.random(t.variants[decider])}</p>{/if}
 	{#if bout.kind !== 'full'}<p><strong>{bout.kind === 'replay' ? text.corner.replay : text.corner.last}</strong></p>{/if}
 	<p>{clockWords}{bout.kind === 'last' ? '' : '.'}</p>
 

@@ -3,7 +3,7 @@ import {
 } from '../../src/lib/challenge/protocol.ts';
 import type { GameReport } from '../../src/lib/challenge/event.ts';
 import {
-	ask, began, claim, deletedAt, dueAt, gameFor, gameOver, isDue, join, look, newMatch, otherSeat, seatOf, settle, settleSides, stageOf, viewFor, type Match, type Toss
+	ask, began, claim, deletedAt, dueAt, gameFor, gameOver, isDue, join, look, newMatch, otherSeat, seatOf, settle, settleSides, stageOf, viewFor, type Chance, type Match
 } from '../../src/lib/match/match.ts';
 import { readEntry, readMatchAsk, type MatchAnswer, type MatchLook } from '../../src/lib/match/protocol.ts';
 import { newPerson } from '../../src/lib/players/person.ts';
@@ -23,7 +23,14 @@ const mostMessages = 40;
 const again = 5000;
 
 /** The server's own random numbers, which nobody can guess. */
-const toss: Toss = () => crypto.getRandomValues(new Uint8Array(1))[0] % 2 === 0;
+const chance: Chance = (outcomes) => {
+	// The few numbers at the top that would make some outcomes likelier are drawn again.
+	const fair = 256 - (256 % outcomes);
+	for (;;) {
+		const [drawn] = crypto.getRandomValues(new Uint8Array(1));
+		if (drawn < fair) return drawn % outcomes;
+	}
+};
 
 /**
  * One match between two people. ../../src/lib/match/match.ts decides everything. This stores it, talks to the
@@ -54,7 +61,7 @@ export class MatchRoom extends EventKeeper {
 	async join(name: string, secret: string): Promise<{ joined: boolean }> {
 		const scrambled = await scramble(secret);
 		const before = this.#load();
-		const match = before && join(before, newPerson(name)!, scrambled, toss, Date.now());
+		const match = before && join(before, newPerson(name)!, scrambled, chance, Date.now());
 		if (!before || !match) return { joined: false };
 		if (match !== before) {
 			await this.#save(match);
@@ -98,7 +105,7 @@ export class MatchRoom extends EventKeeper {
 		if (!before) return bye(socket, 'gone');
 		const match = settle(before, now);
 		const { match: after, refused } =
-			wish.type === 'there' ? { match } : wish.type === 'claim' ? claim(match, seat, wish, { since: this.#awaySince(otherSeat(seat)), idle }, now) : ask(match, seat, wish, toss, now);
+			wish.type === 'there' ? { match } : wish.type === 'claim' ? claim(match, seat, wish, { since: this.#awaySince(otherSeat(seat)), idle }, now) : ask(match, seat, wish, chance, now);
 		if (after === before) return this.#tell(after, socket, refused);
 		await this.#save(after);
 		this.#tellAll(after, socket, refused);
@@ -136,7 +143,7 @@ export class MatchRoom extends EventKeeper {
 	/** Runs once for each game, and can't wait for anything. See `EventKeeper`. */
 	protected override ended({ game, result, winner, record }: GameReport): void {
 		const match = this.#load();
-		if (match) this.ctx.storage.kv.put('match', gameOver(match, { game, result, winner, record }, toss, Date.now()));
+		if (match) this.ctx.storage.kv.put('match', gameOver(match, { game, result, winner, record }, chance, Date.now()));
 	}
 
 	/** Then tells both pages and sets the alarm. If that fails, the game reports again, and only this part is done again. */
@@ -154,7 +161,7 @@ export class MatchRoom extends EventKeeper {
 		if (this.#making || !before || !isDue(before, Date.now())) return;
 		this.#making = true;
 		try {
-			const match = settleSides(before, toss);
+			const match = settleSides(before, chance);
 			if (match !== before) this.ctx.storage.kv.put('match', match);
 			const game = await this.startGame(gameFor(match, this.ctx.storage.kv.get<string>('id')!));
 			const now = this.#load();

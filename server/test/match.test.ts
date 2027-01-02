@@ -5,6 +5,7 @@ import { keptFinished, keptUnfinished } from '../../src/lib/challenge/table.ts';
 import { otherSeat } from '../../src/lib/match/match.ts';
 import type { MatchAnswer, MatchAsk, MatchLook, MatchView } from '../../src/lib/match/protocol.ts';
 import { abandonedAfter, breaks, claimAfter } from '../../src/lib/match/settings.ts';
+import { rules } from '../../src/lib/rules/testing.ts';
 import type { VariantId } from '../../src/lib/rules/types.ts';
 import { Player, send, site, startServer, test as tell, type Server } from './server.ts';
 
@@ -158,6 +159,33 @@ async function draw(pair: Pair) {
 	return white;
 }
 
+/** A legal shogi game where nobody takes, promotes, gives check or repeats a position more than twice. */
+function quiet(length: number): string[] {
+	const game = rules.newGame('shogi');
+	const seen = new Map<string, number>();
+	let seed = 7;
+	const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+	const pieces = () => game.fen().replace(/[^a-zA-Z]/g, '').length;
+	try {
+		while (game.history().length < length) {
+			const before = pieces();
+			const fits = game.legalMoves().filter((move) => move.kind === 'move' && !move.promotion).map(({ uci }) => ({ uci, order: random() })).sort((a, b) => a.order - b.order).some(({ uci }) => {
+				game.play(uci);
+				const position = game.fen().split(' ').slice(0, 2).join(' ');
+				const count = (seen.get(position) ?? 0) + 1;
+				const status = game.status();
+				if (status.over || status.check || count > 2 || pieces() !== before) return (game.undo(), false);
+				seen.set(position, count);
+				return true;
+			});
+			if (!fits) throw new Error(`No quiet move after ${game.history().length}`);
+		}
+		return game.history();
+	} finally {
+		game.dispose();
+	}
+}
+
 describe.concurrent('a full match', () => {
 	it('three rounds, with each game played in its own room', async ({ expect }) => {
 		const pair = await begin();
@@ -183,6 +211,42 @@ describe.concurrent('a full match', () => {
 		await resign(pair, 'guest');
 		for (const each of [pair.host, pair.guest]) expect(each.view).toMatchObject({ stage: 'over', ended: { winner: 'host', how: 'won' }, score: { host: 2, guest: 1 } });
 		for (const seat of ['host', 'guest'] as const) expect(JSON.stringify(pair[seat].heard)).not.toContain(pair[otherSeat(seat)].secret);
+	});
+
+	it('a banned chaturanga, and a decider nobody banned or played', async ({ expect }) => {
+		const pair = await begin();
+		await ban(pair, 'chaturanga', 'chess');
+		for (const seat of ['host', 'guest'] as const) expect(await pair[seat].ask({ type: 'pick', pick: 'chaturanga', reserve: 'shogi' })).toBe('illegal');
+		await pick(pair);
+		await resign(pair, 'guest');
+		await resign(pair, 'host');
+		const [, , third] = pair.host.view.rounds;
+		expect(third).toMatchObject({ pickedBy: null, chooser: null, bouts: [{ tossed: true }] });
+		expect(['antichess', 'atomic', 'janggi']).toContain(third.variant);
+		expect(pair.guest.view.rounds[2].variant).toBe(third.variant);
+		await resign(pair, 'guest');
+		expect(pair.host.view.ended).toEqual({ winner: 'host', how: 'won' });
+	});
+
+	it('a shogi game of 500 moves is a draw, and is played again', { timeout: 120_000 }, async ({ expect }) => {
+		const pair = await begin();
+		await ban(pair);
+		await pick(pair, ['shogi', 'xiangqi'], ['shogi', 'xiangqi']);
+		const { players, white, game } = await sit(pair);
+		for (const [n, uci] of quiet(500).entries()) {
+			// Faster than any person, so a new connection now and then, or the server closes it for sending too much.
+			if (n % 50 === 49) for (const seat of ['host', 'guest'] as const) players[seat] = await Player.open(server, game, pair[seat].secret);
+			const mover = players[n % 2 ? otherSeat(white) : white];
+			await mover.until((view) => view.moves.length === n);
+			expect(mover.view.result).toBeNull();
+			expect(await mover.move(uci, n), `${n + 1} ${uci}`).toBeUndefined();
+		}
+		expect(players[white].view.result ?? (await players[white].until((view) => !!view.result)).result).toEqual({ winner: null, reason: 'too-long' });
+		await both(pair, (view) => view.bout === 2);
+		const [round] = pair.guest.view.rounds;
+		expect(round).toMatchObject({ variant: 'shogi', winner: null, bouts: [{ kind: 'full', winner: null, result: { winner: null, reason: 'too-long' } }, { kind: 'replay', white: otherSeat(white) }] });
+		expect(round.bouts[0].record!.moves).toHaveLength(500);
+		expect(pair.guest.view.score).toEqual({ host: 0, guest: 0 });
 	});
 
 	it('the same pick, then the loser’s reserve', async ({ expect }) => {

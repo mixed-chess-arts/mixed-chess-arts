@@ -36,9 +36,9 @@
 					{#each section.addresses as { address, what } (address)}<li><strong translate="no">{address}</strong>: {what}</li>{/each}
 				</ul>
 			{/if}
-			{#if section.links}
+			{#if section.links?.length}
 				<ul>
-					{#each section.links as { name, url } (url)}<li><a href={url}>{name}</a></li>{/each}
+					{#each section.links as { name, url } (url)}<li><a href={url} translate={url.startsWith('mailto:') ? 'no' : undefined}>{name}</a></li>{/each}
 				</ul>
 			{/if}
 		{/each}

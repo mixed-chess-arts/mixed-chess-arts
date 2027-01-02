@@ -90,7 +90,10 @@ const text: PrivacyText = {
 		},
 		contact: {
 			title: '連絡先',
-			text: ['Discordで質問するか、GitHubでIssueを作成してください。どちらも公開の場なので、個人的な情報は書かず、非公開のメッセージを希望するとお伝えください。']
+			text: [
+				'下のアドレスにメールをお送りください。Discordで質問したり、GitHubでIssueを作成したりすることもできますが、どちらも公開の場なので、個人的な情報は書かないでください。',
+				'メールをいただくと、あなたのアドレスと書かれた内容が私たちに届きます。返信のためだけに使い、ご希望があれば削除します。メールボックスはProtonのサービスです。'
+			]
 		}
 	},
 	addresses: {
@@ -106,6 +109,7 @@ const text: PrivacyText = {
 		googleData: 'Google API Services User Data Policy（英語）',
 		googleAccess: 'Googleアカウントでアクセス権を管理',
 		buffer: 'Bufferのプライバシーポリシー',
+		proton: 'Protonのプライバシーポリシー',
 		lichess: 'Lichessのプライバシーポリシー',
 		discordPrivacy: 'Discordのプライバシーポリシー',
 		source: 'ソースコード',

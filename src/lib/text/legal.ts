@@ -1,4 +1,4 @@
-import { discordUrl, sourceUrl } from '#lib/site/links.ts';
+import { contactEmail, discordUrl, sourceUrl } from '#lib/site/links.ts';
 
 /**
  * The terms of use. They are in English in every language, because a small mistake in a translation could
@@ -14,8 +14,9 @@ export interface Legal {
 
 const contact = {
 	title: 'Contact',
-	text: ['Ask in our Discord, or open an issue on GitHub. Both are public, so please don’t post private details there. Ask for a private message instead.'],
+	text: ['Email us at the address below. You can also ask in our Discord or open an issue on GitHub, but both are public, so please don’t post private details there.'],
 	links: [
+		{ name: contactEmail, url: `mailto:${contactEmail}` },
 		{ name: 'Discord', url: discordUrl },
 		{ name: 'GitHub issues', url: `${sourceUrl}/issues` }
 	]

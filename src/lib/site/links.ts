@@ -2,6 +2,9 @@
 export const siteUrl = 'https://mixed-chess-arts.mca-federation.workers.dev';
 /** The AGPL asks the live site to offer its source. */
 export const sourceUrl = 'https://github.com/mixed-chess-arts/mixed-chess-arts';
+/** Shown in the privacy policy and the terms. */
+export const contactEmail = 'mixedchessarts@proton.me';
+
 export const discordUrl = 'https://discord.gg/7dsdcS5m85';
 
 /**

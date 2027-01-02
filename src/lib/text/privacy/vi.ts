@@ -90,7 +90,10 @@ const text: PrivacyText = {
 		},
 		contact: {
 			title: 'Liên hệ',
-			text: ['Hãy hỏi trong Discord của chúng tôi, hoặc mở một vấn đề trên GitHub. Cả hai nơi đều công khai, nên đừng đăng thông tin riêng tư ở đó. Hãy xin nhắn tin riêng.']
+			text: [
+				'Hãy gửi email đến địa chỉ bên dưới. Bạn cũng có thể hỏi trong Discord của chúng tôi hoặc mở một vấn đề trên GitHub, nhưng cả hai nơi đều công khai, nên đừng đăng thông tin riêng tư ở đó.',
+				'Nếu bạn gửi email, chúng tôi nhận được địa chỉ của bạn và những gì bạn viết. Chúng tôi chỉ dùng chúng để trả lời bạn, và xoá nếu bạn yêu cầu. Proton vận hành hộp thư của chúng tôi.'
+			]
 		}
 	},
 	addresses: {
@@ -106,6 +109,7 @@ const text: PrivacyText = {
 		googleData: 'Google API Services User Data Policy (tiếng Anh)',
 		googleAccess: 'Quản lý quyền truy cập trong tài khoản Google',
 		buffer: 'Chính sách quyền riêng tư của Buffer',
+		proton: 'Chính sách quyền riêng tư của Proton',
 		lichess: 'Chính sách quyền riêng tư của Lichess',
 		discordPrivacy: 'Chính sách quyền riêng tư của Discord',
 		source: 'Mã nguồn',

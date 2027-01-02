@@ -105,7 +105,10 @@ const text = {
 		},
 		contact: {
 			title: 'Contact',
-			text: ['Ask in our Discord, or open an issue on GitHub. Both are public, so please don’t post private details there. Ask for a private message instead.']
+			text: [
+				'Email us at the address below. You can also ask in our Discord or open an issue on GitHub, but both are public, so please don’t post private details there.',
+				'If you email us, we receive your address and what you write. We use them only to answer you, and delete them if you ask. Proton runs our mailbox.'
+			]
 		}
 	},
 	/** What each address is for. */
@@ -122,6 +125,7 @@ const text = {
 		googleData: 'Google API Services User Data Policy',
 		googleAccess: 'Manage access in your Google account',
 		buffer: 'Buffer’s privacy policy',
+		proton: 'Proton’s privacy policy',
 		lichess: 'Lichess’s privacy policy',
 		discordPrivacy: 'Discord’s privacy policy',
 		source: 'Source code',

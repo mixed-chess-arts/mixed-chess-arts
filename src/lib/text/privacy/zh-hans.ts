@@ -90,7 +90,10 @@ const text: PrivacyText = {
 		},
 		contact: {
 			title: '联系方式',
-			text: ['请在我们的 Discord 里提问，或在 GitHub 上提交问题。两处都是公开的，所以请不要在那里发布私人信息，可以请我们改用私信。']
+			text: [
+				'请发邮件到下面的地址。你也可以在我们的 Discord 里提问，或在 GitHub 上提交问题，但两处都是公开的，所以请不要在那里发布私人信息。',
+				'如果你给我们发邮件，我们会收到你的地址和你写的内容。我们只用它们来回复你，你要求时就会删除。我们的邮箱由 Proton 提供。'
+			]
 		}
 	},
 	addresses: {
@@ -106,6 +109,7 @@ const text: PrivacyText = {
 		googleData: 'Google API Services User Data Policy（英文）',
 		googleAccess: '在你的 Google 账号中管理访问权限',
 		buffer: 'Buffer 的隐私政策',
+		proton: 'Proton 的隐私政策',
 		lichess: 'Lichess 的隐私政策',
 		discordPrivacy: 'Discord 的隐私政策',
 		source: '源代码',

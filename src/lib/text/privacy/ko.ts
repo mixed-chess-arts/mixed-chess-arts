@@ -90,7 +90,10 @@ const text: PrivacyText = {
 		},
 		contact: {
 			title: '연락처',
-			text: ['Discord에서 묻거나 GitHub에 이슈를 올려 주세요. 둘 다 공개된 곳이니 사적인 내용은 쓰지 말고, 비공개 메시지를 요청해 주세요.']
+			text: [
+				'아래 주소로 이메일을 보내 주세요. Discord에서 묻거나 GitHub에 이슈를 올려도 되지만, 둘 다 공개된 곳이니 사적인 내용은 쓰지 마세요.',
+				'이메일을 보내면 우리는 당신의 주소와 쓴 내용을 받습니다. 답장하는 데만 쓰고, 요청하면 지웁니다. 우리 메일함은 Proton이 운영합니다.'
+			]
 		}
 	},
 	addresses: {
@@ -106,6 +109,7 @@ const text: PrivacyText = {
 		googleData: 'Google API Services User Data Policy(영어)',
 		googleAccess: 'Google 계정에서 액세스 권한 관리',
 		buffer: 'Buffer 개인정보 처리방침',
+		proton: 'Proton 개인정보 처리방침',
 		lichess: 'Lichess 개인정보 처리방침',
 		discordPrivacy: 'Discord 개인정보 처리방침',
 		source: '소스 코드',

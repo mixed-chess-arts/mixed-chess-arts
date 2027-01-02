@@ -1,9 +1,11 @@
 import { discordUrl, siteUrl, sourceUrl } from '#lib/site/links.ts';
+import { isOn } from '#lib/site/switches.ts';
 
 /**
  * The privacy policy and the terms of use. They are in English in every language, because a small mistake
  * in a translation could change what they promise. Only their titles are in the language files.
  * Everything here must stay true of the site. Change `updated` whenever the meaning changes.
+ * What is said about fight nights appears once they are switched on.
  */
 export interface Legal {
 	updated: string;
@@ -20,19 +22,26 @@ const contact = {
 	]
 };
 
+const nights = isOn('night');
+
 export const privacy: Legal = {
 	updated: '2 January 2027',
 	intro: `This policy covers the Mixed Chess Arts website at ${siteUrl.replace('https://', '')}, and the tools we use to upload our own videos to YouTube and TikTok. “We” means Mixed Chess Arts.`,
 	sections: [
 		{
 			title: 'The short version',
-			text: ['There are no accounts, no adverts and no tracking. We don’t ask for your name or email address, and we don’t sell or share information about you. Your games stay on your device, except games you play with a friend by link. Those go through our game server, which deletes them later.']
+			text: [
+				nights
+					? 'There are no accounts, no adverts and no tracking. We don’t ask for your email address, and we don’t sell information about you. Your games stay on your device, with two exceptions. Games with a friend by link go through our game server, which deletes them later. If you join a fight night, you type a name, and the results stay on this site for anyone to see. You can ask to be “Guest” in them.'
+					: 'There are no accounts, no adverts and no tracking. We don’t ask for your name or email address, and we don’t sell or share information about you. Your games stay on your device, except games you play with a friend by link. Those go through our game server, which deletes them later.'
+			]
 		},
 		{
 			title: 'What is kept on your device',
 			text: [
 				'The site remembers up to three choices in your browser’s local storage: your language, how the pieces look, and the computer’s level in each variant. If you play Survival, it also keeps your best scores and your latest run, with the moves of the game you are playing or the one that ended it. None of this is ever sent to us. Clearing the site’s data in your browser removes it.',
 				'If you play a friend by link, it also keeps a random key for each of those games. With it goes a note of which of those games have finished, which is not sent anywhere. The key proves which player you are, so it is sent to our game server when you open the game. It stays until you clear the site’s data, or open the game after it has been deleted.',
+				...(nights ? ['If you join a fight night, it keeps a random key for that night, which works in the same way, and one for each game you play there. If you host nights, it keeps your host key until you press “Forget the key on this device”.'] : []),
 				'We don’t set cookies. The computer opponent runs inside your browser, so your moves against it are not sent anywhere.'
 			]
 		},
@@ -45,6 +54,20 @@ export const privacy: Legal = {
 				'The game server runs on Cloudflare. To stop one person from making too many games, Cloudflare counts new games from each IP address for a minute. We don’t store IP addresses.'
 			]
 		},
+		...(nights
+			? [
+					{
+						title: 'Fight nights',
+						text: [
+							'To join a fight night you type a name. It can be any name, so it need not be your real one. Our game server receives it with your random key, which it stores only in scrambled form, what you pick, and every move of your games. The host can also add people by name.',
+							'During the night, anyone with its link can see the names, the queue and the games, and they may be on a big screen in the room or in a stream. The host can see whether your page is open.',
+							'The results are saved as the night goes on, and stay on this site for good: its name, time and place, who played, every result, and the moves of games played on phones. Anyone can see them once the night is over. Tick “Show me as Guest in the saved results” during the night to leave your name out. Afterwards, ask the host or us, and we will change it to “Guest”.',
+							'The server also keeps a working copy of the night, with the names, so that the host can undo a mistake. It deletes that 30 days after the last change to a night that is over.',
+							'To stop misuse, Cloudflare counts how often each IP address joins a night or uses a host key, for a minute. We don’t store IP addresses.'
+						]
+					}
+				]
+			: []),
 		{
 			title: 'Hosting',
 			text: [
@@ -88,11 +111,11 @@ export const privacy: Legal = {
 		},
 		{
 			title: 'Children',
-			text: ['Anyone can play here without giving us personal information. Discord and YouTube have their own age limits.']
+			text: ['Anyone can play here without giving us personal information. ' + (nights ? 'In a fight night, children should use a made-up name. ' : '') + 'Discord and YouTube have their own age limits.']
 		},
 		{
 			title: 'Your rights',
-			text: ['Depending on where you live, you may have the right to see, correct or delete information about you. We hold none from your visits to this site. Games with a friend have no names in them, so we can’t tell which are yours unless you send us the link. You can still ask us.']
+			text: ['Depending on where you live, you may have the right to see, correct or delete information about you. We hold none from your visits to this site. Games with a friend have no names in them, so we can’t tell which are yours unless you send us the link. You can still ask us.', ...(nights ? ['If you played in a fight night, we hold the name you typed and your games there. Tell us which night and which name, and we will take the name out.'] : [])]
 		},
 		{
 			title: 'Changes',
@@ -122,6 +145,17 @@ export const terms: Legal = {
 				'Please don’t make games automatically, or try to play for someone else.'
 			]
 		},
+		...(nights
+			? [
+					{
+						title: 'Fight nights',
+						text: [
+							'The host runs the night. They call the players, can enter or undo a result, and can hide a name or remove someone.',
+							'Please pick a name that is fine on a screen in a room full of people, and don’t use someone else’s. The results stay on the site, and our privacy policy says how to be “Guest” in them.'
+						]
+					}
+				]
+			: []),
 		{
 			title: 'Code, name and logo',
 			text: [

@@ -357,7 +357,8 @@ it('3,000 random matches all end properly', () => {
 	for (let n = 0; n < 3000; n++) {
 		let match = joined(toss);
 		for (let steps = 0; stageOf(match) !== 'over'; steps++) {
-			expect(steps).toBeLessThan(5000); // most wishes are refused, so this is high. A stuck match would still reach it
+			// Most wishes are refused, so this is high. A stuck match would still reach it. Calling `expect` at each step is slow.
+			if (steps > 5000) throw new Error(`Stuck: ${JSON.stringify(match)}`);
 			const seat = any(['host', 'guest'] as const);
 			const stage = stageOf(match);
 			if (stage === 'playing') match = gameOver(match, report(match, any(['host', 'guest', null, null] as const)), toss, 0);
@@ -386,7 +387,7 @@ it('3,000 random matches all end properly', () => {
 		seen.add(`${rounds.length} rounds`).add(picks.host!.pick === picks.guest!.pick ? 'same pick' : 'two picks');
 	}
 	expect([...seen].sort()).toEqual(['1 games', '2 games', '2 rounds', '3 games', '3 rounds', 'same pick', 'two picks']);
-});
+}, 30_000);
 
 it('says when someone could claim, for the page', () => {
 	const going = start(does(usual(), 'guest', { type: 'side', side: 'white' }));

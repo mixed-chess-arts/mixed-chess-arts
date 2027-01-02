@@ -63,6 +63,7 @@ const text = {
 	draws: (draws: string) => `Draws: ${draws}`,
 	share: 'Share',
 	copied: 'Copied.',
+	notCopied: 'Your browser did not allow copying.',
 	shareText: (score: string, mode: string, today: boolean) => `I lasted ${score} in ${today ? 'today’s MCA survival' : 'MCA survival'}. ${mode}.`,
 	look: 'Look at the game that beat you',
 	again: 'New run',

@@ -30,6 +30,7 @@ const text: ChallengeText = {
 		label: 'Liên kết đến ván cờ',
 		copy: 'Chép liên kết',
 		copied: 'Đã chép.',
+		notCopied: 'Trình duyệt không cho phép chép.',
 		share: 'Chia sẻ',
 		message: (variant) => `Chơi ${variant} với mình nhé.`,
 		waiting: 'Ván cờ bắt đầu khi bạn của bạn bấm Chơi. Bạn có thể đóng trang này rồi mở lại liên kết trên máy này.'

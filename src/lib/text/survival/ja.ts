@@ -47,6 +47,7 @@ const text: SurvivalText = {
 	draws: (draws) => `引き分け：${draws}`,
 	share: '共有',
 	copied: 'コピーしました。',
+	notCopied: 'ブラウザがコピーを許可しませんでした。',
 	shareText: (score, mode, today) => `Mixed Chess Arts の${today ? '今日のサバイバル' : 'サバイバル'}で${score}人倒しました。${mode}。`,
 	look: '負けた対局を見る',
 	again: 'もう一度挑戦',

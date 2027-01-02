@@ -30,6 +30,7 @@ const text: ChallengeText = {
 		label: '對局連結',
 		copy: '複製連結',
 		copied: '已複製。',
+		notCopied: '瀏覽器不允許複製。',
 		share: '分享',
 		message: (variant) => `來和我下一盤${variant}吧。`,
 		waiting: '朋友點「開始」後，對局就開始。你可以關掉這個頁面，再用這台裝置打開同一個連結。'

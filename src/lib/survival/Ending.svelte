@@ -15,18 +15,19 @@
 	const mode = $derived(text.mode(run.accepted.length, number(run.accepted.length)));
 	const message = $derived(text.shareText(number(total), mode, run.today));
 	const winner = $derived(run.lost?.result?.winner ? run.lost.players[run.lost.result.winner] : undefined);
-	let copied = $state(false);
+	/** What came of sharing. */
+	let news = $state('');
 
 	async function share() {
 		const url = siteUrl + to('/survival');
-		copied = false;
+		news = '';
 		try {
 			if (navigator.share) return await navigator.share({ text: message, url });
 			await navigator.clipboard.writeText(`${message} ${url}`);
-			copied = true;
+			news = text.copied;
 		} catch (error) {
 			// Closing the share window counts as an error too. The words are on the page, to copy by hand.
-			if (!(error instanceof DOMException && error.name === 'AbortError')) console.error(error);
+			if (!(error instanceof DOMException && error.name === 'AbortError')) news = text.notCopied;
 		}
 	}
 </script>
@@ -44,7 +45,7 @@
 	{#if run.lost}<AnalyseLink record={run.lost} label={text.look} />{/if}
 </div>
 <p class="message">{message}</p>
-<p role="status">{copied ? text.copied : ''}</p>
+<p role="status">{news}</p>
 
 <div class="lists">
 	<section>

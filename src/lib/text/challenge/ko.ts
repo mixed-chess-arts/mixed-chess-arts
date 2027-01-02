@@ -30,6 +30,7 @@ const text: ChallengeText = {
 		label: '대국 링크',
 		copy: '링크 복사',
 		copied: '복사했습니다.',
+		notCopied: '브라우저가 복사를 허용하지 않았습니다.',
 		share: '공유',
 		message: (variant) => `같이 둬요: ${variant}`,
 		waiting: '친구가 ‘두기’를 누르면 시작합니다. 이 페이지를 닫아도 이 기기에서 같은 링크를 열면 돌아올 수 있습니다.'

@@ -40,6 +40,8 @@ export interface BoutView {
 	white: string | null;
 	/** The game on our server. Null on a real board, or while it is being made. */
 	game: string | null;
+	/** Played on a real board, so the host enters the result. */
+	real: boolean;
 }
 
 export interface TitleView {
@@ -153,7 +155,7 @@ const named = (night: Night, id: string): Named => {
 };
 
 function boutView(night: Night, { id, kind, players: [a, b], variant, white, game }: Bout): BoutView {
-	return { id, kind, players: [named(night, a), named(night, b)], variant, white, game };
+	return { id, kind, players: [named(night, a), named(night, b)], variant, white, game, real: night.details.real || [a, b].some((id) => night.people.get(id)!.secret === null) };
 }
 
 export function viewOf(night: Night, now: number): NightView {

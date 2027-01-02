@@ -22,6 +22,8 @@ export interface EventGame {
 	clock: { minutes: number | Record<Side, number>; bonusSeconds: number } | null;
 	/** Draw odds: a draw counts as a win for this side. The record still says it was a draw. */
 	drawWins?: Side;
+	/** A game this many moves long is a draw, counting both sides. See games/limit.ts. */
+	moveLimit?: number;
 	/** `secret` is already scrambled, as the server stores it. */
 	seats: Record<Side, { person: Person; secret: string }>;
 }

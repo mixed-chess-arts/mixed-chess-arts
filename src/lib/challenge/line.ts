@@ -5,8 +5,9 @@ import { ping, pingEvery, pong, protocolName, type Answer, type Ask, type Look, 
 /** Someone made too many games in a minute. */
 export class TooMany extends Error {}
 
-async function call<T>(path: string, body?: object): Promise<T> {
-	const response = await fetch(`${__GAME_SERVER__}/games${path}`, {
+/** `path` starts with /games, or with /matches for a match. */
+export async function call<T>(path: string, body?: object): Promise<T> {
+	const response = await fetch(`${__GAME_SERVER__}${path}`, {
 		...(body && { method: 'POST', body: JSON.stringify(body) }),
 		signal: AbortSignal.timeout(10_000)
 	});
@@ -15,10 +16,10 @@ async function call<T>(path: string, body?: object): Promise<T> {
 	return response.json() as Promise<T>;
 }
 
-export const makeGame = async (details: NewGame): Promise<string> => (await call<{ id: string }>('', details)).id;
-export const lookAt = (id: string): Promise<Look> => call(`/${id}`);
+export const makeGame = async (details: NewGame): Promise<string> => (await call<{ id: string }>('/games', details)).id;
+export const lookAt = (id: string): Promise<Look> => call(`/games/${id}`);
 /** False if someone else has the seat, or the game is gone. Asking again with the same secret is harmless. */
-export const takeSeat = async (id: string, secret: string): Promise<boolean> => (await call<{ joined: boolean }>(`/${id}/join`, { secret })).joined;
+export const takeSeat = async (id: string, secret: string): Promise<boolean> => (await call<{ joined: boolean }>(`/games/${id}/join`, { secret })).joined;
 
 /** The secret that says which player you are. Without it, this device can't get back into the game. */
 const key = (id: string) => `challenge-${id}`;
@@ -33,11 +34,13 @@ export function countOnce(id: string, round: number): boolean {
 }
 export const forgetSecret = (id: string): boolean => forget(key(id));
 
-interface Handlers {
+interface Handlers<Said> {
 	/** `fresh` is true for the first answer after connecting. */
-	answer: (answer: Answer, fresh: boolean) => void;
+	answer: (answer: Said | Bye, fresh: boolean) => void;
 	online: (online: boolean) => void;
 }
+
+type Bye = Extract<Answer, { type: 'bye' }>;
 
 /** How long to wait for a reply to a ping before giving up on the connection. */
 const patience = 6000;
@@ -45,13 +48,14 @@ const longestWait = 10_000;
 
 /**
  * A connection that mends itself. Phones drop connections without a word, such as when the screen locks,
- * so it pings, and tries again as soon as the page is back or the network returns.
+ * so it pings, and tries again as soon as the page is back or the network returns. A match has one too, with
+ * messages of its own.
  */
-export class Line {
-	readonly #id: string;
+export class Line<Said = Answer, Wish extends object = Ask> {
+	readonly #path: string;
 	readonly #address: string;
 	readonly #secret: string;
-	readonly #on: Handlers;
+	readonly #on: Handlers<Said>;
 	#socket: WebSocket | undefined;
 	#fresh = true;
 	#failures = 0;
@@ -60,9 +64,9 @@ export class Line {
 	readonly #pings: ReturnType<typeof setInterval>;
 	readonly #stop = new AbortController();
 
-	constructor(id: string, secret: string, on: Handlers) {
-		this.#id = id;
-		this.#address = `${__GAME_SERVER__.replace(/^http/, 'ws')}/games/${id}/play`;
+	constructor(id: string, secret: string, on: Handlers<Said>, kind: 'games' | 'matches' = 'games') {
+		this.#path = `/${kind}/${id}`;
+		this.#address = `${__GAME_SERVER__.replace(/^http/, 'ws')}${this.#path}/play`;
 		this.#secret = secret;
 		this.#on = on;
 		this.#pings = setInterval(() => this.#check(), pingEvery);
@@ -74,7 +78,7 @@ export class Line {
 	}
 
 	/** False if it could not be sent. */
-	send(ask: Ask): boolean {
+	send(ask: Wish): boolean {
 		if (this.#socket?.readyState !== WebSocket.OPEN) return false;
 		this.#socket.send(JSON.stringify(ask));
 		return true;
@@ -103,7 +107,7 @@ export class Line {
 			const fresh = this.#fresh;
 			this.#fresh = false;
 			if (fresh) this.#on.online(true);
-			this.#on.answer(JSON.parse(String(data)) as Answer, fresh);
+			this.#on.answer(JSON.parse(String(data)) as Said | Bye, fresh);
 		}, { signal });
 		socket.addEventListener('close', () => now() && this.#lost(), { signal });
 		this.#expectReply();
@@ -130,7 +134,7 @@ export class Line {
 
 	/** A browser doesn't say why it could not connect, so ask if the game has been deleted. */
 	#checkGone(): void {
-		lookAt(this.#id).then(
+		call<{ state: string }>(this.#path).then(
 			({ state }) => state === 'gone' && !this.#stop.signal.aborted && this.#on.answer({ type: 'bye', why: 'gone' }, false),
 			() => {} // no connection at all
 		);

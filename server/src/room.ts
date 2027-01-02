@@ -3,7 +3,8 @@ import {
 	isSecret, longestMessage, ping, pong, protocolName, readAsk, silentAfter, type Answer, type Look, type NewGame, type Refusal, type Seat
 } from '../../src/lib/challenge/protocol.ts';
 import type { EventGame } from '../../src/lib/challenge/event.ts';
-import { ask, deletedAt, dueAt, heard, join, look, newEventTable, newTable, notHeard, reportOf, seatOf, sentAt, settle, viewFor, type Table } from '../../src/lib/challenge/table.ts';
+import type { Side } from '../../src/lib/rules/types.ts';
+import { ask, deletedAt, dueAt, heard, idleSide, join, look, newEventTable, newTable, notHeard, reportOf, seatOf, sentAt, settle, viewFor, type Table } from '../../src/lib/challenge/table.ts';
 import { keeperOf } from './event.ts';
 import { loadRules } from './ffish.ts';
 
@@ -44,6 +45,12 @@ export class GameRoom extends DurableObject<Env> {
 	async createForEvent(details: EventGame, id: string): Promise<void> {
 		if (details.start !== undefined) (await loadRules()).newGame(details.variant, details.start).dispose(); // fails if it is not valid
 		await this.#save(newEventTable(details, id, Date.now()));
+	}
+
+	/** For a night or a match: who it is waiting for with no clock going down. */
+	idle(): Side | null {
+		const table = this.#load();
+		return table ? idleSide(settle(table, Date.now())) : null;
 	}
 
 	look(): Look {
@@ -226,7 +233,7 @@ const noRules = {
 };
 
 /** SHA-256. Secrets are long and random, so they need no salt. */
-async function scramble(secret: string): Promise<string> {
+export async function scramble(secret: string): Promise<string> {
 	const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret));
 	return btoa(String.fromCharCode(...new Uint8Array(hash)));
 }

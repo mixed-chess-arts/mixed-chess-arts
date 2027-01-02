@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
 
 test('pages send the security headers, and only pages with the engine get its two', async ({ request }) => {
-	for (const path of ['/', '/atomic', '/g/some-id', '/ja/g/some-id', '/play/atomic', '/survival', '/analysis', '/ja/survival', '/ja/analysis']) {
+	for (const path of ['/', '/atomic', '/g/some-id', '/ja/g/some-id', '/play/atomic', '/survival', '/analysis', '/ja/survival', '/ja/analysis', '/match', '/match/some-id', '/match/practice', '/ja/match/practice']) {
 		const headers = (await request.get(path)).headers();
 		expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
 		expect(headers['x-content-type-options']).toBe('nosniff');
 		expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
 		expect(headers['permissions-policy']).toContain('camera=()');
-		const engine = /play|survival|analysis/.test(path);
+		const engine = /play|survival|analysis|practice/.test(path);
 		expect(headers['cross-origin-embedder-policy'], path).toBe(engine ? 'require-corp' : undefined);
 		expect(headers['cross-origin-opener-policy'], path).toBe(engine ? 'same-origin' : undefined);
 	}

@@ -5,6 +5,7 @@
  */
 import type { GameRecord } from '#lib/games/record.ts';
 import { afterMove, newClock, outOfTime, pause, runsOutAt, type Clock } from '#lib/games/clock.ts';
+import { isTooLong } from '#lib/games/limit.ts';
 import type { Person } from '#lib/players/person.ts';
 import type { Rules } from '#lib/rules/index.ts';
 import { janggiStart, type Swaps } from '#lib/rules/janggi.ts';
@@ -42,6 +43,7 @@ export interface Table {
 	readonly people?: Readonly<Record<Side, Person>>;
 	readonly start?: string;
 	readonly drawWins?: Side;
+	readonly moveLimit?: number;
 	/** The night or match hasn't heard the result yet. Try again at `due`. */
 	readonly unsent?: { readonly tries: number; readonly due: number };
 }
@@ -74,7 +76,7 @@ export const newTable = (details: { variant: VariantId; time: Time; side: Side; 
 });
 
 /** A game for a night or a match. Both seats are taken from the start, and the host sits at White. */
-export function newEventTable({ event, variant, start, clock, drawWins, seats }: EventGame, game: string, now: number): Table {
+export function newEventTable({ event, variant, start, clock, drawWins, moveLimit, seats }: EventGame, game: string, now: number): Table {
 	return {
 		version: 1,
 		variant,
@@ -88,7 +90,8 @@ export function newEventTable({ event, variant, start, clock, drawWins, seats }:
 		event: { kind: event.kind, id: event.id, game },
 		people: { white: seats.white.person, black: seats.black.person },
 		...(start !== undefined && { start }),
-		...(drawWins && { drawWins })
+		...(drawWins && { drawWins }),
+		...(moveLimit && { moveLimit })
 	};
 }
 
@@ -138,6 +141,13 @@ const finish = (table: Table, result: Result, now: number): Table => ({
 	// It is sent straight away. This is for when that fails.
 	...(table.event && { unsent: { tries: 0, due: now + waitAfter(0) } })
 });
+
+/** Who has to do something while no clock is going down, so the game could wait for ever. Null if a clock is, or it has ended. */
+export function idleSide(table: Table): Side | null {
+	if (table.result || table.clock?.running) return null;
+	const first: Side = table.start?.split(' ')[1] === 'b' ? 'black' : 'white';
+	return choosing(table) ?? (table.moves.length % 2 ? otherSide(first) : first);
+}
 
 /** When to look at the game again if nobody does anything: a clock runs out, or it is old enough to delete. */
 export function dueAt(table: Table): number {
@@ -214,7 +224,8 @@ function move(rules: Rules, table: Table, side: Side, uci: string, now: number):
 		if (!game.play(uci)) return { table, refused: 'illegal' };
 		const status = game.status();
 		const moved = { ...table, moves: [...table.moves, uci], clock: table.clock && afterMove(table.clock, side, now), touched: now };
-		return { table: status.over ? finish(moved, { winner: status.winner, reason: status.reason }, now) : moved };
+		if (status.over) return { table: finish(moved, { winner: status.winner, reason: status.reason }, now) };
+		return { table: isTooLong(moved.moves.length, status.check, table.moveLimit) ? finish(moved, { winner: null, reason: 'too-long' }, now) : moved };
 	} finally {
 		game.dispose();
 	}

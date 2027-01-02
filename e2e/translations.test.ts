@@ -12,7 +12,7 @@ const languages = [
 ];
 
 const variants = ['atomic', 'antichess', 'chess', 'chaturanga', 'xiangqi', 'janggi', 'shogi'];
-const paths = ['', '/variants', '/puzzle', '/licences', '/privacy', '/terms', '/survival', '/analysis', '/g/new', '/g/some-id', '/no-such-page', ...variants.flatMap((id) => [`/${id}`, `/play/${id}`, `/play/${id}/friend`])];
+const paths = ['', '/variants', '/puzzle', '/licences', '/privacy', '/terms', '/survival', '/analysis', '/g/new', '/g/some-id', '/match', '/match/practice', '/match/some-id', '/no-such-page', ...variants.flatMap((id) => [`/${id}`, `/play/${id}`, `/play/${id}/friend`])];
 
 test.beforeEach(({ context }) =>
 	context.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '' }))
@@ -39,7 +39,7 @@ const english = (page: Page) =>
 		for (const each of document.querySelectorAll('meta[name=description], meta[property^="og:"]:is([property$=title], [property$=description], [property$=alt])')) {
 			texts.push(each.getAttribute('content'));
 		}
-		const names = /Mixed Chess Arts|Discord|Lichess|PyChess|GNU Affero|SIL Open Font License|GPL|MIT|CC0|Esc|Enter|Home|End/g;
+		const names = /Mixed Chess Arts|MCA|Discord|Lichess|PyChess|GNU Affero|SIL Open Font License|GPL|MIT|CC0|Esc|Enter|Home|End/g;
 		if (document.documentElement.lang !== 'vi') return texts.filter((text) => /[a-z]{3}/i.test((text ?? '').replace(names, '')));
 		const borrowed = /Saturanga|Janggi|Shogi|bikjang|Video|Menu/gi;
 		const syllable = /^(ngh?|[cgknpt]h|gi|qu|tr|[bcdghklmnprstvx])?[aeiouy]{1,3}(ch|n[gh]|[cmnpt])?$/;

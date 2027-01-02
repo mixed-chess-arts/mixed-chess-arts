@@ -883,6 +883,8 @@ const text: Text = {
 				return `${sideName[winner ? other[winner] : turn]}の時間切れです。`;
 			case 'resigned':
 				return `${sideName[winner ? other[winner] : turn]}が投了しました。`;
+			case 'too-long':
+				return '500手に達したため、持将棋です。';
 		}
 	}
 };

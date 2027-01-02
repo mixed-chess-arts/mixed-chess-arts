@@ -877,6 +877,8 @@ const text: Text = {
 				return `${sideName[winner ? other[winner] : turn]}超时了。`;
 			case 'resigned':
 				return `${sideName[winner ? other[winner] : turn]}认输了。`;
+			case 'too-long':
+				return '对局达到了 500 手的上限。';
 		}
 	}
 };

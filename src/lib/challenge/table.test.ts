@@ -6,7 +6,7 @@ import type { VariantId } from '#lib/rules/index.ts';
 import type { EventGame } from './event.ts';
 import { games } from './testing.ts';
 import { isGameId, isSecret, randomText, readAsk, readNewGame, readSecret, type Ask, type Seat, type Time } from './protocol.ts';
-import { ask, choosing, deletedAt, dueAt, heard, join, keptFinished, keptUnfinished, look, newEventTable, newTable, notHeard, reportOf, seatOf, sentAt, settle, startOf, viewFor, type Table } from './table.ts';
+import { ask, choosing, deletedAt, dueAt, heard, idleSide, join, keptFinished, keptUnfinished, look, newEventTable, newTable, notHeard, reportOf, seatOf, sentAt, settle, startOf, viewFor, type Table } from './table.ts';
 
 const host = 'h'.repeat(43);
 const guest = 'g'.repeat(43);
@@ -223,6 +223,20 @@ describe('a game in a night or a match', () => {
 		expect(look(made())).toEqual({ state: 'full' });
 		expect(viewFor(made(), 'guest', true, 0)).toMatchObject({ you: 'black', waiting: false, time: null, clock: { left: { white: 5 * minute, black: 4 * minute } }, event: 'match', names: { white: 'Tom', black: '王明' }, drawWins: 'black' });
 	});
+	it('knows who it is waiting for while no clock is going down', () => {
+		expect(idleSide(made())).toBe('white');
+		const one = move(made(), 'host', 'e2e4').table;
+		expect(idleSide(one)).toBe('black');
+		expect(idleSide(move(one, 'guest', 'e7e5').table)).toBeNull();
+		expect(idleSide(over())).toBeNull();
+		expect(idleSide(made({ start: '7k/8/8/6Q1/8/8/8/K7 b - - 0 1' }))).toBe('black');
+		const janggi = made({ variant: 'janggi' });
+		expect(idleSide(janggi)).toBe('black'); // chooses the setup first
+		const ready = { type: 'setup', round: 0, swaps: { a: false, i: false } } as const;
+		const chosen = say(janggi, 'guest', ready).table;
+		expect(idleSide(chosen)).toBe('white');
+		expect(idleSide(say(chosen, 'host', ready).table)).toBe('white');
+	});
 	it('says nothing until it ends, then says it until someone hears', () => {
 		expect(reportOf(made())).toBeNull();
 		const ended = over();
@@ -247,6 +261,19 @@ describe('a game in a night or a match', () => {
 		expect(reportOf(drawn)).toMatchObject({ result: { winner: null }, winner: 'black', record: { result: { winner: null } } });
 		expect(reportOf({ ...drawn, drawWins: undefined })!.winner).toBeNull();
 		expect(reportOf(over())!.winner).toBe('white');
+	});
+	it('a move limit makes it a draw, unless the last move gives check', () => {
+		const at = (moveLimit: number, moves: string) => playAll(made({ clock: null, moveLimit }), moves).result;
+		const moves = 'e2e4 e7e5 d1h5 b8c6 h5f7';
+		expect(at(4, 'e2e4 e7e5 d1h5')).toBeNull();
+		expect(at(4, 'e2e4 e7e5 d1h5 b8c6')).toEqual({ winner: null, reason: 'too-long' });
+		expect(at(5, moves)).toBeNull(); // check
+		expect(at(5, `${moves} e8f7`)).toBeNull();
+		expect(at(5, `${moves} e8f7 a2a3`)).toEqual({ winner: null, reason: 'too-long' });
+		expect(at(7, 'e2e4 e7e5 d1h5 b8c6 f1c4 g8f6 h5f7')).toEqual({ winner: 'white', reason: 'checkmate' });
+		const drawn = playAll(made({ clock: null, moveLimit: 2 }), 'e2e4 e7e5');
+		expect(reportOf(drawn)).toMatchObject({ result: { winner: null, reason: 'too-long' }, winner: 'black' }); // draw odds
+		expect(reportOf({ ...drawn, drawWins: undefined })!.winner).toBeNull();
 	});
 	it('in janggi the players choose their setup, unless it has a position of its own', () => {
 		expect(choosing(made({ variant: 'janggi' }))).toBe('black');

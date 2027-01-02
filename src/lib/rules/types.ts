@@ -53,8 +53,8 @@ export type EndReason =
 	 */
 	| 'repetition';
 
-/** Every way a game can end. ffish knows nothing of time or resigning, so the page or server says so. */
-export type Ending = EndReason | 'time' | 'resigned';
+/** Every way a game can end. ffish knows nothing of the last three, so the page or server says so. `too-long` is in games/limit.ts. */
+export type Ending = EndReason | 'time' | 'resigned' | 'too-long';
 
 export interface Result {
 	/** Null for a draw. */

@@ -947,6 +947,8 @@ export const en = {
 				return `${sideName[winner ? other[winner] : turn]} ran out of time.`;
 			case 'resigned':
 				return `${sideName[winner ? other[winner] : turn]} resigned.`;
+			case 'too-long':
+				return 'The game reached the limit of 500 moves.';
 		}
 	}
 };

@@ -170,37 +170,37 @@ claude --worktree mca-match
 
 > Read CLAUDE.md and session 21 of docs/SESSIONS-4.md. Look at the Match, FightCard and Tournament designs. Install dependencies. Your folders are the `/match` pages, the match class in `server/` and the match part of `src/lib`. Ask me the three questions below before you plan. Write the match as plain code with tests before any screens.
 
-**What it is:** two people, first to win two rounds. Create it with a link, like a challenge.
+**What it is:** two people, each round in a different variant. Create it with a link, like a challenge.
+
+| | Normal | Championship |
+|---|---|---|
+| Bans | 2 each | 1 each |
+| Rounds | up to 3, first to win 2 | up to 5, first to win 3 |
 
 **How a match goes**
-1. **Ban.** A coin toss decides who bans first. Each player removes one variant. Chaturanga can't be banned. Five are left.
-2. **Pick in secret.** Each player chooses a pick and a reserve from the other four. Both are revealed together.
-3. **Round 1** is the pick of whoever won the toss. **Round 2** is the other pick.
-4. **Round 3**, only if it is 1 to 1, is chaturanga.
+1. **Ban.** A coin toss decides who bans first. Then they take turns. Any of the seven can be banned.
+2. **Round 1.** Whoever banned second picks the variant. The other player moves first.
+3. **After each round** the loser picks the next variant from those left, and moves first. The last variant left needs no picking.
+4. **After a draw** nobody scores, that variant is used up, and whoever picked it picks again.
+5. The match ends as soon as the other player can't catch up.
 
-Whoever did not pick the variant chooses their side. In chaturanga, toss for it.
+**Time:** 10 minutes plus 5 seconds, the same in every variant. Five minutes before each round, and both can tap "Ready" to skip it.
 
-**If both pick the same variant:** it is played once, as round 1. Round 2 is the loser's reserve.
+**If it is level after the last variant**
+1. That variant is played again at 3+2 with sides swapped.
+2. If that is drawn too, one last game, with a coin toss for sides. The side that moves first gets 5 minutes and must win. The other gets 4, and a draw is enough.
 
-**Time:** 10 minutes plus 5 seconds, the same in every variant. Five minutes between rounds, and both can tap "Ready" to skip it.
-
-**A round is never drawn**
-1. No agreed draws.
-2. A drawn game is replayed at 3+2 with sides swapped.
-3. If that is drawn too, one last game. The side that moves first gets 5 minutes and must win. The other gets 4, and a draw is enough.
-
-- The record keeps the 10+5 game as a draw, and says how the round was won, such as "Won by last game".
+- No agreed draws.
+- A shogi game that reaches 500 moves, counting both sides, is a draw. If move 500 gives check, play goes on until that run of checks ends. This is Article 9.6 of the [Japan Shogi Association's rules](https://www.shogi.or.jp/match/taikyoku_rules/). ffish has no limit, so `src/lib/games/limit.ts` has it.
+- The record keeps a drawn game as a draw, and says how a tie-break was won, such as "Won by last game".
 - Which variants can be drawn comes from ffish, not from a list written by hand. Janggi settles on points in our rules, so check what ffish really does and tell Edward.
-
-**Secret means secret**
-- The server holds both picks and sends neither until both are in. The waiting player sees only "Tom has picked". Test the actual messages, not just the screen.
 - Use the server's random numbers for the toss, and record the result.
 
 **Between rounds**
 - Show the score, the next variant, its one-line rule and its two-minute video. It is the corner break, and someone may be about to play a variant they barely know.
 
 **The fight card**
-- Before the match, a page with both names, their picks once revealed, and the score. It makes a good share picture. Use the design, never its sample names.
+- Before the match, a page with both names, their bans, and the score. It makes a good share picture. Use the design, never its sample names.
 - After it, every round with its variant, its result and a link to analysis.
 - "Rematch" starts again from the bans.
 
@@ -212,9 +212,9 @@ Whoever did not pick the variant chooses their side. In chaturanga, toss for it.
 2. If both players drop out, when does the match end? Suggested: after 24 hours, with no result.
 3. Is the last game's 5 minutes against 4 fair in shogi, xiangqi and janggi? It comes from Western chess. Suggested: launch with it, and keep the numbers in one file.
 
-**Left out on purpose:** first-to-three title fights, spectators and brackets. Keep the number of wins as a setting so title fights can come later.
+**Left out on purpose:** spectators and brackets.
 
-**Done when:** tests cover every path, including the same pick, two drawn games in a row, a drop-out in each stage and someone trying to see a pick early. Edward has finished one match against the computer and one against a person.
+**Done when:** tests cover every path, including both kinds of match, a draw, a tie-break with two drawn games in a row, and a drop-out in each stage. Edward has finished one match against the computer and one against a person.
 
 ---
 

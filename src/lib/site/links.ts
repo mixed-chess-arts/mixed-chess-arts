@@ -8,4 +8,4 @@ export const discordUrl = 'https://discord.gg/7dsdcS5m85';
  * Pages that may load the engine, given an address without its language. static/_headers sends them two
  * special headers, so keep the two lists the same. Links into and out of them need a full page load.
  */
-export const usesEngine = (path: string): boolean => path.startsWith('/play/') || path === '/survival' || path === '/analysis';
+export const usesEngine = (path: string): boolean => path.startsWith('/play/') || path === '/survival' || path === '/analysis' || path === '/match/practice';

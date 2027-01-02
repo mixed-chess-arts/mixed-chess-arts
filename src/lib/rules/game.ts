@@ -53,8 +53,11 @@ export class Game {
 
 	/** Plays a move. Returns false, and changes nothing, if it is not legal. */
 	play(uci: string): boolean {
-		if (!this.#legalUci().includes(uci)) return false;
-		this.#live().push(uci);
+		const board = this.#live();
+		// Only this move is tested as a pawn drop. Testing them all makes replaying a long shogi game very slow.
+		if (this.#isOver() || !board.legalMoves().split(' ').includes(uci) || !uci) return false;
+		if (this.variant === 'shogi' && this.#isLosingPawnDrop(uci)) return false;
+		board.push(uci);
 		this.#played.push(uci);
 		return true;
 	}

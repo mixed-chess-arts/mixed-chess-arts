@@ -6,6 +6,7 @@ Plays the games two people start by link at `/g/new`. It is a Cloudflare Worker 
 - `src/room.ts` stores one game, talks to its two players and sets one alarm.
 - `../src/lib/challenge/table.ts` decides everything: seats, turns, clocks and results. It is plain code with its own quick tests.
 - `../src/lib/challenge/protocol.ts` lists every message. The page uses the same file.
+- `src/match.ts` stores one match, makes its games and talks to its two players, at `/match`. `../src/lib/match/match.ts` decides everything, and `settings.ts` beside it has every number, such as the clocks and the breaks.
 
 ## Run it
 
@@ -48,9 +49,9 @@ If you change the shape of `Table`, games already being played must still open. 
 
 ## Nights and matches
 
-`NightRoom` and `MatchRoom` are empty until their sessions fill them in. Both extend `EventKeeper`:
+`NightRoom` is empty until its session fills it in. It and `MatchRoom` extend `EventKeeper`:
 
-- `startGame` makes a game with two named people, a clock that may differ for each side, and draw odds if you want them.
+- `startGame` makes a game with two named people, a clock that may differ for each side, and draw odds or a move limit if you want them.
 - `ended` runs once for each game, with the result and the full record. If the message is lost, the game sends it again after 10 seconds, a minute, 10 minutes, and then every hour until it is deleted. If it comes twice, the second does nothing.
 - A game nobody finishes is deleted after 14 days, and never reports. A night or match must decide for itself when to stop waiting.
 - Seats hold scrambled secrets, as the server stores them, so one secret can be someone's seat for a whole evening.

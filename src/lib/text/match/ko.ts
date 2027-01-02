@@ -6,8 +6,14 @@ const sideName: Record<Side, string> = { white: '백', black: '흑' };
 // A particle depends on the last letter of the word before it, so no name or variant has one straight after it.
 const text: MatchText = {
 	title: 'MCA 매치',
-	description: '두 사람이 최대 세 라운드, 매번 다른 종목으로 겨룹니다.',
-	intro: '두 사람이 최대 세 라운드, 매번 다른 종목으로 겨룹니다. 먼저 두 번 이기면 승리합니다.',
+	description: '두 사람이 매번 다른 종목으로 겨룹니다.',
+	intro: '두 사람이 번갈아 종목을 금지하고, 남은 종목으로 겨룹니다.',
+	tie: '타이브레이크',
+	formats: {
+		title: '매치 종류',
+		normal: { name: '일반', note: '한 사람이 종목 두 개씩 금지합니다. 최대 세 라운드이고, 먼저 두 번 이기면 승리합니다.' },
+		championship: { name: '챔피언십', note: '한 사람이 종목 하나씩 금지합니다. 최대 다섯 라운드이고, 먼저 세 번 이기면 승리합니다.' }
+	},
 	loading: '매치를 찾고 있습니다.',
 	failed: '대국 서버가 응답하지 않습니다. 연결을 확인하고 다시 시도해 주세요.',
 	round: (round) => `${round}라운드`,
@@ -15,12 +21,12 @@ const text: MatchText = {
 	how: {
 		title: '매치 진행 방식',
 		steps: [
-			{ title: '금지', text: '동전 던지기로 순서를 정하고, 한 사람이 종목 하나씩 뺍니다.' },
-			{ title: '비밀 선택', text: '종목 하나와 예비 종목 하나를 고릅니다. 두 사람의 선택은 동시에 공개됩니다.' },
-			{ title: '대결', text: '각자 고른 종목으로 한 라운드씩 둡니다. 그 종목을 고르지 않은 사람이 백과 흑을 정합니다.' },
-			{ title: '결판', text: '1 대 1이면 차투랑가 한 판으로 승부를 냅니다. 차투랑가가 금지되었으면 다른 종목을 무작위로 고릅니다.' }
+			{ title: '금지', text: '동전 던지기로 순서를 정하고 번갈아 금지합니다.' },
+			{ title: '선택', text: '나중에 금지한 사람이 1라운드 종목을 고르고, 다른 사람이 먼저 둡니다.' },
+			{ title: '계속', text: '진 사람이 다음 종목을 고르고 먼저 둡니다. 무승부면 같은 사람이 다시 고릅니다.' },
+			{ title: '승리', text: '먼저 두 번, 챔피언십에서는 세 번 이기면 승리합니다. 끝까지 동점이면 더 짧은 대국으로 승부를 냅니다.' }
 		],
-		time: '제한 시간은 각자 10분이고, 한 수마다 5초가 더해집니다. 무승부는 더 짧은 시간으로 다시 두므로 라운드마다 승자가 나옵니다.'
+		time: '제한 시간은 각자 10분이고, 한 수마다 5초가 더해집니다.'
 	},
 
 	practice: {
@@ -68,26 +74,20 @@ const text: MatchText = {
 	},
 
 	pick: {
-		title: '비밀 선택',
-		note: (name) => `두 사람이 모두 고를 때까지 상대(${name})에게는 아무것도 보이지 않습니다.`,
-		pick: '내 선택',
-		reserve: '내 예비 종목',
-		reserveNote: '두 사람이 같은 종목을 고르고 그 라운드에서 졌을 때만 둡니다.',
-		lock: '확정',
-		locked: '선택을 확정했습니다',
-		has: (name) => `${name}: 선택을 마쳤습니다.`,
-		hasNot: (name) => `${name}: 아직 고르는 중입니다.`
+		title: '다음 종목 고르기',
+		first: (name) => `나중에 금지했으므로 당신이 고릅니다. 먼저 두는 사람: ${name}.`,
+		lost: '지난 라운드에서 졌으므로 당신이 고르고 먼저 둡니다.',
+		again: '무승부였으므로 당신이 다시 고르고 먼저 둡니다.',
+		button: (variant) => `${variant} 두기`,
+		waiting: (name) => `${name}: 다음 종목을 고르는 중`
 	},
 
 	corner: {
-		side: '백이나 흑 고르기',
-		sideNote: '백이 먼저 둡니다. 시간 안에 고르지 않으면 동전 던지기로 정합니다.',
-		theyChoose: (name) => `${name}: 백이나 흑을 고르는 중입니다.`,
 		youPlay: (side) => `당신은 ${sideName[side]}입니다.`,
-		random: (decider) => `금지된 종목: ${decider}. 그래서 이 종목을 무작위로 골랐습니다.`,
+		only: '남은 종목은 이것뿐입니다.',
 		tossed: (side) => `동전 던지기 결과, 당신은 ${sideName[side]}입니다.`,
-		replay: '무승부였습니다. 백과 흑을 바꿔 더 짧은 시간으로 다시 둡니다.',
-		last: '또 무승부이므로 마지막 한 판으로 이 라운드를 정합니다. 백은 반드시 이겨야 하고, 무승부는 흑의 승리입니다.',
+		replay: '동점이므로 마지막 종목을 백과 흑을 바꿔 더 짧은 시간으로 다시 둡니다.',
+		last: '또 무승부이므로 마지막 한 판으로 매치를 정합니다. 백은 반드시 이겨야 하고, 무승부는 흑의 승리입니다.',
 		lastTime: (white, black, seconds) => `백은 ${white}분, 흑은 ${black}분이고, 한 수마다 ${seconds}초가 더해집니다.`,
 		startsIn: (time) => `${time} 뒤에 시작합니다. 둘 다 준비되면 바로 시작합니다.`,
 		ready: '준비 완료',
@@ -100,7 +100,7 @@ const text: MatchText = {
 		last: '마지막 한 판입니다. 백은 반드시 이겨야 하고, 무승부는 흑의 승리입니다.',
 		confirmResign: '이 판을 기권할까요? 이 라운드는 지게 됩니다.',
 		theirMove: (name) => `${name} 차례입니다.`,
-		drawCounts: (side) => `무승부이므로 이 라운드는 ${sideName[side]}의 승리입니다.`,
+		drawCounts: (side) => `무승부이므로 매치는 ${sideName[side]}의 승리입니다.`,
 		onward: '계속'
 	},
 
@@ -108,16 +108,14 @@ const text: MatchText = {
 		against: (one, two) => `${one} 대 ${two}`,
 		score: (one, a, two, b) => `${one} ${a}, ${two} ${b}`,
 		firstTo: (wins) => `${wins}선승`,
-		picks: (pick, reserve) => `${pick}, 예비: ${reserve}`,
+		bans: (one, two) => (two ? `금지: ${one}, ${two}` : `금지: ${one}`),
 		pick: (who) => (who === null ? '내 선택' : `${who}의 선택`),
-		reserve: (who) => (who === null ? '내 예비 종목' : `${who}의 예비 종목`),
-		both: '둘 다 선택',
-		decider: '결판 종목',
 		banned: (who) => (who === null ? '내가 금지' : `금지: ${who}`),
 		open: '선택 가능',
 		next: '다음 판',
 		playing: '대국 중',
 		won: (who) => (who === null ? '나의 승리' : `${who} 승리`),
+		drawn: '무승부',
 		byReplay: '다시 두어 승리',
 		byLast: '마지막 판으로 승리',
 		seven: '일곱 종목',

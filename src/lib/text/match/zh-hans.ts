@@ -5,8 +5,14 @@ const sideName: Record<Side, string> = { white: '白方', black: '黑方' };
 
 const text: MatchText = {
 	title: 'MCA 对抗赛',
-	description: '两个人，最多三轮，每轮换一个棋种。',
-	intro: '两个人，最多三轮，每轮换一个棋种。先赢两轮的人获胜。',
+	description: '两个人，每轮换一个棋种。',
+	intro: '两人轮流禁用棋种，再下剩下的棋种。',
+	tie: '加赛',
+	formats: {
+		title: '比赛类型',
+		normal: { name: '普通赛', note: '每人禁用两个棋种。最多三轮，先赢两轮的人获胜。' },
+		championship: { name: '冠军赛', note: '每人禁用一个棋种。最多五轮，先赢三轮的人获胜。' }
+	},
 	loading: '正在找这场比赛。',
 	failed: '对局服务器没有回应。请检查网络，再试一次。',
 	round: (round) => `第 ${round} 轮`,
@@ -14,12 +20,12 @@ const text: MatchText = {
 	how: {
 		title: '比赛怎么进行',
 		steps: [
-			{ title: '禁用', text: '抛硬币决定谁先来。每人去掉一个棋种。' },
-			{ title: '秘密选择', text: '每人选一个棋种，再选一个备用。两人的选择同时公开。' },
-			{ title: '对战', text: '每人选的棋种各下一轮。没选这个棋种的人决定执白还是执黑。' },
-			{ title: '决胜', text: '如果一比一，就下一局恰图兰卡定胜负。如果恰图兰卡被禁用，就随机选另一个棋种。' }
+			{ title: '禁用', text: '抛硬币决定谁先来，然后轮流禁用。' },
+			{ title: '选择', text: '后禁用的人选第一轮的棋种，由另一人先走。' },
+			{ title: '继续', text: '输的人选下一个棋种，并且先走。如果和棋，就由同一个人再选。' },
+			{ title: '获胜', text: '先赢两轮的人获胜，冠军赛要赢三轮。如果最后打平，就用更快的对局决胜。' }
 		],
-		time: '每人 10 分钟，每走一步加 5 秒。和棋会用更短的时间重下，所以每轮都有赢家。'
+		time: '每人 10 分钟，每走一步加 5 秒。'
 	},
 
 	practice: {
@@ -67,26 +73,20 @@ const text: MatchText = {
 	},
 
 	pick: {
-		title: '秘密选择',
-		note: (name) => `两人都选好之前，${name} 什么也看不到。`,
-		pick: '你的选择',
-		reserve: '你的备用',
-		reserveNote: '只有两人选了同一个棋种，而且那一轮你输了，才会下备用的棋种。',
-		lock: '确定',
-		locked: '你已经选好了',
-		has: (name) => `${name} 已经选好了。`,
-		hasNot: (name) => `${name} 还在选。`
+		title: '选择下一个棋种',
+		first: (name) => `你是后禁用的，所以由你选。${name} 先走。`,
+		lost: '上一轮你输了，所以由你选，并且你先走。',
+		again: '上一轮是和棋，所以由你再选，并且你先走。',
+		button: (variant) => `下${variant}`,
+		waiting: (name) => `${name} 正在选择下一个棋种`
 	},
 
 	corner: {
-		side: '选择执白或执黑',
-		sideNote: '白方先走。如果时间到了还没选，就抛硬币决定。',
-		theyChoose: (name) => `${name} 正在选择执白或执黑。`,
 		youPlay: (side) => `你是${sideName[side]}。`,
-		random: (decider) => `${decider}已被禁用，所以随机选了这个棋种。`,
+		only: '只剩这个棋种了。',
 		tossed: (side) => `抛硬币的结果：你是${sideName[side]}。`,
-		replay: '刚才是和棋。交换黑白，用更短的时间重下。',
-		last: '又是和棋，所以用最后一局决定这一轮。白方必须赢，和棋算黑方赢。',
+		replay: '比赛打平，所以最后一个棋种再下一局，时间更短，交换黑白。',
+		last: '又是和棋，所以用最后一局决定比赛。白方必须赢，和棋算黑方赢。',
 		lastTime: (white, black, seconds) => `白方 ${white} 分钟，黑方 ${black} 分钟，每走一步加 ${seconds} 秒。`,
 		startsIn: (time) => `${time} 后开始，两人都准备好就马上开始。`,
 		ready: '准备好了',
@@ -99,7 +99,7 @@ const text: MatchText = {
 		last: '最后一局。白方必须赢，和棋算黑方赢。',
 		confirmResign: '这一局要认输吗？这一轮就输了。',
 		theirMove: (name) => `轮到 ${name} 走。`,
-		drawCounts: (side) => `和棋，所以${sideName[side]}赢得这一轮。`,
+		drawCounts: (side) => `和棋，所以${sideName[side]}赢得比赛。`,
 		onward: '继续'
 	},
 
@@ -107,16 +107,14 @@ const text: MatchText = {
 		against: (one, two) => `${one} 对 ${two}`,
 		score: (one, a, two, b) => `${one} ${a}，${two} ${b}`,
 		firstTo: (wins) => `先赢 ${wins} 轮`,
-		picks: (pick, reserve) => `${pick}，备用${reserve}`,
+		bans: (one, two) => (two ? `禁用了${one}和${two}` : `禁用了${one}`),
 		pick: (who) => (who === null ? '你的选择' : `${who} 的选择`),
-		reserve: (who) => (who === null ? '你的备用' : `${who} 的备用`),
-		both: '两人都选了它',
-		decider: '决胜局',
 		banned: (who) => (who === null ? '被你禁用' : `被 ${who} 禁用`),
 		open: '可选',
 		next: '下一局',
 		playing: '正在下',
 		won: (who) => (who === null ? '你赢了' : `${who} 赢了`),
+		drawn: '和棋',
 		byReplay: '重下获胜',
 		byLast: '最后一局获胜',
 		seven: '七个棋种',

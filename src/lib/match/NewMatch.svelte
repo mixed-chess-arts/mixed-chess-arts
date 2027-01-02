@@ -9,11 +9,14 @@
 	import type { MatchText } from '#lib/text/match/en.ts';
 	import HowItGoes from './HowItGoes.svelte';
 	import NameBox from './NameBox.svelte';
+	import FormatChoice from './FormatChoice.svelte';
 	import { keepMatch, makeMatch } from './online.svelte.ts';
+	import type { Format } from './settings.ts';
 
 	let { text, shared }: { text: MatchText; shared: ChallengeText } = $props();
 
 	let name = $state('');
+	let format: Format = $state('normal');
 	let making = $state(false);
 	let badName = $state('');
 	let problem = $state('');
@@ -28,7 +31,7 @@
 		making = true;
 		try {
 			const secret = randomText(32);
-			const id = await makeMatch(clean, secret);
+			const id = await makeMatch(format, clean, secret);
 			keepMatch(id, secret, clean);
 			await goto(to(`/match/${id}`));
 		} catch (error) {
@@ -53,6 +56,7 @@
 		<h2 id="friend">{text.friend.title}</h2>
 		<p>{text.friend.text}</p>
 		<form onsubmit={make}>
+			<FormatChoice {text} bind:value={format} />
 			<NameBox {text} problem={badName} bind:value={name} />
 			<button type="submit" class="action main" aria-disabled={making}>{making ? text.friend.making : text.friend.make}</button>
 			<p role="alert">{problem}</p>

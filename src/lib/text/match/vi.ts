@@ -5,8 +5,14 @@ const sideName: Record<Side, string> = { white: 'Trắng', black: 'Đen' };
 
 const text: MatchText = {
 	title: 'Trận MCA',
-	description: 'Hai người, tối đa ba hiệp, mỗi hiệp một môn cờ khác nhau.',
-	intro: 'Hai người, tối đa ba hiệp, mỗi hiệp một môn cờ khác nhau. Ai thắng hai hiệp trước là thắng trận.',
+	description: 'Hai người, mỗi hiệp một môn cờ khác nhau.',
+	intro: 'Hai người lần lượt cấm các môn cờ, rồi đấu những môn còn lại.',
+	tie: 'Hiệp phụ',
+	formats: {
+		title: 'Loại trận',
+		normal: { name: 'Thường', note: 'Mỗi người cấm hai môn cờ. Tối đa ba hiệp, ai thắng hai hiệp trước là thắng trận.' },
+		championship: { name: 'Tranh đai', note: 'Mỗi người cấm một môn cờ. Tối đa năm hiệp, ai thắng ba hiệp trước là thắng trận.' }
+	},
 	loading: 'Đang tìm trận đấu.',
 	failed: 'Máy chủ không trả lời. Hãy kiểm tra kết nối rồi thử lại.',
 	round: (round) => `Hiệp ${round}`,
@@ -14,12 +20,12 @@ const text: MatchText = {
 	how: {
 		title: 'Trận đấu diễn ra thế nào',
 		steps: [
-			{ title: 'Cấm', text: 'Tung đồng xu để biết ai cấm trước. Mỗi người loại một môn cờ.' },
-			{ title: 'Chọn bí mật', text: 'Mỗi người chọn một môn cờ và một môn dự bị. Lựa chọn của hai người được mở cùng lúc.' },
-			{ title: 'Thi đấu', text: 'Mỗi môn đã chọn đấu một hiệp. Người không chọn môn đó được chọn bên.' },
-			{ title: 'Phân định', text: 'Nếu hoà 1–1, một ván Saturanga sẽ quyết định. Nếu Saturanga đã bị cấm, một môn khác sẽ được chọn ngẫu nhiên.' }
+			{ title: 'Cấm', text: 'Tung đồng xu để biết ai cấm trước, rồi hai người lần lượt cấm.' },
+			{ title: 'Chọn', text: 'Người cấm sau chọn môn cờ cho hiệp 1. Người kia đi trước.' },
+			{ title: 'Tiếp tục', text: 'Người thua chọn môn tiếp theo và đi trước. Nếu hoà, người vừa chọn được chọn lại.' },
+			{ title: 'Thắng', text: 'Thắng trước hai hiệp, hoặc ba hiệp trong trận tranh đai. Nếu cuối cùng vẫn hoà, các ván nhanh hơn sẽ quyết định.' }
 		],
-		time: 'Mỗi bên có 10 phút, cộng 5 giây mỗi nước. Ván hoà được đấu lại nhanh hơn, nên hiệp nào cũng có người thắng.'
+		time: 'Mỗi bên có 10 phút, cộng 5 giây mỗi nước.'
 	},
 
 	practice: {
@@ -67,26 +73,20 @@ const text: MatchText = {
 	},
 
 	pick: {
-		title: 'Chọn bí mật',
-		note: (name) => `${name} không thấy gì cho đến khi cả hai đã chọn.`,
-		pick: 'Môn bạn chọn',
-		reserve: 'Môn dự bị của bạn',
-		reserveNote: 'Chỉ dùng khi cả hai chọn cùng một môn và bạn thua hiệp đó.',
-		lock: 'Chốt',
-		locked: 'Bạn đã chốt lựa chọn',
-		has: (name) => `${name} đã chọn xong.`,
-		hasNot: (name) => `${name} vẫn đang chọn.`
+		title: 'Chọn môn cờ tiếp theo',
+		first: (name) => `Bạn cấm sau nên được chọn. ${name} đi trước.`,
+		lost: 'Bạn thua hiệp vừa rồi nên được chọn và đi trước.',
+		again: 'Hiệp vừa rồi hoà nên bạn được chọn lại và đi trước.',
+		button: (variant) => `Chơi ${variant}`,
+		waiting: (name) => `${name} đang chọn môn tiếp theo`
 	},
 
 	corner: {
-		side: 'Chọn bên',
-		sideNote: 'Trắng đi trước. Nếu bạn không kịp chọn, đồng xu sẽ quyết định.',
-		theyChoose: (name) => `${name} đang chọn bên.`,
 		youPlay: (side) => `Bạn cầm quân ${sideName[side]}.`,
-		random: (decider) => `${decider} đã bị cấm, nên môn này được chọn ngẫu nhiên.`,
+		only: 'Đây là môn duy nhất còn lại.',
 		tossed: (side) => `Đồng xu chọn cho bạn quân ${sideName[side]}.`,
-		replay: 'Ván vừa rồi hoà. Đổi bên và đấu lại nhanh hơn.',
-		last: 'Lại hoà, nên một ván cuối sẽ quyết định hiệp này. Trắng phải thắng. Hoà được tính là Đen thắng.',
+		replay: 'Trận đấu đang hoà, nên đấu lại môn cuối nhanh hơn và đổi bên.',
+		last: 'Lại hoà, nên một ván cuối sẽ quyết định trận đấu. Trắng phải thắng. Hoà được tính là Đen thắng.',
 		lastTime: (white, black, seconds) => `Trắng có ${white}\u00a0phút, Đen có ${black}\u00a0phút, cộng ${seconds}\u00a0giây mỗi nước.`,
 		startsIn: (time) => `Bắt đầu sau ${time}, hoặc khi cả hai sẵn sàng.`,
 		ready: 'Sẵn sàng',
@@ -99,7 +99,7 @@ const text: MatchText = {
 		last: 'Ván cuối. Trắng phải thắng. Hoà được tính là Đen thắng.',
 		confirmResign: 'Xin thua ván này? Bạn sẽ thua hiệp này.',
 		theirMove: (name) => `Đến lượt ${name}.`,
-		drawCounts: (side) => `Hoà, nên ${sideName[side]} thắng hiệp này.`,
+		drawCounts: (side) => `Hoà, nên ${sideName[side]} thắng trận.`,
 		onward: 'Tiếp tục'
 	},
 
@@ -107,16 +107,14 @@ const text: MatchText = {
 		against: (one, two) => `${one} gặp ${two}`,
 		score: (one, a, two, b) => `${one} ${a}, ${two} ${b}`,
 		firstTo: (wins) => `Thắng trước ${wins} hiệp`,
-		picks: (pick, reserve) => `${pick}, dự bị ${reserve}`,
+		bans: (one, two) => (two ? `Đã cấm ${one} và ${two}` : `Đã cấm ${one}`),
 		pick: (who) => (who === null ? 'Bạn chọn' : `${who} chọn`),
-		reserve: (who) => (who === null ? 'Dự bị của bạn' : `Dự bị của ${who}`),
-		both: 'Cả hai cùng chọn',
-		decider: 'Quyết định trận đấu',
 		banned: (who) => (who === null ? 'Bạn cấm' : `${who} cấm`),
 		open: 'Còn chọn được',
 		next: 'Tiếp theo',
 		playing: 'Đang đấu',
 		won: (who) => (who === null ? 'Bạn thắng' : `${who} thắng`),
+		drawn: 'Hoà',
 		byReplay: 'Thắng ở ván đấu lại',
 		byLast: 'Thắng ở ván cuối',
 		seven: 'Bảy môn cờ',

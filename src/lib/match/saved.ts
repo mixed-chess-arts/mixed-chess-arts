@@ -20,7 +20,8 @@ export interface Practised {
 	playing: Playing | null;
 }
 
-const version = 1;
+/** 1 was never on the live site. */
+const version = 2;
 
 /** The clock is stopped, because no time passes while the page is closed. */
 export const writePractice = ({ match, level, playing }: Practised, now: number): string =>

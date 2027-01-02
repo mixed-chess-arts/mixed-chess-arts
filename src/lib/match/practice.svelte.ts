@@ -10,11 +10,11 @@ import type { Game, Result, Rules, Side, VariantId } from '#lib/rules/index.ts';
 import { otherSide } from '#lib/rules/types.ts';
 import { forget, keep, recall } from '#lib/saving/index.ts';
 import type { Text } from '#lib/text/en.ts';
-import { ask, began, gameOver, isDue, join, newMatch, open, pickable, settleSides, stageOf, viewFor, type Match } from './match.ts';
+import { ask, began, gameOver, isDue, join, left, newMatch, stageOf, viewFor, type Match } from './match.ts';
 import type { MatchView } from './protocol.ts';
 import type { Act, Ring, Sitting } from './ring.ts';
 import { readPractice, writePractice, type Playing, type Practised } from './saved.ts';
-import { clocks, moveLimits } from './settings.ts';
+import { clocks, moveLimits, type Format } from './settings.ts';
 
 const key = 'match-practice';
 /** How long the computer seems to think about a ban or a pick, and about a move. */
@@ -260,9 +260,9 @@ export class Practice implements Ring {
 		}
 	}
 
-	start(level: number): void {
+	start(level: number, format: Format): void {
 		const person = (name: string) => ({ id: name, name, account: null });
-		const match = join(newMatch(person('you'), 'you', 0), person('computer'), 'computer', chance, 0)!;
+		const match = join(newMatch(format, person('you'), 'you', 0), person('computer'), 'computer', chance, 0)!;
 		this.#change({ match, level, playing: null });
 	}
 
@@ -318,10 +318,9 @@ export class Practice implements Ring {
 	#answer(saved: Practised): Practised {
 		let { match } = saved;
 		if (stageOf(match) !== 'corner') return saved;
-		match = this.#ask(match, 'guest', { type: 'side', side: any(['white', 'black']) });
 		match = this.#ask(match, 'guest', { type: 'ready' });
 		if (!isDue(match, -Infinity)) return { ...saved, match };
-		match = began(settleSides(match, chance), crypto.randomUUID(), 0);
+		match = began(match, crypto.randomUUID(), 0);
 		const { variant, bouts } = match.rounds.at(-1)!;
 		const { minutes, bonusSeconds } = clocks[bouts.at(-1)!.kind];
 		return { ...saved, match, playing: { choosing: variant === 'janggi' ? this.#side(match) : null, moves: [], clock: newClock(minutes, bonusSeconds) } };
@@ -337,12 +336,8 @@ export class Practice implements Ring {
 		if (playing) this.#sit();
 		clearTimeout(this.#timer);
 		// It bans and picks after a moment, so you can see what happened.
-		const variants = pickable(match);
-		if (view.banning === 'guest') this.#later({ type: 'ban', variant: any(open(match)) });
-		else if (view.stage === 'pick' && !view.picked.guest) {
-			const pick = any(variants);
-			this.#later({ type: 'pick', pick, reserve: any(variants.filter((variant) => variant !== pick)) });
-		}
+		if (view.banning === 'guest') this.#later({ type: 'ban', variant: any(left(match)) });
+		else if (view.picking === 'guest') this.#later({ type: 'pick', variant: any(left(match)) });
 	}
 
 	#later(wish: Exclude<Act, { type: 'claim' }>): void {

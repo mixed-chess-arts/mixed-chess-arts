@@ -8,8 +8,14 @@ type Who = string | null;
 
 const text = {
 	title: 'MCA match',
-	description: 'Two players, up to three rounds, each in a different variant.',
-	intro: 'Two players, up to three rounds, each in a different variant. First to win two.',
+	description: 'Two players, and each round in a different variant.',
+	intro: 'Two players take turns banning variants, then play the ones that are left.',
+	tie: 'Tie-break',
+	formats: {
+		title: 'Kind of match',
+		normal: { name: 'Normal', note: 'Ban two variants each. Up to three rounds, first to win two.' },
+		championship: { name: 'Championship', note: 'Ban one variant each. Up to five rounds, first to win three.' }
+	},
 	loading: 'Looking for the match.',
 	failed: 'The game server did not answer. Check your connection and try again.',
 	round: (round: string) => `Round ${round}`,
@@ -17,12 +23,12 @@ const text = {
 	how: {
 		title: 'How a match goes',
 		steps: [
-			{ title: 'Ban', text: 'A coin toss decides who goes first. Each player removes one variant.' },
-			{ title: 'Pick in secret', text: 'You each choose a variant, and one in reserve. Both are shown together.' },
-			{ title: 'Fight', text: 'One round on each pick. Whoever did not pick the variant chooses the side.' },
-			{ title: 'Decide', text: 'At one round each, a game of chaturanga settles it. If chaturanga was banned, it is another variant, picked at random.' }
+			{ title: 'Ban', text: 'A coin toss decides who goes first. Then you take turns.' },
+			{ title: 'Pick', text: 'Whoever banned second picks the variant for round 1. The other player moves first.' },
+			{ title: 'Play on', text: 'The loser picks the next variant and moves first. After a draw, the same player picks again.' },
+			{ title: 'Win', text: 'First to two rounds, or three in a championship. If it ends level, faster games settle it.' }
 		],
-		time: 'You each have 10 minutes, plus 5 seconds a move. A drawn game is replayed faster, so every round has a winner.'
+		time: 'You each have 10 minutes, plus 5 seconds a move.'
 	},
 
 	/** Against the computer. */
@@ -72,27 +78,21 @@ const text = {
 	},
 
 	pick: {
-		title: 'Pick in secret',
-		note: (name: string) => `${name} sees nothing until you have both picked.`,
-		pick: 'Your pick',
-		reserve: 'Your reserve',
-		reserveNote: 'You play it only if you both pick the same variant and you lose that round.',
-		lock: 'Lock in',
-		locked: 'Your picks are locked in',
-		has: (name: string) => `${name} has picked.`,
-		hasNot: (name: string) => `${name} is still picking.`
+		title: 'Pick the next variant',
+		first: (name: string) => `You banned second, so you pick. ${name} moves first.`,
+		lost: 'You lost the last round, so you pick, and you move first.',
+		again: 'That was a draw, so you pick again, and you move first.',
+		button: (variant: string) => `Play ${variant}`,
+		waiting: (name: string) => `${name} is picking the next variant`
 	},
 
 	/** The break before each game. */
 	corner: {
-		side: 'Choose your side',
-		sideNote: 'White moves first. If you don’t choose in time, a coin toss decides.',
-		theyChoose: (name: string) => `${name} is choosing the side.`,
 		youPlay: (side: Side) => `You play ${sideName[side]}.`,
-		random: (decider: string) => `${decider} was banned, so this variant was picked at random.`,
+		only: 'It is the only variant left.',
 		tossed: (side: Side) => `The coin toss gave you ${sideName[side]}.`,
-		replay: 'That was a draw. Play it again, faster, with sides swapped.',
-		last: 'Another draw, so one last game settles the round. White must win. A draw counts as a win for Black.',
+		replay: 'The match is level, so play the last variant again, faster, with sides swapped.',
+		last: 'Another draw, so one last game settles the match. White must win. A draw counts as a win for Black.',
 		lastTime: (white: string, black: string, seconds: string) => `White has ${white}\u00a0min, Black has ${black}\u00a0min, plus ${seconds}\u00a0sec a move.`,
 		startsIn: (time: string) => `Starts in ${time}, or when you are both ready.`,
 		ready: 'Ready',
@@ -106,7 +106,7 @@ const text = {
 		last: 'Last game. White must win. A draw counts as a win for Black.',
 		confirmResign: 'Resign this game? You lose the round.',
 		theirMove: (name: string) => `${name}’s move.`,
-		drawCounts: (side: Side) => `Draw, so ${sideName[side]} wins the round.`,
+		drawCounts: (side: Side) => `Draw, so ${sideName[side]} wins the match.`,
 		onward: 'Continue'
 	},
 
@@ -115,16 +115,14 @@ const text = {
 		against: (one: string, two: string) => `${one} against ${two}`,
 		score: (one: string, a: string, two: string, b: string) => `${one} ${a}, ${two} ${b}`,
 		firstTo: (wins: string) => `First to ${wins}`,
-		picks: (pick: string, reserve: string) => `${pick}, with ${reserve} in reserve`,
+		bans: (one: string, two?: string) => (two ? `Banned ${one} and ${two}` : `Banned ${one}`),
 		pick: (who: Who) => (who === null ? 'Your pick' : `${who}’s pick`),
-		reserve: (who: Who) => (who === null ? 'Your reserve' : `${who}’s reserve`),
-		both: 'You both picked it',
-		decider: 'Decides the match',
 		banned: (who: Who) => (who === null ? 'Banned by you' : `Banned by ${who}`),
 		open: 'Open',
 		next: 'Up next',
 		playing: 'Playing now',
 		won: (who: Who) => (who === null ? 'You won' : `${who} won`),
+		drawn: 'Draw',
 		byReplay: 'Won by replay',
 		byLast: 'Won by last game',
 		seven: 'The seven',

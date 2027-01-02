@@ -3,13 +3,15 @@ import type { VariantId } from '#lib/rules/types.ts';
 
 const minute = 60_000;
 
-/** First to this many rounds. */
-export const winsNeeded = 2;
+/**
+ * Each player bans this many variants, and every variant left is one round. The first to win `wins` rounds has
+ * won more than half of them, so the two numbers go together: 7 - 2 * bans = 2 * wins - 1.
+ */
+export const formats = { normal: { bans: 2, wins: 2 }, championship: { bans: 1, wins: 3 } } as const;
+export type Format = keyof typeof formats;
+export const formatIds = Object.keys(formats) as Format[];
 
-/** It settles a match that is level, so nobody can pick it. If someone bans it, the server picks another variant at random. */
-export const decider: VariantId = 'chaturanga';
-
-/** A round is one full game. If that is drawn, a replay, and if that is drawn too, one last game. */
+/** A round is one full game, and a draw stands. A match that is level after every variant has a replay, and if that is drawn, one last game. */
 export const gameKinds = ['full', 'replay', 'last'] as const;
 export type GameKind = (typeof gameKinds)[number];
 

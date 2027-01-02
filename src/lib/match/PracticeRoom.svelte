@@ -8,9 +8,11 @@
 	import type { ChallengeText } from '#lib/text/challenge/en.ts';
 	import { number, to, words } from '#lib/text/index.ts';
 	import type { MatchText } from '#lib/text/match/en.ts';
+	import FormatChoice from './FormatChoice.svelte';
 	import HowItGoes from './HowItGoes.svelte';
 	import { Practice } from './practice.svelte.ts';
 	import Ring from './Ring.svelte';
+	import type { Format } from './settings.ts';
 
 	let { text, shared, reminders }: { text: MatchText; shared: ChallengeText; reminders: Record<VariantId, string> } = $props();
 	const t = $derived(words());
@@ -18,6 +20,7 @@
 	let practice: Practice | undefined = $state.raw();
 	let failed = $state(false);
 	let level = $state('0');
+	let format: Format = $state('normal');
 	let closed = false;
 	const view = $derived(practice?.view);
 	const sitting = $derived(practice?.sitting);
@@ -43,7 +46,7 @@
 
 	function start(event: SubmitEvent) {
 		event.preventDefault();
-		practice?.start(Number(level));
+		practice?.start(Number(level), format);
 	}
 
 	const leave = () => (view?.stage === 'over' || confirm(text.practice.confirmLeave)) && practice?.clear();
@@ -71,6 +74,7 @@
 		<form onsubmit={start}>
 			<h1>{text.practice.title}</h1>
 			<p>{text.practice.text}</p>
+			<FormatChoice {text} bind:value={format} />
 			<Choices title={text.practice.level} name="level" columns={5} options={levelsFor('chess').map((_, index) => ({ value: String(index), label: number(index + 1) }))} bind:value={level} />
 			<p>{text.practice.levelNote}</p>
 			<button type="submit" class="action main" aria-disabled={!practice}>{text.practice.start}</button>

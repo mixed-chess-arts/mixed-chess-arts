@@ -5,8 +5,9 @@ import type { Rules } from '#lib/rules/index.ts';
 import type { Text } from '#lib/text/en.ts';
 import type { MatchAnswer, MatchAsk, MatchLook, MatchView } from './protocol.ts';
 import type { Act, Ring } from './ring.ts';
+import type { Format } from './settings.ts';
 
-export const makeMatch = async (name: string, secret: string): Promise<string> => (await call<{ id: string }>('/matches', { name, secret })).id;
+export const makeMatch = async (format: Format, name: string, secret: string): Promise<string> => (await call<{ id: string }>('/matches', { format, name, secret })).id;
 export const lookAtMatch = (id: string): Promise<MatchLook> => call(`/matches/${id}`);
 export const joinMatch = async (id: string, name: string, secret: string): Promise<boolean> => (await call<{ joined: boolean }>(`/matches/${id}/join`, { name, secret })).joined;
 

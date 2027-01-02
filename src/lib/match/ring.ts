@@ -21,9 +21,7 @@ export interface Sitting {
 
 /** What you may ask for. The match fills in which match and game it is about. */
 export type Act =
-	| { type: 'ban'; variant: VariantId }
-	| { type: 'pick'; pick: VariantId; reserve: VariantId }
-	| { type: 'side'; side: Side }
+	| { type: 'ban' | 'pick'; variant: VariantId }
 	| { type: 'ready' | 'claim' | 'again' };
 
 export interface Ring {

@@ -31,7 +31,7 @@
 
 	let box: HTMLElement;
 	/** The button that was pressed goes away with its screen, so send the keyboard to the new heading. */
-	const screen = $derived(found ? ring.game : `${view.match} ${view.stage} ${view.bout} ${view.banning} ${view.picked[view.you]}`);
+	const screen = $derived(found ? ring.game : `${view.match} ${view.stage} ${view.bout} ${view.banning} ${view.picking}`);
 	let last: string | undefined;
 	$effect(() => {
 		// Whatever the page opens on is not a change.

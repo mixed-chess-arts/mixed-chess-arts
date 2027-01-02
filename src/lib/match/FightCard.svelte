@@ -9,7 +9,7 @@
 	import { playable } from '#lib/variants/playable.ts';
 	import { symbols } from '#lib/variants/symbols.ts';
 	import type { MatchView, RoundView } from './protocol.ts';
-	import { decider } from './settings.ts';
+	import { formats } from './settings.ts';
 
 	interface Props {
 		text: MatchText;
@@ -24,40 +24,37 @@
 	const t = $derived(words());
 	const guest = $derived(view.names.guest ?? '');
 	const score = $derived({ host: number(view.score.host), guest: number(view.score.guest) });
-	const picksOf = (seat: Seat) => view.picks && text.card.picks(t.variants[view.picks[seat].pick], t.variants[view.picks[seat].reserve]);
-
-	const whose = ({ pickedBy, reserve }: RoundView) => {
-		if (!pickedBy) return text.card.decider;
-		if (pickedBy === 'both') return text.card.both;
-		return reserve ? text.card.reserve(who(pickedBy)) : text.card.pick(who(pickedBy));
+	const bansOf = (seat: Seat) => {
+		const [one, two] = view.bans[seat].map((variant) => t.variants[variant]);
+		return one && text.card.bans(one, two);
 	};
-	const outcome = ({ winner }: RoundView) => (winner ? text.card.won(who(winner)) : view.stage === 'playing' ? text.card.playing : text.card.next);
+
+	const isDone = ({ bouts }: RoundView) => !!bouts.at(-1)!.result;
+	const outcome = (round: RoundView) => {
+		if (isDone(round)) return round.winner ? text.card.won(who(round.winner)) : text.card.drawn;
+		return view.stage === 'playing' ? text.card.playing : text.card.next;
+	};
 	const how = ({ winner, bouts }: RoundView) => {
 		const { kind } = bouts.at(-1)!;
 		return !winner || kind === 'full' ? '' : kind === 'replay' ? text.card.byReplay : text.card.byLast;
 	};
 	/** An unfinished round of a match that is over is not up next. */
-	const shown = $derived(view.rounds.filter(({ winner, bouts }) => winner || !view.ended || bouts.some(({ result }) => result)));
+	const shown = $derived(view.rounds.filter((round) => !view.ended || round.bouts.some(({ result }) => result)));
 
 	/** What became of each variant. */
 	const fate = (variant: VariantId): string => {
-		for (const seat of ['host', 'guest'] as const) if (view.bans[seat] === variant) return text.card.banned(who(seat));
-		if (variant === decider || view.rounds.some((round) => !round.pickedBy && round.variant === variant)) return text.card.decider;
-		const { picks } = view;
-		if (!picks) return text.card.open;
-		if (picks.host.pick === variant && picks.guest.pick === variant) return text.card.both;
-		for (const seat of ['host', 'guest'] as const) if (picks[seat].pick === variant) return text.card.pick(who(seat));
-		for (const seat of ['host', 'guest'] as const) if (picks[seat].reserve === variant) return text.card.reserve(who(seat));
-		return text.card.open;
+		for (const seat of ['host', 'guest'] as const) if (view.bans[seat].includes(variant)) return text.card.banned(who(seat));
+		const round = view.rounds.findIndex((each) => each.variant === variant);
+		return round < 0 ? text.card.open : text.round(number(round + 1));
 	};
-	const isBanned = (variant: VariantId) => view.bans.host === variant || view.bans.guest === variant;
+	const isBanned = (variant: VariantId) => view.bans.host.includes(variant) || view.bans.guest.includes(variant);
 </script>
 
 {#snippet corner(seat: Seat, name: string)}
 	<div class={['half', seat]}>
 		<div class="who">
 			<p class="name" translate="no">{name}</p>
-			{#if picksOf(seat)}<p class="picks">{picksOf(seat)}</p>{/if}
+			{#if bansOf(seat)}<p class="bans">{bansOf(seat)}</p>{/if}
 		</div>
 		<p class="score" aria-hidden="true">{score[seat]}</p>
 	</div>
@@ -74,13 +71,13 @@
 	<div class="now">{@render children?.()}</div>
 	<div class="facts">
 		{#if shown.length}
-			<h2>{text.card.firstTo(number(view.needed))}</h2>
+			<h2>{text.card.firstTo(number(formats[view.format].wins))}</h2>
 			<ol>
 				{#each shown as round, index (index)}
-					<li class={{ live: !round.winner && !view.ended }}>
+					<li class={{ live: !isDone(round) && !view.ended }}>
 						<div class="round">
 							<h3 class="with-symbol"><img src={symbols[round.variant]} alt="" width="100" height="100" />{t.variants[round.variant]}</h3>
-							<p>{whose(round)}</p>
+							<p>{round.pickedBy ? text.card.pick(who(round.pickedBy)) : text.tie}</p>
 						</div>
 						<p class="outcome"><strong>{outcome(round)}</strong>{#if how(round)}<br />{how(round)}{/if}</p>
 						{#if round.bouts.some(({ record }) => record)}
@@ -150,7 +147,7 @@
 		overflow-wrap: anywhere;
 	}
 
-	.picks {
+	.bans {
 		margin-top: 8px;
 		font-size: 15px;
 		line-height: 1.35;
@@ -265,7 +262,7 @@
 			order: -1;
 		}
 
-		.picks {
+		.bans {
 			font-size: 17px;
 		}
 

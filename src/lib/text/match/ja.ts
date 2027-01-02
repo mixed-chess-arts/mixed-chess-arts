@@ -5,8 +5,14 @@ const sideName: Record<Side, string> = { white: '白', black: '黒' };
 
 const text: MatchText = {
 	title: 'MCAマッチ',
-	description: '2人で最大3ラウンド。毎回ちがう種目で戦います。',
-	intro: '2人で最大3ラウンド。毎回ちがう種目で戦い、先に2勝した人の勝ちです。',
+	description: '2人で、毎回ちがう種目で戦います。',
+	intro: '2人で交互に種目を禁止し、残った種目で戦います。',
+	tie: 'タイブレーク',
+	formats: {
+		title: 'マッチの種類',
+		normal: { name: '通常', note: '1人2つずつ種目を禁止します。最大3ラウンドで、先に2勝した人の勝ちです。' },
+		championship: { name: 'タイトル戦', note: '1人1つずつ種目を禁止します。最大5ラウンドで、先に3勝した人の勝ちです。' }
+	},
 	loading: 'マッチを探しています。',
 	failed: '対局サーバーから返事がありません。接続を確認して、もう一度お試しください。',
 	round: (round) => `第${round}ラウンド`,
@@ -14,12 +20,12 @@ const text: MatchText = {
 	how: {
 		title: 'マッチの流れ',
 		steps: [
-			{ title: '禁止', text: 'コイントスで先に選ぶ人を決め、1人1つずつ種目を外します。' },
-			{ title: 'ひそかに選ぶ', text: '種目を1つと、予備を1つ選びます。2人の選択は同時に公開されます。' },
-			{ title: '対戦', text: 'それぞれが選んだ種目で1ラウンドずつ。その種目を選ばなかった人が白か黒を決めます。' },
-			{ title: '決着', text: '1勝1敗なら、チャトランガ1局で決めます。チャトランガが外されていれば、別の種目をランダムに選びます。' }
+			{ title: '禁止', text: 'コイントスで先に禁止する人を決め、交互に禁止します。' },
+			{ title: '選択', text: '後に禁止した人が第1ラウンドの種目を選び、もう1人が先に指します。' },
+			{ title: '続き', text: '負けた人が次の種目を選び、先に指します。引き分けなら、同じ人がもう一度選びます。' },
+			{ title: '勝利', text: '先に2勝、タイトル戦では3勝した人の勝ちです。最後に同点なら、短い対局で決めます。' }
 		],
-		time: '持ち時間は各10分、1手ごとに5秒加わります。引き分けは短い時間で指し直すので、どのラウンドにも勝者がいます。'
+		time: '持ち時間は各10分、1手ごとに5秒加わります。'
 	},
 
 	practice: {
@@ -67,26 +73,20 @@ const text: MatchText = {
 	},
 
 	pick: {
-		title: 'ひそかに選ぶ',
-		note: (name) => `2人とも選び終わるまで、${name}には何も見えません。`,
-		pick: 'あなたの選択',
-		reserve: 'あなたの予備',
-		reserveNote: '2人が同じ種目を選び、あなたがそのラウンドに負けたときだけ使います。',
-		lock: '決定',
-		locked: '選択を決定しました',
-		has: (name) => `${name}は選び終わりました。`,
-		hasNot: (name) => `${name}はまだ選んでいます。`
+		title: '次の種目を選ぶ',
+		first: (name) => `後に禁止したので、あなたが選びます。先に指すのは${name}です。`,
+		lost: '前のラウンドに負けたので、あなたが選び、先に指します。',
+		again: '引き分けだったので、もう一度あなたが選び、先に指します。',
+		button: (variant) => `${variant}で対戦`,
+		waiting: (name) => `${name}が次の種目を選んでいます`
 	},
 
 	corner: {
-		side: '白か黒を選ぶ',
-		sideNote: '先に動くのは白です。時間内に選ばなければ、コイントスで決まります。',
-		theyChoose: (name) => `${name}が白か黒を選んでいます。`,
 		youPlay: (side) => `あなたは${sideName[side]}です。`,
-		random: (decider) => `${decider}が外されたため、この種目がランダムに選ばれました。`,
+		only: '残っている種目はこれだけです。',
 		tossed: (side) => `コイントスの結果、あなたは${sideName[side]}です。`,
-		replay: '引き分けでした。白と黒を入れかえ、短い時間で指し直します。',
-		last: 'また引き分けなので、最後の1局でこのラウンドを決めます。白は勝つしかなく、引き分けは黒の勝ちになります。',
+		replay: '同点なので、最後の種目を白と黒を入れかえ、短い時間でもう一度指します。',
+		last: 'また引き分けなので、最後の1局でマッチを決めます。白は勝つしかなく、引き分けは黒の勝ちになります。',
 		lastTime: (white, black, seconds) => `白は${white}分、黒は${black}分。1手ごとに${seconds}秒加わります。`,
 		startsIn: (time) => `あと${time}で始まります。2人とも準備ができれば、すぐに始まります。`,
 		ready: '準備OK',
@@ -99,7 +99,7 @@ const text: MatchText = {
 		last: '最後の1局。白は勝つしかなく、引き分けは黒の勝ちになります。',
 		confirmResign: '投了しますか？ このラウンドは負けになります。',
 		theirMove: (name) => `${name}の番です。`,
-		drawCounts: (side) => `引き分けなので、このラウンドは${sideName[side]}の勝ちです。`,
+		drawCounts: (side) => `引き分けなので、マッチは${sideName[side]}の勝ちです。`,
 		onward: '続ける'
 	},
 
@@ -107,16 +107,14 @@ const text: MatchText = {
 		against: (one, two) => `${one} 対 ${two}`,
 		score: (one, a, two, b) => `${one} ${a}、${two} ${b}`,
 		firstTo: (wins) => `${wins}勝先取`,
-		picks: (pick, reserve) => `${pick}、予備は${reserve}`,
+		bans: (one, two) => (two ? `禁止：${one}、${two}` : `禁止：${one}`),
 		pick: (who) => (who === null ? 'あなたの選択' : `${who}の選択`),
-		reserve: (who) => (who === null ? 'あなたの予備' : `${who}の予備`),
-		both: '2人とも選択',
-		decider: '決着の1局',
 		banned: (who) => (who === null ? 'あなたが禁止' : `${who}が禁止`),
 		open: '選択可',
 		next: '次の対局',
 		playing: '対局中',
 		won: (who) => (who === null ? 'あなたの勝ち' : `${who}の勝ち`),
+		drawn: '引き分け',
 		byReplay: '指し直しで決着',
 		byLast: '最後の1局で決着',
 		seven: '7つの種目',

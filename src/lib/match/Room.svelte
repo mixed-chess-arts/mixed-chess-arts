@@ -98,7 +98,7 @@
 	const waiting = $derived.by(() => {
 		if (!view || !them) return false;
 		if (view.stage === 'ban') return view.banning === them;
-		if (view.stage === 'pick') return !view.picked[them];
+		if (view.stage === 'pick') return view.picking === them;
 		const game = online?.sitting?.view;
 		if (view.stage !== 'playing' || !game || game.result || game.clock?.running) return false;
 		return (game.choosing ?? online?.sitting?.now?.turn) === otherSide(game.you);
@@ -110,10 +110,10 @@
 		const side = (seat: 'host' | 'guest') => ({
 			name: view.names[seat] ?? '',
 			score: number(view.score[seat]),
-			picks: view.picks ? text.card.picks(t.variants[view.picks[seat].pick], t.variants[view.picks[seat].reserve]) : ''
+			bans: text.card.bans(t.variants[view.bans[seat][0]], t.variants[view.bans[seat][1]])
 		});
 		try {
-			const rounds = view.rounds.filter(({ winner }) => winner).map(({ variant, winner }) => `${t.variants[variant]}: ${text.card.won(view.names[winner!])}`);
+			const rounds = view.rounds.filter(({ bouts }) => bouts.at(-1)!.result).map(({ variant, pickedBy, winner }) => `${pickedBy ? t.variants[variant] : text.tie}: ${winner ? text.card.won(view.names[winner]) : text.card.drawn}`);
 			const picture = await drawCard({ host: side('host'), guest: side('guest'), rounds, title: text.title, site: t.siteName, logo });
 			const link = document.createElement('a');
 			link.href = URL.createObjectURL(picture);
@@ -154,7 +154,7 @@
 	<div class="page"><Message {...text[online.ended]}>{#if online.ended === 'gone'}{@render startOwn()}{/if}</Message></div>
 {:else if online && view}
 	{#if view.stage === 'waiting'}
-		<div class="page"><SendLink text={sendWords} variantName={text.title} terms={text.intro} /></div>
+		<div class="page"><SendLink text={sendWords} variantName={text.title} terms={text.formats[view.format].note} /></div>
 	{:else}
 		{#if !online.online}<p class="offline" role="status">{shared.offline}</p>{/if}
 		<Ring {text} {shared} {reminders} {view} {notice} {after} ring={online} />
@@ -167,7 +167,7 @@
 	<div class="page">
 		<form class="invite" onsubmit={play}>
 			<h1>{text.invite.title(look.host)}</h1>
-			<p>{text.intro}</p>
+			<p>{text.formats[look.format].note}</p>
 			<NameBox {text} {problem} bind:value={name} />
 			<button type="submit" class="action main" aria-disabled={busy}>{text.invite.play}</button>
 		</form>

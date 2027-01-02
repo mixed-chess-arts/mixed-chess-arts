@@ -3,9 +3,10 @@ import {
 } from '../../src/lib/challenge/protocol.ts';
 import type { GameReport } from '../../src/lib/challenge/event.ts';
 import {
-	ask, began, claim, deletedAt, dueAt, gameFor, gameOver, isDue, join, look, newMatch, otherSeat, seatOf, settle, settleSides, stageOf, viewFor, type Chance, type Match
+	ask, began, claim, deletedAt, dueAt, gameFor, gameOver, isDue, join, look, newMatch, otherSeat, seatOf, settle, stageOf, viewFor, type Chance, type Match
 } from '../../src/lib/match/match.ts';
-import { readEntry, readMatchAsk, type MatchAnswer, type MatchLook } from '../../src/lib/match/protocol.ts';
+import { readEntry, readMatchAsk, readNewMatch, type MatchAnswer, type MatchLook } from '../../src/lib/match/protocol.ts';
+import type { Format } from '../../src/lib/match/settings.ts';
 import { newPerson } from '../../src/lib/players/person.ts';
 import { EventKeeper } from './event.ts';
 import { scramble } from './room.ts';
@@ -46,10 +47,10 @@ export class MatchRoom extends EventKeeper {
 		ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(ping, pong));
 	}
 
-	async create(id: string, name: string, secret: string): Promise<void> {
+	async create(id: string, name: string, secret: string, format: Format): Promise<void> {
 		this.ctx.storage.kv.put('id', id);
 		this.#left('host'); // until their page connects
-		await this.#save(newMatch(newPerson(name)!, await scramble(secret), Date.now()));
+		await this.#save(newMatch(format, newPerson(name)!, await scramble(secret), Date.now()));
 	}
 
 	look(): MatchLook {
@@ -157,12 +158,10 @@ export class MatchRoom extends EventKeeper {
 
 	/** Makes the next game once both are ready or the break is over. */
 	async #startIfDue(): Promise<void> {
-		const before = this.#load();
-		if (this.#making || !before || !isDue(before, Date.now())) return;
+		const match = this.#load();
+		if (this.#making || !match || !isDue(match, Date.now())) return;
 		this.#making = true;
 		try {
-			const match = settleSides(before, chance);
-			if (match !== before) this.ctx.storage.kv.put('match', match);
 			const game = await this.startGame(gameFor(match, this.ctx.storage.kv.get<string>('id')!));
 			const now = this.#load();
 			// Nothing else can end a break, but if it did, the new game is never used and deletes itself.
@@ -265,12 +264,12 @@ export async function answerMatch(
 ): Promise<Response> {
 	const room = (name: string) => env.MATCHES.get(env.MATCHES.idFromName(name));
 	if (route === 'POST new') {
-		const entry = readEntry(await body());
+		const entry = readNewMatch(await body());
 		if (!entry) return reply(400, {});
 		const { success } = await env.NEW_GAMES.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'unknown' });
 		if (!success) return reply(429, {});
 		const made = randomText(16);
-		await room(made).create(made, entry.name, entry.secret);
+		await room(made).create(made, entry.name, entry.secret, entry.format);
 		return reply(201, { id: made });
 	}
 	if (id === undefined || !isGameId(id)) return reply(404, {});

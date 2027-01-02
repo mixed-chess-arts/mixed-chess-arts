@@ -78,7 +78,7 @@
 <GameScreen {variant} now={sitting.now} {result} orientation={you} {headline} quiet={computer?.preparing} bind:statusBox onmove={(uci) => sitting.play(uci)}>
 	{#snippet intro()}
 		<h1 class="with-symbol" tabindex="-1"><img src={symbols[variant]} alt="" width="100" height="100" />{t.variants[variant]}</h1>
-		<p>{text.round(number(found.number))}{#if kind === 'replay'}<span aria-hidden="true">{' · '}</span>{text.game.replay}{/if}<br />{shared.invite.youPlay(you)}</p>
+		<p>{found.round.pickedBy ? text.round(number(found.number)) : text.tie}{#if kind === 'replay'}<span aria-hidden="true">{' · '}</span>{text.game.replay}{/if}<br />{shared.invite.youPlay(you)}</p>
 		{#if kind === 'last'}<p><strong>{text.game.last}</strong></p>{/if}
 		<div class="clocks">
 			{@render clock(otherSide(you), names.them)}

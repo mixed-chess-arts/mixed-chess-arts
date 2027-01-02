@@ -4,8 +4,8 @@ import { wrap } from '#lib/analysis/picture.ts';
 export const cardSize = { width: 1200, height: 630 };
 
 export interface CardWords {
-	host: { name: string; score: string; picks: string };
-	guest: { name: string; score: string; picks: string };
+	host: { name: string; score: string; bans: string };
+	guest: { name: string; score: string; bans: string };
 	/** One line for each round, such as "Xiangqi: Tom won". */
 	rounds: string[];
 	title: string;
@@ -52,15 +52,17 @@ export async function drawCard(words: CardWords): Promise<Blob> {
 		// A name with no spaces can still be too wide at the smallest size, so break it anywhere.
 		wrap(who.name, fits).slice(0, 2).forEach((line, index) => pen.fillText(line, x, 50 + size + index * size * 1.1, room));
 		use(24, 500, false);
-		wrap(who.picks, (line) => pen.measureText(line).width <= room).slice(0, 2).forEach((line, index) => pen.fillText(line, x, 250 + index * 32, room));
+		wrap(who.bans, (line) => pen.measureText(line).width <= room).slice(0, 2).forEach((line, index) => pen.fillText(line, x, 250 + index * 32, room));
 		use(110, 700);
 		pen.fillText(who.score, x, split - 24);
 	}
 
 	pen.fillStyle = '#000';
 	pen.textAlign = 'left';
-	use(28, 600, false);
-	words.rounds.slice(0, 3).forEach((line, index) => pen.fillText(line, 50, 455 + index * 42, 680));
+	// A championship can have six: five rounds and a tie-break.
+	const [size, step] = words.rounds.length > 3 ? [22, 30] : [28, 42];
+	use(size, 600, false);
+	words.rounds.slice(0, 6).forEach((line, index) => pen.fillText(line, 50, 445 + index * step, 680));
 
 	const logo = new Image();
 	logo.src = words.logo;

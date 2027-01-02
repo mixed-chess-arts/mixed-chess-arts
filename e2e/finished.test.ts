@@ -20,6 +20,8 @@ test('a game on one screen is counted once, even if the last move is taken back'
 	const finished = await finishedIn(page);
 	page.on('dialog', (dialog) => dialog.accept());
 	await page.goto('/play/atomic/friend');
+	// Without this, the first move would be compared with a page that has no board yet.
+	await expect(page.locator('[data-square]')).toHaveCount(64);
 	const knight = { variant: 'atomic', result: { winner: 'white', reason: 'king-exploded' }, you: null, from: 'friend' };
 	await press(page, 'g1f3 a7a6 f3g5 a6a5');
 	await page.waitForTimeout(200);

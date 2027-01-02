@@ -1,7 +1,7 @@
 /**
  * The only part of the site that keeps things in the browser. A browser may refuse, or have no room
  * left. Then the newest value is kept in memory, so it still holds until the visitor leaves the page.
- * Anything new kept here has to be in the privacy policy too: see legal.ts.
+ * Anything new kept here has to be in the privacy policy too: see text/privacy/.
  */
 const unsaved = new Map<string, string | null>();
 

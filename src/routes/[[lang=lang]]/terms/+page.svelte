@@ -6,4 +6,4 @@
 	const text = $derived(words().legal.terms);
 </script>
 
-<LegalPage title={text.title} description={text.description} legal={terms} />
+<LegalPage title={text.title} description={text.description} legal={terms} englishOnly />

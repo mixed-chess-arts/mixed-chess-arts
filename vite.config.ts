@@ -60,17 +60,27 @@ const redirects: Connect.NextHandleFunction = (request, _response, next) => {
 	next();
 };
 
-/** Where challenge games are played. To use your own copy: `GAME_SERVER=http://localhost:8781 npm run dev -- --port 5181`. */
-const gameServer = process.env.GAME_SERVER ?? 'https://mca-games.mca-federation.workers.dev';
+/** Cloudflare says which branch it is building. Anything that isn't surely a preview counts as the live site. */
+const isPreview = !!process.env.WORKERS_CI_BRANCH && process.env.WORKERS_CI_BRANCH !== 'main';
+/** Previews, the dev server and the browser tests have every feature on. See src/lib/site/switches.ts. */
+const allOn = (serving: boolean) => serving || isPreview || !!process.env.TEST_LANGUAGE;
 
-export default defineConfig({
+/** Where challenge games are played. Previews have a server of their own. To use your own copy: `GAME_SERVER=http://localhost:8781 npm run dev -- --port 5181`. */
+const gameServer = process.env.GAME_SERVER ?? `https://mca-games${isPreview ? '-preview' : ''}.mca-federation.workers.dev`;
+
+export default defineConfig(({ command }) => ({
 	// Builds the made-up language in src/lib/text/fake.ts too. playwright.config.ts turns it on.
-	define: { __TEST_LANGUAGE__: JSON.stringify(!!process.env.TEST_LANGUAGE), __GAME_SERVER__: JSON.stringify(gameServer) },
+	define: {
+		__TEST_LANGUAGE__: JSON.stringify(!!process.env.TEST_LANGUAGE),
+		__ALL_ON__: JSON.stringify(allOn(command === 'serve')),
+		__GAME_SERVER__: JSON.stringify(gameServer)
+	},
 	// puzzles/ sits outside src because other tools read it too.
 	server: { fs: { allow: ['puzzles'] } },
 	// Otherwise the dev server may keep an old copy, from before scripts/patch-ffish.mjs changed it.
 	optimizeDeps: { exclude: ['ffish-es6'] },
 	plugins: [
+		quietPuzzles,
 		{
 			name: 'engine-headers',
 			configureServer: (server) => void server.middlewares.use(headers),
@@ -80,7 +90,6 @@ export default defineConfig({
 			compilerOptions: {
 				// Runes ($state, $props and so on) are Svelte 5's way to declare reactive values.
 				runes: ({ filename }) =>
-		quietPuzzles,
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 			// What a page may load. The videos come from YouTube.
@@ -109,4 +118,4 @@ export default defineConfig({
 		include: ['src/**/*.test.ts', 'scripts/**/*.test.ts', 'videos/*.test.ts'],
 		environment: 'node'
 	}
-});
+}));

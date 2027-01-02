@@ -37,7 +37,7 @@
 			<li>
 				<div class="row">
 					<strong>{place === undefined ? '' : number(place + 1)}</strong>
-					<span class="name">{person.name}</span>
+					<span class="name" translate="no">{person.name}</span>
 					{#each tags(person) as tag (tag)}<span class="tag">{tag}</span>{/each}
 					<!-- In one tap, because a rude name is on the big screen straight away. -->
 					<button type="button" class="action small" onclick={() => live.ask({ type: 'hide', person: person.id, on: !person.hidden })}>{person.hidden ? text.host.show : text.host.hide}</button>

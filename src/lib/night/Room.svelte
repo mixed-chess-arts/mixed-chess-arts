@@ -117,8 +117,8 @@
 	<Player {text} {challenge} {live} view={live.view} {secret} />
 {:else if look?.state === 'open'}
 	<div class="night">
-		<h1>{look.name}</h1>
-		<p>{when}{look.place ? `. ${look.place}` : ''}</p>
+		<h1 translate="no">{look.name}</h1>
+		<p>{when}{#if look.place}. <span translate="no">{look.place}</span>{/if}</p>
 		{#if look.featured}<p><strong>{text.join.featured(t.variants[look.featured])}</strong></p>{/if}
 		<form onsubmit={join}>
 			<label class="field">{text.join.name}<input type="text" bind:value={name} autocomplete="nickname" maxlength="40" required aria-describedby="name-help" /></label>

@@ -108,7 +108,7 @@
 	{/key}
 {:else}
 	<div class="night">
-		<h1>{view.details.name}</h1>
+		<h1 translate="no">{view.details.name}</h1>
 		{#if !live.online}<p role="alert">{text.offline}</p>{/if}
 
 		<div class={['box', { now: !!bout }]}>

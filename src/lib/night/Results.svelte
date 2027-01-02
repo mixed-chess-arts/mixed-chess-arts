@@ -38,8 +38,8 @@
 </script>
 
 <div class="night">
-	<h1>{results.name}</h1>
-	<p>{day}{results.place ? `. ${results.place}` : ''}</p>
+	<h1 translate="no">{results.name}</h1>
+	<p>{day}{#if results.place}. <span translate="no">{results.place}</span>{/if}</p>
 
 	{#if !results.list.length}
 		<p>{text.results.none}</p>
@@ -57,7 +57,7 @@
 				<thead><tr>{#each ['player', 'wins', 'games', 'variants', 'reign'] as const as column (column)}<th scope="col">{text.results[column]}</th>{/each}</tr></thead>
 				<tbody>
 					{#each results.players as row (row.id)}
-						<tr><th scope="row">{name(row.id)}</th>{#each [row.wins, row.games, row.variants, row.defences] as value, index (index)}<td>{number(value)}</td>{/each}</tr>
+						<tr><th scope="row" translate={row.name === null ? undefined : 'no'}>{name(row.id)}</th>{#each [row.wins, row.games, row.variants, row.defences] as value, index (index)}<td>{number(value)}</td>{/each}</tr>
 					{/each}
 				</tbody>
 			</table>

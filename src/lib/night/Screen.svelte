@@ -46,8 +46,8 @@
 	});
 
 	const name = (person: Named) => person.name ?? text.guest;
-	/** More than this would be too small to read. */
-	const mostWaiting = 8;
+	/** More than this would push the QR code off a TV. */
+	const mostWaiting = 5;
 	const waiting = $derived(view?.queue.filter(({ out }) => !out) ?? []);
 
 	/** What is on each throne. A game that just ended stays until the next one is called, so people can see how. */
@@ -91,7 +91,7 @@
 		<p role="status">{live?.ended ? text[live.ended].title : live && !live.online ? text.offline : text.loading}</p>
 	{:else}
 		<header>
-			<h1>{view.details.name}</h1>
+			<h1 translate="no">{view.details.name}</h1>
 			{#if !live.online}<p>{text.offline}</p>{/if}
 			{#if view.best}<p>{text.longest}: <strong>{text.reign(name(view.best), number(view.best.defences))}</strong></p>{/if}
 		</header>

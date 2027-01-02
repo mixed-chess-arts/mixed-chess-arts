@@ -86,7 +86,7 @@
 		<h1>{text.host.title}</h1>
 		<p role="status">{live && !live.online ? text.offline : text.loading}</p>
 	{:else}
-		<h1>{view.details.name}</h1>
+		<h1 translate="no">{view.details.name}</h1>
 		<div aria-live="polite">
 			{#if !live.online}<p><strong>{text.offline}</strong></p>{/if}
 			{#if live.refused}<p><strong>{text.host.refused[live.refused]}</strong></p>{/if}

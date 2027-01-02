@@ -29,6 +29,7 @@
 		<!-- Play pages need a full load, so that they arrive with the engine's headers. -->
 		<a class="action main" href={to(`/play/${variant}`)} data-sveltekit-reload>{t.rulesPage.playComputer}</a>
 		<a class="action" href={to(`/play/${variant}/friend`)} data-sveltekit-reload>{t.rulesPage.playFriend}</a>
+		<a class="action" href="{to('/g/new')}?variant={variant}">{t.nav.friend}</a>
 	</div>
 {/snippet}
 

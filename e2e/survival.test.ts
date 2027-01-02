@@ -139,6 +139,27 @@ test('a loss ends the run, even if you reload, and the result can be shared', as
 	await expect(page.getByRole('radio', { name: /Relaxed/ })).toBeChecked();
 });
 
+test('says so when the result can’t be copied', async ({ page }) => {
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, 'share', { value: undefined });
+		Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new DOMException('No', 'NotAllowedError')) } });
+	});
+	await open(page, run(undefined, { ended: true }));
+	await button(page, 'Share').tap();
+	await expect(status(page)).toHaveText('Your browser did not allow copying.');
+});
+
+test('the rules open beside the game, which waits', async ({ page, context }) => {
+	await open(page, run({ variant: 'chess', moves: 'e2e4 e7e5', left: 200_000 }));
+	await expect(heading(page)).toHaveText('Western chess');
+	const opened = context.waitForEvent('page');
+	await page.getByRole('link', { name: 'How Western chess works' }).tap();
+	await expect((await opened).getByRole('heading', { level: 1 })).toHaveText('Western chess');
+	await expect(page).toHaveURL('/survival');
+	await press(page, 'g1 f3');
+	await expect(square(page, 'f3')).toHaveAccessibleName(/white knight/);
+});
+
 test('the game that beat you opens on the analysis board, and the result is still there afterwards', async ({ page }) => {
 	await open(page, run(losing));
 	await press(page, 'h1 g1');

@@ -8,7 +8,9 @@
 	import { catchUpLang } from '#lib/text/choose.ts';
 	import { languages, langOf, withoutLang } from '#lib/text/languages.ts';
 	import { words } from '#lib/text/index.ts';
+	import { watchGames } from '#lib/seven/seven.svelte.ts';
 	import { usesEngine } from '#lib/site/links.ts';
+	import { isOn } from '#lib/site/switches.ts';
 	import Footer from '#lib/site/Footer.svelte';
 	import Header from '#lib/site/Header.svelte';
 	import type { LayoutProps } from './$types';
@@ -22,6 +24,7 @@
 
 	onMount(recallStyles);
 	onMount(catchUpLang);
+	onMount(() => (isOn('seven') ? watchGames() : undefined));
 
 	// Each page is built with the right language. This is for 404.html, which serves every language.
 	$effect(() => {

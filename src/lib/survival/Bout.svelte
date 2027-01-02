@@ -1,6 +1,7 @@
 <!-- One game of a run, on the shared game screen, with your time above the board. -->
 <script lang="ts">
 	import StyleSwitch from '#lib/board/StyleSwitch.svelte';
+	import AfterGame from '#lib/seven/AfterGame.svelte';
 	import { clockText } from '#lib/games/clock.ts';
 	import GameScreen from '#lib/play/GameScreen.svelte';
 	import { number, to, words } from '#lib/text/index.ts';
@@ -69,6 +70,7 @@
 				<button type="button" class="action" aria-disabled={!now} onclick={() => now && resign()}>{text.resign}</button>
 			{/if}
 		</div>
+		<AfterGame shown={!!result} />
 	{/snippet}
 	<p class="reminder">{text.reminders[variant]}</p>
 	<a href={to(`/${variant}`)} target="_blank">{t.rules[variant].how}</a>

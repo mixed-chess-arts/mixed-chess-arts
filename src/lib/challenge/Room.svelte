@@ -24,7 +24,8 @@
 	let busy = $state(false);
 	let closed = false;
 
-	const timeName = (time: Time) => {
+	const timeName = (time: Time | null) => {
+		if (!time) return ''; // only in a night or a match, which have pages of their own
 		const length = times[time];
 		return length ? text.time(number(length[0]), number(length[1])) : text.noClock;
 	};

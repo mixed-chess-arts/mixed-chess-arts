@@ -8,6 +8,8 @@
  */
 import { isGameId, longestMessage, randomText, readNewGame, readSecret } from '../../src/lib/challenge/protocol.ts';
 
+export { MatchRoom } from './match.ts';
+export { NightRoom } from './night.ts';
 export { GameRoom } from './room.ts';
 
 /** Nothing here is a page, so a browser should never show it as one. */
@@ -24,7 +26,7 @@ export default {
 	async fetch(request, env): Promise<Response> {
 		// Browsers always say which site is asking, and a page can't change it.
 		const site = request.headers.get('Origin');
-		if (!site || !env.SITES.split(' ').includes(site)) return new Response('This is only for the Mixed Chess Arts site.', { status: 403, headers: safe });
+		if (!site || !env.SITES.split(' ').some((ours) => isSite(ours, site))) return new Response('This is only for the Mixed Chess Arts site.', { status: 403, headers: safe });
 		const headers = { ...safe, 'Access-Control-Allow-Origin': site };
 		const reply = (status: number, body: object) => Response.json(body, { status, headers });
 
@@ -59,6 +61,13 @@ export default {
 		return reply(404, {});
 	}
 } satisfies ExportedHandler<Env>;
+
+/** Each preview has its own address, so the preview server's list has a `*`, which stands for one part of a name. */
+function isSite(ours: string, site: string): boolean {
+	const [start, end] = ours.split('*');
+	if (end === undefined) return site === ours;
+	return site.startsWith(start) && site.endsWith(end) && /^[a-z0-9-]+$/.test(site.slice(start.length, -end.length));
+}
 
 const room = (env: Env, id: string) => env.GAMES.get(env.GAMES.idFromName(id));
 

@@ -21,7 +21,8 @@ export type Look =
 /** The game as one player sees it. The server sends all of it after every change. */
 export interface View {
 	variant: VariantId;
-	time: Time;
+	/** Null in a night or a match, which choose a clock of their own. */
+	time: Time | null;
 	you: Side;
 	/** Nobody has taken the other seat yet. */
 	waiting: boolean;
@@ -34,6 +35,12 @@ export interface View {
 	moves: string[];
 	clock: Clock | null;
 	result: Result | null;
+	/** What the game belongs to. Left out in a challenge game. */
+	event?: 'night' | 'match';
+	/** Only in a night or a match. */
+	names?: Record<Side, string>;
+	/** Draw odds: a draw counts as a win for this side. */
+	drawWins?: Side;
 	/** Someone wants to play again. */
 	offer: { by: 'you' | 'them'; variant: VariantId } | null;
 	/** Whether the other player's page is connected. */

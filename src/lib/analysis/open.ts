@@ -1,5 +1,5 @@
 /** Opening a game to look through: from a link, or from something pasted. */
-import { openRecord, readRecord, RecordError, writeRecord, type GameRecord } from '#lib/games/record.ts';
+import { isOnline, openRecord, readRecord, RecordError, writeRecord, type GameRecord } from '#lib/games/record.ts';
 import type { Game, Result, Rules, Side, VariantId } from '#lib/rules/index.ts';
 import { matchMove } from './names.ts';
 
@@ -50,7 +50,7 @@ export function readLink(hash: string): GameRecord {
 
 /** Plays a saved game through. Refuses one that is still going on between two people in different places. */
 export function openGame(rules: Rules, record: GameRecord): Game {
-	if (record.from === 'challenge' && !record.result) throw new OpenError({ kind: 'playing' });
+	if (isOnline(record.from) && !record.result) throw new OpenError({ kind: 'playing' });
 	try {
 		return openRecord(rules, record);
 	} catch (error) {

@@ -12,9 +12,11 @@ import { variantIds, type Ending, type Result, type Side, type VariantId } from 
 /** Goes up when the shape of the text changes. `readRecord` must still read every older one. */
 const version = 1;
 
-const sources = ['computer', 'friend', 'challenge', 'survival', 'analysis'] as const;
-/** Which part of the site it was played in. Analysis refuses a challenge game that has no result yet. */
+const sources = ['computer', 'friend', 'challenge', 'night', 'match', 'survival', 'analysis'] as const;
+/** Which part of the site it was played in. Analysis refuses a game against someone else that has no result yet. */
 export type Source = (typeof sources)[number];
+/** Played through our game server, so looking at one in analysis before it ends would be cheating. */
+export const isOnline = (from: Source): boolean => from === 'challenge' || from === 'night' || from === 'match';
 
 /** The level is whatever number the part of the site it came from uses. */
 export type Player = { kind: 'person' } | { kind: 'computer'; level: number };

@@ -2,7 +2,9 @@ import { DurableObject } from 'cloudflare:workers';
 import {
 	isSecret, longestMessage, ping, pong, protocolName, readAsk, silentAfter, type Answer, type Look, type NewGame, type Refusal, type Seat
 } from '../../src/lib/challenge/protocol.ts';
-import { ask, deletedAt, dueAt, join, look, newTable, seatOf, sentAt, settle, viewFor, type Table } from '../../src/lib/challenge/table.ts';
+import type { EventGame } from '../../src/lib/challenge/event.ts';
+import { ask, deletedAt, dueAt, heard, join, look, newEventTable, newTable, notHeard, reportOf, seatOf, sentAt, settle, viewFor, type Table } from '../../src/lib/challenge/table.ts';
+import { keeperOf } from './event.ts';
 import { loadRules } from './ffish.ts';
 
 /** Kept with each connection while Cloudflare puts this object to sleep. */
@@ -25,6 +27,9 @@ export class GameRoom extends DurableObject<Env> {
 	/** Set here, and lost in a sleep, which is fine: someone sending too much never lets it sleep. */
 	readonly #busy = new Map<WebSocket, { from: number; count: number }>();
 
+	/** While a result is on its way to its night or match. */
+	#reporting = false;
+
 	constructor(ctx: DurableObjectState, env: Env) {
 		super(ctx, env);
 		// Answers pings without waking up.
@@ -33,6 +38,12 @@ export class GameRoom extends DurableObject<Env> {
 
 	async create(details: NewGame): Promise<void> {
 		await this.#save(newTable({ ...details, secret: await scramble(details.secret) }, Date.now()));
+	}
+
+	/** For a night or a match. The page can't ask for this. */
+	async createForEvent(details: EventGame, id: string): Promise<void> {
+		if (details.start !== undefined) (await loadRules()).newGame(details.variant, details.start).dispose(); // fails if it is not valid
+		await this.#save(newEventTable(details, id, Date.now()));
 	}
 
 	look(): Look {
@@ -70,6 +81,7 @@ export class GameRoom extends DurableObject<Env> {
 		const settled = settle(table, Date.now());
 		if (settled !== table) await this.#save(settled);
 		this.#tellAll(settled);
+		if (settled !== table) this.ctx.waitUntil(this.#report());
 		return new Response(null, { status: 101, webSocket: client, headers: { 'Sec-WebSocket-Protocol': protocolName } });
 	}
 
@@ -91,6 +103,7 @@ export class GameRoom extends DurableObject<Env> {
 		const after = wish.type === 'move' ? sentAt(answered, Date.now()) : answered;
 		await this.#save(after);
 		this.#tellAll(after, socket, refused);
+		if (after.result) this.ctx.waitUntil(this.#report());
 	}
 
 	override webSocketClose(socket: WebSocket): void {
@@ -101,7 +114,7 @@ export class GameRoom extends DurableObject<Env> {
 		this.#left(socket);
 	}
 
-	/** A clock ran out, or the game is old enough to delete. It may also be early: see `#save`. */
+	/** A clock ran out, a result needs sending again, or the game is old enough to delete. It may also be early: see `#save`. */
 	override async alarm(): Promise<void> {
 		const table = this.#load();
 		if (!table) return;
@@ -113,9 +126,31 @@ export class GameRoom extends DurableObject<Env> {
 			return;
 		}
 		const settled = settle(table, now);
-		if (settled === table) return this.ctx.storage.setAlarm(dueAt(table));
-		await this.#save(settled);
-		this.#tellAll(settled);
+		if (settled !== table) {
+			await this.#save(settled);
+			this.#tellAll(settled);
+			return this.#report();
+		}
+		if (table.unsent && now >= table.unsent.due) return this.#report();
+		await this.ctx.storage.setAlarm(dueAt(table));
+	}
+
+	/** Tells the night or match how the game ended. If it doesn't answer, the alarm tries again. */
+	async #report(): Promise<void> {
+		const table = this.#load();
+		const report = table && reportOf(table);
+		if (!report || this.#reporting) return;
+		this.#reporting = true;
+		try {
+			const told = await keeperOf(this.env, report.event).gameEnded(report).then(
+				() => true,
+				(error: unknown) => (console.error('A result was not received', error), false)
+			);
+			const now = this.#load();
+			if (now?.unsent) await this.#save(told ? heard(now) : notHeard(now, Date.now()));
+		} finally {
+			this.#reporting = false;
+		}
 	}
 
 	#load(): Table | undefined {

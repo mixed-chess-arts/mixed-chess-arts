@@ -104,8 +104,7 @@
 
 <svelte:window onhashchange={openAddress} />
 
-<!-- Not in the menu or the sitemap until it is ready. Then take out `hidden` too. -->
-<Head title={text.title} description={text.description} image="home" hidden />
+<Head title={text.title} description={text.description} image="home" />
 
 {#snippet intro()}
 	<h1>{text.title}</h1>

@@ -14,14 +14,14 @@ async function sitemap(request: APIRequestContext): Promise<string[]> {
 
 test('the sitemap lists every page in every language', async ({ request }) => {
 	expect(await (await request.get('/robots.txt')).text()).toContain(`Sitemap: ${site}/sitemap.xml`);
-	expect(await sitemap(request)).toHaveLength(27 * languages.length);
+	expect(await sitemap(request)).toHaveLength(30 * languages.length);
 });
 
 // One test for each language, because fetching every page in one test takes too long on the live site.
 for (const prefix of languages) {
 	test(`every page in ${prefix || 'English'} has its own title, description and share picture`, async ({ request }) => {
 		const paths = (await sitemap(request)).filter((path) => prefixOf(path) === prefix);
-		expect(paths).toHaveLength(27);
+		expect(paths).toHaveLength(30);
 
 		const titles = new Set<string>();
 		const descriptions = new Set<string>();

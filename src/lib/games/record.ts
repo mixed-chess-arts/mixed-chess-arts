@@ -114,14 +114,14 @@ function checkResult(game: Game, result: Result | null): void {
 	const status = game.status();
 	const right = status.over
 		? result?.winner === status.winner && result.reason === status.reason
-		: !result || result.reason === 'time' || result.reason === 'resigned';
+		: !result || result.reason === 'time' || result.reason === 'resigned' || (result.reason === 'too-long' && result.winner === null);
 	if (!right) throw new RecordError('The result does not match the moves');
 }
 
 // A Record, so the type check fails if an ending is missing here.
 const endings = Object.keys({
 	checkmate: 0, stalemate: 0, 'king-exploded': 0, 'no-pieces': 0, 'facing-kings': 0, 'both-passed': 0,
-	'insufficient-material': 0, 'move-limit': 0, repetition: 0, time: 0, resigned: 0
+	'insufficient-material': 0, 'move-limit': 0, repetition: 0, time: 0, resigned: 0, 'too-long': 0
 } satisfies Record<Ending, 0>) as Ending[];
 
 const readResult = ({ winner, reason }: Record<string, unknown>): Result => ({

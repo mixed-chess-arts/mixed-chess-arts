@@ -885,6 +885,8 @@ const text: Text = {
 				return `${sideName[winner ? other[winner] : turn]}의 시간이 다 되었습니다.`;
 			case 'resigned':
 				return `${sideName[winner ? other[winner] : turn]}이 기권했습니다.`;
+			case 'too-long':
+				return '500수 제한에 도달했습니다.';
 		}
 	}
 };

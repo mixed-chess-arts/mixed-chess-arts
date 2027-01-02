@@ -51,7 +51,7 @@ If you change the shape of `Table`, games already being played must still open. 
 
 `NightRoom` is empty until its session fills it in. It and `MatchRoom` extend `EventKeeper`:
 
-- `startGame` makes a game with two named people, a clock that may differ for each side, and draw odds if you want them.
+- `startGame` makes a game with two named people, a clock that may differ for each side, and draw odds or a move limit if you want them.
 - `ended` runs once for each game, with the result and the full record. If the message is lost, the game sends it again after 10 seconds, a minute, 10 minutes, and then every hour until it is deleted. If it comes twice, the second does nothing.
 - A game nobody finishes is deleted after 14 days, and never reports. A night or match must decide for itself when to stop waiting.
 - Seats hold scrambled secrets, as the server stores them, so one secret can be someone's seat for a whole evening.

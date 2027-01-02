@@ -878,6 +878,8 @@ const text: Text = {
 				return `${sideName[winner ? other[winner] : turn]} hết giờ.`;
 			case 'resigned':
 				return `${sideName[winner ? other[winner] : turn]} xin thua.`;
+			case 'too-long':
+				return 'Ván cờ đã đạt giới hạn 500 nước.';
 		}
 	}
 };

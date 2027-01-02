@@ -262,6 +262,19 @@ describe('a game in a night or a match', () => {
 		expect(reportOf({ ...drawn, drawWins: undefined })!.winner).toBeNull();
 		expect(reportOf(over())!.winner).toBe('white');
 	});
+	it('a move limit makes it a draw, unless the last move gives check', () => {
+		const at = (moveLimit: number, moves: string) => playAll(made({ clock: null, moveLimit }), moves).result;
+		const moves = 'e2e4 e7e5 d1h5 b8c6 h5f7';
+		expect(at(4, 'e2e4 e7e5 d1h5')).toBeNull();
+		expect(at(4, 'e2e4 e7e5 d1h5 b8c6')).toEqual({ winner: null, reason: 'too-long' });
+		expect(at(5, moves)).toBeNull(); // check
+		expect(at(5, `${moves} e8f7`)).toBeNull();
+		expect(at(5, `${moves} e8f7 a2a3`)).toEqual({ winner: null, reason: 'too-long' });
+		expect(at(7, 'e2e4 e7e5 d1h5 b8c6 f1c4 g8f6 h5f7')).toEqual({ winner: 'white', reason: 'checkmate' });
+		const drawn = playAll(made({ clock: null, moveLimit: 2 }), 'e2e4 e7e5');
+		expect(reportOf(drawn)).toMatchObject({ result: { winner: null, reason: 'too-long' }, winner: 'black' }); // draw odds
+		expect(reportOf({ ...drawn, drawWins: undefined })!.winner).toBeNull();
+	});
 	it('in janggi the players choose their setup, unless it has a position of its own', () => {
 		expect(choosing(made({ variant: 'janggi' }))).toBe('black');
 		const start = startOf(made({ variant: 'janggi' }))!;

@@ -79,6 +79,10 @@ describe('a saved game opens again exactly', () => {
 				expect(readRecord(writeRecord(record))).toEqual(record);
 				openRecord(rules, record).dispose();
 			}
+			const long = recordOf(game, { ...details, result: { winner: null, reason: 'too-long' } });
+			openRecord(rules, readRecord(writeRecord(long))).dispose();
+			expect(() => openRecord(rules, { ...long, result: { winner: 'white', reason: 'too-long' } })).toThrow(RecordError);
+			expect(en.endReason('too-long', null, 'white', null, false, 3, 'shogi')).toBe('The game reached the limit of 500 moves.');
 			expect(en.endReason('time', 'black', 'white', null, false, 3, 'chess')).toBe('White ran out of time.');
 			expect(en.endReason('resigned', 'white', 'white', null, false, 3, 'chess')).toBe('Black resigned.');
 		}));

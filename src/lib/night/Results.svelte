@@ -39,7 +39,7 @@
 
 <div class="night">
 	<h1 translate="no">{results.name}</h1>
-	<p>{day}{#if results.place}. <span translate="no">{results.place}</span>{/if}</p>
+	<p><span translate="no">{day}</span>{#if results.place}. <span translate="no">{results.place}</span>{/if}</p>
 
 	{#if !results.list.length}
 		<p>{text.results.none}</p>

@@ -29,7 +29,7 @@
 	{#if nights?.length}
 		<ul class="rows">
 			{#each nights as { id, name, when, place, people, games } (id)}
-				<li><a href={to(`/night/${id}`)} translate="no">{name}</a><span>{day(when)}. {#if place}<span translate="no">{place}</span>. {/if}{text.past.line(number(people), number(games))}</span></li>
+				<li><a href={to(`/night/${id}`)} translate="no">{name}</a><span><span translate="no">{day(when)}</span>. {#if place}<span translate="no">{place}</span>. {/if}{text.past.line(number(people), number(games))}</span></li>
 			{/each}
 		</ul>
 	{:else}

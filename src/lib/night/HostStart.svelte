@@ -35,7 +35,7 @@
 			{#if open.length}
 				<h2>{text.host.open}</h2>
 				<ul class="rows">
-					{#each open as { id, name, when } (id)}<li><a href={to(`/night/${id}/host`)} translate="no">{name}</a> <span class="note">{day(when)}</span></li>{/each}
+					{#each open as { id, name, when } (id)}<li><a href={to(`/night/${id}/host`)} translate="no">{name}</a> <span class="note" translate="no">{day(when)}</span></li>{/each}
 				</ul>
 			{/if}
 			<h2>{text.host.create}</h2>
